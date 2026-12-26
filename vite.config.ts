@@ -50,6 +50,14 @@ export default defineConfig({
           'react-dom': 'ReactDOM',
           'react/jsx-runtime': 'react/jsx-runtime'
         },
+        // Next.js needs 'use client' on components that use hooks. They get their
+        // own file, because marking everything would stop server code from calling
+        // the date utilities.
+        manualChunks: (id) => {
+          if (/[\\/]src[\\/](components|hooks)[\\/]/.test(id)) return 'client'
+          if (/[\\/]src[\\/]utils[\\/]|jalaali-js/.test(id)) return 'utils'
+        },
+        banner: (chunk) => (chunk.name === 'client' ? "'use client';" : ''),
         // 2. OPTIMIZATION: Keep CSS name predictable
         assetFileNames: (assetInfo) => {
           if (assetInfo.name && assetInfo.name.endsWith('.css')) {
@@ -64,6 +72,7 @@ export default defineConfig({
     terserOptions: {
       compress: {
         defaults: true,
+        directives: false, // Keeps 'use client'
         drop_console: true // Removes console.log
       }
     },
