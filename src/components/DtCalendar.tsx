@@ -230,11 +230,13 @@ export const DtCalendar: React.FC<DtCalendarProps> = (props) => {
     initValue: validatedInitValue,
     calendarSystem: normalizedCalendarSystem,
     type,
-    onChange: onChange as (
-      normalizedValue: Day | Range | Multi | null,
-      jsDateValue: Date | RangeDate | Date[] | null,
-      formattedString: string | null
-    ) => void,
+    onChange: onChange as
+      | ((
+          normalizedValue: Day | Range | Multi | null,
+          jsDateValue: Date | RangeDate | Date[] | null,
+          formattedString: string | null
+        ) => void)
+      | undefined,
     onCalenderChange: onCalenderChange as (
       normalizedValue: Day | Range | Multi | null,
       jsDateValue: Date | RangeDate | Date[] | null,

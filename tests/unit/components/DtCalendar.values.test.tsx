@@ -260,3 +260,47 @@ describe('Date objects in initValue', () => {
     }
   )
 })
+
+describe('without onChange', () => {
+  it('DtCalendar still selects days and changes the time', () => {
+    render(<DtCalendar initValue={day(20)} withTime />)
+    clickDays(15)
+    expect(selectedDays()).toEqual(['2026-12-15'])
+    fireEvent.change(document.querySelector('.time-selector-hour')!, {
+      target: { value: '8' }
+    })
+    expect(document.querySelector('.time-selector-hour')).toHaveValue('8')
+  })
+
+  it.each(['gregorian', 'jalali'] as const)(
+    'DtPicker selects a day, closes and clears (%s)',
+    (calendarSystem) => {
+      const { container } = render(
+        <DtPicker
+          initValue={new Date(2026, 11, 20)}
+          calendarSystem={calendarSystem}
+          clearBtn
+        />
+      )
+      const input = container.querySelector('input')!
+      fireEvent.click(input)
+      click(calendarSystem === 'jalali' ? '1405-9-24' : '2026-12-15')
+      expect(input.value).toBe(
+        calendarSystem === 'jalali' ? '۱۴۰۵/۰۹/۲۴' : '2026/12/15'
+      )
+      expect(document.querySelector('[role=dialog]')).toBeNull()
+      fireEvent.click(container.querySelector('.calendar-picker-clear')!)
+      expect(input.value).toBe('')
+    }
+  )
+
+  it('completes a range', () => {
+    render(<DtCalendar type='range' />)
+    const cells = document.querySelectorAll(
+      '[role=gridcell]:not(.calendar-day-other-month)'
+    )
+    fireEvent.click(cells[0])
+    fireEvent.click(cells[2])
+    expect(selectedDays()).toHaveLength(3)
+  })
+})

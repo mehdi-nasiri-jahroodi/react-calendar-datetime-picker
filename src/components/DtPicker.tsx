@@ -196,11 +196,13 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
   // Use calendar picker hook for shared calendar logic
   const { state, actions, displayValue } = useCalendarPicker(
     initValue,
-    onChange as (
-      normalizedValue: Day | Range | Multi | null,
-      jsDateValue: Date | RangeDate | Date[] | null,
-      formattedString: string | null
-    ) => void,
+    onChange as
+      | ((
+          normalizedValue: Day | Range | Multi | null,
+          jsDateValue: Date | RangeDate | Date[] | null,
+          formattedString: string | null
+        ) => void)
+      | undefined,
     type,
     normalizedCalendarSystem,
     withTime,

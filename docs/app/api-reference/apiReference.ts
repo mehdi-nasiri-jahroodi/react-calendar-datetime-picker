@@ -38,7 +38,7 @@ export const sharedProps: Prop[] = [
   {
     name: 'onChange',
     type: '(date: unknown) => void',
-    default: 'Required',
+    default: 'undefined',
     description:
       'Callback function called when the final date value changes. Receives the calculated value based on type: Day for single, Range for range/week, or Multi (Day[]) for multi. Fires AFTER onDateSelect. Use this to update your application state with the final selected value.'
   },

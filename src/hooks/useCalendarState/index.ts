@@ -47,7 +47,7 @@ export interface UseCalendarStateOptions {
   /** First day of the week (0 = Sunday, 6 = Saturday) */
   weekStart?: number
   /** Callback when value changes */
-  onChange: (
+  onChange?: (
     normalizedValue: Day | Range | Multi | null,
     jsDateValue: Date | RangeDate | Date[] | null,
     formattedString: string | null
@@ -176,7 +176,7 @@ export function useCalendarState(options: UseCalendarStateOptions) {
       )
 
       // Call onChange with three parameters
-      onChange(normalizedValue, jsDateValue, formattedString)
+      onChange?.(normalizedValue, jsDateValue, formattedString)
 
       if (onCalenderChange && initValue !== undefined) {
         onCalenderChange(normalizedValue, jsDateValue, formattedString)
