@@ -222,12 +222,42 @@ describe('date-conversion utils', () => {
   })
 
   describe('convertToJsDate', () => {
+    describe('timezones', () => {
+      afterEach(() => {
+        vi.unstubAllEnvs()
+      })
+
+      it.each([
+        ['America/New_York', 300],
+        ['UTC', 0],
+        ['Europe/Berlin', -60],
+        ['Asia/Tehran', -210]
+      ])('returns the picked day and time in %s', (timeZone, offset) => {
+        vi.stubEnv('TZ', timeZone)
+        const day: Day = {
+          year: 2026,
+          month: 12,
+          day: 15,
+          hour: 14,
+          minute: 30
+        }
+        const date = convertToJsDate(day, 'single', 'gregorian') as Date
+
+        expect(date.getTimezoneOffset()).toBe(offset)
+        expect(date).toEqual(new Date(2026, 11, 15, 14, 30))
+        expect(dateToDay(date, 'gregorian')).toEqual(day)
+
+        const jalaliDay = { ...day, year: 1405, month: 9, day: 24 }
+        expect(convertToJsDate(jalaliDay, 'single', 'jalali')).toEqual(date)
+      })
+    })
+
     describe('single date selection', () => {
       it('converts Gregorian Day to Date', () => {
         const day: Day = { year: 2025, month: 12, day: 27 }
         const result = convertToJsDate(day, 'single', 'gregorian')
         expect(result).toBeInstanceOf(Date)
-        expect((result as Date).toISOString()).toBe('2025-12-27T00:00:00.000Z')
+        expect(result).toEqual(new Date(2025, 11, 27))
       })
 
       it('converts Jalali Day to Gregorian Date', () => {
@@ -236,7 +266,7 @@ describe('date-conversion utils', () => {
         expect(result).toBeInstanceOf(Date)
         // Should be converted to Gregorian first
         const date = result as Date
-        expect(date.getUTCFullYear()).toBeGreaterThan(2024)
+        expect(date.getFullYear()).toBeGreaterThan(2024)
       })
 
       it('handles time in single date', () => {
@@ -249,8 +279,8 @@ describe('date-conversion utils', () => {
         }
         const result = convertToJsDate(day, 'single', 'gregorian')
         const date = result as Date
-        expect(date.getUTCHours()).toBe(14)
-        expect(date.getUTCMinutes()).toBe(30)
+        expect(date.getHours()).toBe(14)
+        expect(date.getMinutes()).toBe(30)
       })
 
       it('returns null for null input', () => {
@@ -271,8 +301,8 @@ describe('date-conversion utils', () => {
         const rangeDate = result as { from: Date | null; to: Date | null }
         expect(rangeDate.from).toBeInstanceOf(Date)
         expect(rangeDate.to).toBeInstanceOf(Date)
-        expect(rangeDate.from?.toISOString()).toBe('2025-12-27T00:00:00.000Z')
-        expect(rangeDate.to?.toISOString()).toBe('2025-12-31T00:00:00.000Z')
+        expect(rangeDate.from).toEqual(new Date(2025, 11, 27))
+        expect(rangeDate.to).toEqual(new Date(2025, 11, 31))
       })
 
       it('handles incomplete range (to is null)', () => {
@@ -308,8 +338,8 @@ describe('date-conversion utils', () => {
         expect(result).toHaveProperty('from')
         expect(result).toHaveProperty('to')
         const rangeDate = result as { from: Date | null; to: Date | null }
-        expect(rangeDate.from?.toISOString()).toBe('2025-12-22T00:00:00.000Z')
-        expect(rangeDate.to?.toISOString()).toBe('2025-12-28T00:00:00.000Z')
+        expect(rangeDate.from).toEqual(new Date(2025, 11, 22))
+        expect(rangeDate.to).toEqual(new Date(2025, 11, 28))
       })
     })
 
@@ -324,9 +354,9 @@ describe('date-conversion utils', () => {
         expect(Array.isArray(result)).toBe(true)
         const dates = result as Date[]
         expect(dates).toHaveLength(3)
-        expect(dates[0].toISOString()).toBe('2025-12-27T00:00:00.000Z')
-        expect(dates[1].toISOString()).toBe('2025-12-28T00:00:00.000Z')
-        expect(dates[2].toISOString()).toBe('2025-12-29T00:00:00.000Z')
+        expect(dates[0]).toEqual(new Date(2025, 11, 27))
+        expect(dates[1]).toEqual(new Date(2025, 11, 28))
+        expect(dates[2]).toEqual(new Date(2025, 11, 29))
       })
 
       it('handles empty multi array', () => {

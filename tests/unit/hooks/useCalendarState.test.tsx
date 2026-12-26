@@ -95,7 +95,7 @@ describe('useCalendarState', () => {
     expect(call[0]).toEqual(day) // normalizedValue
     expect(call[1]).toBeInstanceOf(Date) // jsDateValue
     expect(call[2]).toBe('2023/06/01') // formattedString
-    expect((call[1] as Date).toISOString()).toBe('2023-06-01T00:00:00.000Z')
+    expect(call[1]).toEqual(new Date(2023, 5, 1))
   })
 
   it('selects range (start then end)', () => {
@@ -132,12 +132,8 @@ describe('useCalendarState', () => {
     expect(lastCall[0]).toEqual({ from: start, to: end }) // normalizedValue
     expect(lastCall[1]).toHaveProperty('from') // jsDateValue (RangeDate)
     expect(lastCall[1]).toHaveProperty('to')
-    expect((lastCall[1] as RangeDate).from?.toISOString()).toBe(
-      '2023-06-01T00:00:00.000Z'
-    )
-    expect((lastCall[1] as RangeDate).to?.toISOString()).toBe(
-      '2023-06-05T00:00:00.000Z'
-    )
+    expect((lastCall[1] as RangeDate).from).toEqual(new Date(2023, 5, 1))
+    expect((lastCall[1] as RangeDate).to).toEqual(new Date(2023, 5, 5))
     expect(lastCall[2]).toContain('2023/06/01') // formattedString
     expect(lastCall[2]).toContain('2023/06/05')
   })
@@ -172,12 +168,8 @@ describe('useCalendarState', () => {
     expect(lastCall[0]).toEqual([day1, day2]) // normalizedValue
     expect(Array.isArray(lastCall[1])).toBe(true) // jsDateValue (Date[])
     expect((lastCall[1] as Date[]).length).toBe(2)
-    expect((lastCall[1] as Date[])[0].toISOString()).toBe(
-      '2023-06-01T00:00:00.000Z'
-    )
-    expect((lastCall[1] as Date[])[1].toISOString()).toBe(
-      '2023-06-05T00:00:00.000Z'
-    )
+    expect((lastCall[1] as Date[])[0]).toEqual(new Date(2023, 5, 1))
+    expect((lastCall[1] as Date[])[1]).toEqual(new Date(2023, 5, 5))
     expect(lastCall[2]).toBe('2023/06/01,2023/06/05') // formattedString (comma-separated)
 
     // Deselect first
@@ -217,12 +209,8 @@ describe('useCalendarState', () => {
     expect(call[0]).toEqual(expectedValue) // normalizedValue
     expect(call[1]).toHaveProperty('from') // jsDateValue (RangeDate)
     expect(call[1]).toHaveProperty('to')
-    expect((call[1] as RangeDate).from?.toISOString()).toBe(
-      '2023-06-04T00:00:00.000Z'
-    )
-    expect((call[1] as RangeDate).to?.toISOString()).toBe(
-      '2023-06-10T00:00:00.000Z'
-    )
+    expect((call[1] as RangeDate).from).toEqual(new Date(2023, 5, 4))
+    expect((call[1] as RangeDate).to).toEqual(new Date(2023, 5, 10))
     expect(call[2]).toContain('Week:') // formattedString
     expect(call[2]).toContain('2023/06/04')
     expect(call[2]).toContain('2023/06/10')
@@ -539,7 +527,7 @@ describe('useCalendarState', () => {
       expect(call[0]).toEqual(day) // normalizedValue
       expect(call[1]).toBeInstanceOf(Date) // jsDateValue
       expect(call[2]).toBe('27-12-2025') // formattedString with custom format
-      expect((call[1] as Date).toISOString()).toBe('2025-12-27T00:00:00.000Z')
+      expect(call[1]).toEqual(new Date(2025, 11, 27))
     })
 
     it('calls onChange with three parameters for single date (Jalali)', () => {
@@ -564,7 +552,7 @@ describe('useCalendarState', () => {
       expect(call[1]).toBeInstanceOf(Date) // jsDateValue (Gregorian)
       // jsDateValue should be Gregorian even though input was Jalali
       const jsDate = call[1] as Date
-      expect(jsDate.getUTCFullYear()).toBeGreaterThan(2024)
+      expect(jsDate.getFullYear()).toBeGreaterThan(2024)
       expect(call[2]).toContain('۱۴۰۴') // formattedString (Persian numerals)
     })
 
@@ -594,12 +582,8 @@ describe('useCalendarState', () => {
       expect(lastCall[0]).toEqual({ from: start, to: end }) // normalizedValue
       expect(lastCall[1]).toHaveProperty('from') // jsDateValue (RangeDate)
       expect(lastCall[1]).toHaveProperty('to')
-      expect((lastCall[1] as RangeDate).from?.toISOString()).toBe(
-        '2025-12-27T00:00:00.000Z'
-      )
-      expect((lastCall[1] as RangeDate).to?.toISOString()).toBe(
-        '2025-12-31T00:00:00.000Z'
-      )
+      expect((lastCall[1] as RangeDate).from).toEqual(new Date(2025, 11, 27))
+      expect((lastCall[1] as RangeDate).to).toEqual(new Date(2025, 11, 31))
       expect(lastCall[2]).toContain('from') // formattedString
       expect(lastCall[2]).toContain('2025/12/27')
       expect(lastCall[2]).toContain('2025/12/31')
@@ -636,15 +620,9 @@ describe('useCalendarState', () => {
       expect(lastCall[0]).toEqual([day1, day2, day3]) // normalizedValue
       expect(Array.isArray(lastCall[1])).toBe(true) // jsDateValue (Date[])
       expect((lastCall[1] as Date[]).length).toBe(3)
-      expect((lastCall[1] as Date[])[0].toISOString()).toBe(
-        '2025-12-27T00:00:00.000Z'
-      )
-      expect((lastCall[1] as Date[])[1].toISOString()).toBe(
-        '2025-12-28T00:00:00.000Z'
-      )
-      expect((lastCall[1] as Date[])[2].toISOString()).toBe(
-        '2025-12-29T00:00:00.000Z'
-      )
+      expect((lastCall[1] as Date[])[0]).toEqual(new Date(2025, 11, 27))
+      expect((lastCall[1] as Date[])[1]).toEqual(new Date(2025, 11, 28))
+      expect((lastCall[1] as Date[])[2]).toEqual(new Date(2025, 11, 29))
       expect(lastCall[2]).toBe('2025/12/27,2025/12/28,2025/12/29') // formattedString (comma-separated)
     })
 
@@ -689,8 +667,8 @@ describe('useCalendarState', () => {
 
       const call = onChange.mock.calls[0]
       expect(call[0]).toEqual(day) // normalizedValue (with time)
-      expect((call[1] as Date).getUTCHours()).toBe(14) // jsDateValue (with time)
-      expect((call[1] as Date).getUTCMinutes()).toBe(30)
+      expect((call[1] as Date).getHours()).toBe(14) // jsDateValue (with time)
+      expect((call[1] as Date).getMinutes()).toBe(30)
       expect(call[2]).toContain('14:30') // formattedString (with time)
     })
 

@@ -130,8 +130,7 @@ export function getToday(calendarSystem: CalendarLocale): Day {
 /**
  * Convert a JavaScript Date object to a Day object in the specified locale
  * Uses local time methods to preserve user's intended date when converting from Date objects
- * Note: When used with dates created by dayToDate (UTC), the time component may differ
- * based on timezone, but the date (year/month/day) will be correct
+ * Note: Do not use it with dates created by dayToDate, which are in UTC
  */
 export function dateToDay(date: Date, calendarSystem: CalendarLocale): Day {
   const gregorianDay: Day = {
@@ -150,7 +149,8 @@ export function dateToDay(date: Date, calendarSystem: CalendarLocale): Day {
 }
 
 /**
- * Convert a Day object to a JavaScript Date object
+ * Convert a Day object to a JavaScript Date object in UTC, for internal date math.
+ * Dates given to users are in local time, see convertToJsDate.
  * Converts Jalali dates to Gregorian before creating Date object
  * Uses UTC to ensure the date always matches the calendar date regardless of timezone
  * @param day - Day object in the specified calendar system
@@ -195,8 +195,23 @@ export function dayToDate(
 }
 
 /**
+ * Convert a Day object to a JavaScript Date object in local time
+ */
+function dayToLocalDate(day: Day, calendarSystem: CalendarLocale): Date {
+  const date = dayToDate(day, calendarSystem)
+  return new Date(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate(),
+    date.getUTCHours(),
+    date.getUTCMinutes()
+  )
+}
+
+/**
  * Convert a normalized value (Day | Range | Multi | null) to JavaScript Date equivalent
  * Always returns Gregorian dates, converting from Jalali if necessary
+ * The dates are in local time, the same way Date objects in initValue are read
  * @param value - Normalized value (Day | Range | Multi | null)
  * @param type - Calendar selection type
  * @param calendarSystem - Calendar system of the input value
@@ -213,20 +228,20 @@ export function convertToJsDate(
 
   if (type === 'single' && 'year' in value && !('from' in value)) {
     const day = value as Day
-    return dayToDate(day, calendarSystem)
+    return dayToLocalDate(day, calendarSystem)
   }
 
   if ((type === 'range' || type === 'week') && 'from' in value) {
     const range = value as Range
     return {
-      from: range.from ? dayToDate(range.from, calendarSystem) : null,
-      to: range.to ? dayToDate(range.to, calendarSystem) : null
+      from: range.from ? dayToLocalDate(range.from, calendarSystem) : null,
+      to: range.to ? dayToLocalDate(range.to, calendarSystem) : null
     }
   }
 
   if (type === 'multi' && Array.isArray(value)) {
     const multi = value as Multi
-    return multi.map((day) => dayToDate(day, calendarSystem))
+    return multi.map((day) => dayToLocalDate(day, calendarSystem))
   }
 
   return null

@@ -502,7 +502,7 @@ export function getStartOfWeek(
   calendarSystem: CalendarLocale = 'gregorian'
 ): Day {
   const date = dayToDate(day, calendarSystem)
-  const dayOfWeek = date.getDay() // 0 = Sunday, 6 = Saturday
+  const dayOfWeek = date.getUTCDay() // 0 = Sunday, 6 = Saturday
 
   // Calculate days to subtract to get to the start of week
   let daysToSubtract = (dayOfWeek - weekStart + 7) % 7
