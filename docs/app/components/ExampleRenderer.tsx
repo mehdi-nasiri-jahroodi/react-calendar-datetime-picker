@@ -588,8 +588,12 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
                         // Check if date is within valid range
                         const dateStr = String(errorInitValue)
                         // Parse date string (e.g., '2024-06-15') to Date object
-                        // Date strings in YYYY-MM-DD format are parsed as UTC midnight
-                        const date = new Date(dateStr)
+                        // Add a time so it is read as local midnight, like the calendar does
+                        const date = new Date(
+                          /^\d{4}-\d{2}-\d{2}$/.test(dateStr)
+                            ? `${dateStr}T00:00`
+                            : dateStr
+                        )
 
                         // Get current month constraints
                         const now = new Date()

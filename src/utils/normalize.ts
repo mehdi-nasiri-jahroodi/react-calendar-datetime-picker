@@ -216,6 +216,23 @@ export function areNormalizedValuesEqual(
 }
 
 /**
+ * Parse a date string. JavaScript reads ISO strings without a time, such as
+ * "2024-12-25", as UTC midnight, which is the previous day west of UTC. Read
+ * them as local midnight instead.
+ */
+function parseLocalDate(value: string): Date {
+  const date = new Date(value)
+  if (/^\d{4}(-\d{2}){0,2}$/.test(value)) {
+    return new Date(
+      date.getUTCFullYear(),
+      date.getUTCMonth(),
+      date.getUTCDate()
+    )
+  }
+  return date
+}
+
+/**
  * Normalize a single day object
  * Ensures all required fields are present and valid
  * Supports: Day objects, Date objects, date strings, and timestamps (numbers)
@@ -296,7 +313,7 @@ function normalizeDayWithErrors(
   // Handle strings (date strings like "2024/12/25", "2024-12-25", ISO strings, etc.)
   if (typeof day === 'string') {
     // First try to parse as Date (handles ISO strings like "2024-12-25T00:00:00Z")
-    const dateFromString = new Date(day)
+    const dateFromString = parseLocalDate(day)
     if (!isNaN(dateFromString.getTime())) {
       return { value: dateToDay(dateFromString, calendarSystem), error: null }
     }
