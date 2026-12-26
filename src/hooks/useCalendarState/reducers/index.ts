@@ -51,7 +51,8 @@ export function calendarReducer(
     return {
       state: {
         ...state,
-        selectedValue: null
+        selectedValue: null,
+        pendingEndTime: null
       },
       emittedValue: null
     }
@@ -64,6 +65,7 @@ export function calendarReducer(
       state: {
         ...state,
         selectedValue: action.payload,
+        pendingEndTime: null,
         displayMonth: monthFromValue || state.displayMonth
       }
     }

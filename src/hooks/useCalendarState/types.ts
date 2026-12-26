@@ -21,6 +21,11 @@ export interface CalendarState {
   displayMonth: Day
   /** Current view: 'calendar', 'months', or 'years' */
   currentView: 'calendar' | 'months' | 'years'
+  /**
+   * End time of the range being replaced. Kept while only the start of the new
+   * range is picked, because the value has no end day to hold it.
+   */
+  pendingEndTime?: Pick<Day, 'hour' | 'minute'> | null
 }
 
 /**

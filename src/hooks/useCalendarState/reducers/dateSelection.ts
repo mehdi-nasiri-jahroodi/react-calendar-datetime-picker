@@ -3,13 +3,14 @@
  * Handles SELECT_DATE action for single date selection
  */
 
+import type { Day } from '../../../types'
 import type {
   CalendarState,
   CalendarAction,
   ReducerContext,
   ReducerResult
 } from '../types'
-import { addSystemTimeIfNeeded } from '../helpers/time'
+import { resolveTime } from '../helpers/time'
 import { resolveDisplayMonth } from '../helpers/resolveDisplayMonth'
 
 export function dateSelectionReducer(
@@ -21,7 +22,11 @@ export function dateSelectionReducer(
     return null
   }
 
-  const dayWithTime = addSystemTimeIfNeeded(action.payload, context.withTime)
+  const dayWithTime = resolveTime(
+    action.payload,
+    context.withTime,
+    state.selectedValue as Day | null
+  )
   const newDisplayMonth = resolveDisplayMonth(
     state.displayMonth,
     dayWithTime,

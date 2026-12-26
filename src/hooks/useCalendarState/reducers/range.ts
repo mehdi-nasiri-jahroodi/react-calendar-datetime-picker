@@ -9,10 +9,56 @@ import type {
   ReducerContext,
   ReducerResult
 } from '../types'
-import type { Range } from '../../../types'
-import { addSystemTimeIfNeeded, addSystemTimeToRange } from '../helpers/time'
+import type { Day, Range } from '../../../types'
+import {
+  addSystemTimeIfNeeded,
+  addSystemTimeToRange,
+  getTime,
+  resolveTime
+} from '../helpers/time'
 import { resolveDisplayMonth } from '../helpers/resolveDisplayMonth'
-import { isBefore } from '../../../utils/date-comparison'
+import { isBefore, isSameDay } from '../../../utils/date-comparison'
+
+/**
+ * Complete a range with its second picked day
+ */
+function completeRange(
+  start: Day,
+  picked: Day,
+  pendingEndTime: CalendarState['pendingEndTime'],
+  { withTime, calendarSystem }: ReducerContext
+): Range {
+  const isReversed = isBefore(picked, start, calendarSystem)
+
+  if (isReversed && withTime && pendingEndTime) {
+    // Swap the days only: start and end times stay on their own side
+    return {
+      from: resolveTime(picked, withTime, start),
+      to: { ...start, ...pendingEndTime }
+    }
+  }
+
+  const end = resolveTime(picked, withTime, pendingEndTime)
+  if (isReversed) {
+    return { from: end, to: start }
+  }
+
+  // A kept end time can be earlier than the start time on the same day
+  const endsBeforeStart =
+    withTime &&
+    pendingEndTime &&
+    isSameDay(start, end, calendarSystem) &&
+    toMinutes(end) < toMinutes(start)
+
+  return {
+    from: start,
+    to: endsBeforeStart
+      ? { ...end, hour: start.hour, minute: start.minute }
+      : end
+  }
+}
+
+const toMinutes = (day: Day) => (day.hour ?? 0) * 60 + (day.minute ?? 0)
 
 export function rangeReducer(
   state: CalendarState,
@@ -27,14 +73,16 @@ export function rangeReducer(
 
   switch (action.type) {
     case 'SELECT_RANGE_START': {
-      const fromWithTime = addSystemTimeIfNeeded(
+      const fromWithTime = resolveTime(
         action.payload,
-        context.withTime
+        context.withTime,
+        currentRange?.from
       )
       const newRange: Range = { from: fromWithTime, to: null }
       return {
         state: {
           selectedValue: newRange,
+          pendingEndTime: getTime(currentRange?.to) ?? state.pendingEndTime,
           displayMonth: {
             year: action.payload.year,
             month: action.payload.month,
@@ -50,23 +98,22 @@ export function rangeReducer(
         return null
       }
 
-      const toWithTime = addSystemTimeIfNeeded(action.payload, context.withTime)
       const fromWithTime = addSystemTimeIfNeeded(
         currentRange.from,
         context.withTime
       )
 
-      // If selected day is before start date, make it the new start
-      let finalRange: Range
-      if (isBefore(action.payload, currentRange.from, context.calendarSystem)) {
-        finalRange = { from: toWithTime, to: fromWithTime }
-      } else {
-        finalRange = { from: fromWithTime, to: toWithTime }
-      }
+      const finalRange = completeRange(
+        fromWithTime,
+        action.payload,
+        state.pendingEndTime,
+        context
+      )
 
       return {
         state: {
-          selectedValue: finalRange
+          selectedValue: finalRange,
+          pendingEndTime: null
         },
         emittedValue: finalRange
       }
@@ -85,6 +132,7 @@ export function rangeReducer(
       return {
         state: {
           selectedValue: newRange as Range,
+          pendingEndTime: null,
           displayMonth: newDisplayMonth,
           currentView: 'calendar'
         },
@@ -94,14 +142,16 @@ export function rangeReducer(
 
     case 'SELECT_DATE': {
       // Handle SELECT_DATE for range type
-      const dayWithTime = addSystemTimeIfNeeded(
-        action.payload,
-        context.withTime
-      )
-
       // If no range exists or range is complete, start new range
       if (!currentRange || !currentRange.from || currentRange.to) {
-        const newRange: Range = { from: dayWithTime, to: null }
+        const newRange: Range = {
+          from: resolveTime(
+            action.payload,
+            context.withTime,
+            currentRange?.from
+          ),
+          to: null
+        }
         const newDisplayMonth = resolveDisplayMonth(
           state.displayMonth,
           newRange,
@@ -114,6 +164,7 @@ export function rangeReducer(
         return {
           state: {
             selectedValue: newRange,
+            pendingEndTime: getTime(currentRange?.to),
             displayMonth: newDisplayMonth,
             currentView: 'calendar'
           },
@@ -123,12 +174,12 @@ export function rangeReducer(
 
       // If we have a start date, set end date
       if (currentRange.from) {
-        let finalRange: Range
-        if (isBefore(dayWithTime, currentRange.from, context.calendarSystem)) {
-          finalRange = { from: dayWithTime, to: currentRange.from }
-        } else {
-          finalRange = { from: currentRange.from, to: dayWithTime }
-        }
+        const finalRange = completeRange(
+          currentRange.from,
+          action.payload,
+          state.pendingEndTime,
+          context
+        )
 
         // Only update displayMonth when starting a new range, not when completing
         const newDisplayMonth = resolveDisplayMonth(
@@ -143,6 +194,7 @@ export function rangeReducer(
         return {
           state: {
             selectedValue: finalRange,
+            pendingEndTime: null,
             displayMonth: newDisplayMonth,
             currentView: 'calendar'
           },

@@ -4,6 +4,36 @@
 
 import type { Day } from '../../../types'
 
+/** Hour and minute of a day */
+export type TimeOfDay = Pick<Day, 'hour' | 'minute'>
+
+const hasTime = (
+  time: TimeOfDay | null | undefined
+): time is Required<TimeOfDay> =>
+  time?.hour !== undefined && time.minute !== undefined
+
+/**
+ * Get only the time of a day, or null if it has none
+ */
+export function getTime(day: Day | null | undefined): TimeOfDay | null {
+  return hasTime(day) ? { hour: day.hour, minute: day.minute } : null
+}
+
+/**
+ * Give a newly picked day a time if withTime is enabled and it has none.
+ * Keeps the time of the previous selection, or falls back to the system time.
+ */
+export function resolveTime(
+  day: Day,
+  withTime: boolean,
+  previous: TimeOfDay | null | undefined
+): Day {
+  if (withTime && !hasTime(day) && hasTime(previous)) {
+    return { ...day, hour: previous.hour, minute: previous.minute }
+  }
+  return addSystemTimeIfNeeded(day, withTime)
+}
+
 /**
  * Add system time to a day if withTime is enabled and time is missing
  */
