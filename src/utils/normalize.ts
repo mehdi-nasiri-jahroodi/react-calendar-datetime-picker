@@ -63,7 +63,7 @@ export function isRangeObject(value: unknown): value is Range {
     'from' in value &&
     'to' in value &&
     isDayObject((value as Range).from) &&
-    isDayObject((value as Range).to)
+    ((value as Range).to === null || isDayObject((value as Range).to))
   )
 }
 
@@ -377,7 +377,8 @@ export function normalizeInitValueWithErrors(
       if (fromResult.error) errors.push(fromResult.error)
       if (toResult.error) errors.push(toResult.error)
 
-      if (fromResult.value && toResult.value) {
+      // `to` is null while only the start of a range is picked
+      if (fromResult.value && !toResult.error) {
         return { value: { from: fromResult.value, to: toResult.value }, errors }
       }
     } else {
@@ -398,7 +399,7 @@ export function normalizeInitValueWithErrors(
   // Handle week (similar to range but always calculates week bounds)
   if (type === 'week') {
     // Week can accept a single date (which will be converted to week bounds) or a week object
-    if (isRangeObject(value)) {
+    if (isRangeObject(value) && value.to) {
       const fromResult = normalizeDayWithErrors(
         value.from,
         calendarSystem,
@@ -439,6 +440,11 @@ export function normalizeInitValueWithErrors(
 
   // Handle multi
   if (type === 'multi') {
+    // Empty after the last selected day is removed
+    if (Array.isArray(value) && value.length === 0) {
+      return { value: null, errors }
+    }
+
     if (isMultiArray(value)) {
       const normalized: Day[] = []
       value.forEach((day, index) => {

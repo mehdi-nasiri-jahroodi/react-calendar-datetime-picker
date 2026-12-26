@@ -209,13 +209,14 @@ const timestamp: DateInput = 1735084800000`
         'The `InitValueInput` type represents the initial value that can be passed to `DtPicker` and `DtCalendar` components via the `initValue` prop. It accepts various formats depending on the selection type (single, range, multi, or week).',
       interfaceCode: `type InitValueInput =
   | DateInput
-  | { from: DateInput; to: DateInput }
+  | { from: DateInput; to: DateInput | null }
   | DateInput[]
   | null
 
 // Format depends on the 'type' prop:
 // - 'single': DateInput | null
-// - 'range' or 'week': { from: DateInput; to: DateInput } | null
+// - 'range': { from: DateInput; to: DateInput | null } | null (to is null while only the start is picked)
+// - 'week': { from: DateInput; to: DateInput } | null
 // - 'multi': DateInput[] | null`,
       exampleTitle: 'Examples',
       exampleCode: `// Single date selection

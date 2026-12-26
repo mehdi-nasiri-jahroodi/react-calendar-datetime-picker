@@ -20,12 +20,12 @@ export type CalendarListStyle = 'grid' | 'list'
 /**
  * Initial value input types - accepts various formats that will be normalized
  * For 'single': accepts a single date in any format
- * For 'range': accepts a range object or a single date
+ * For 'range': accepts a range object (`to` is null while only the start is picked)
  * For 'multi': accepts an array of dates in any format
  */
 export type InitValueInput =
   | DateInput
-  | { from: DateInput; to: DateInput }
+  | { from: DateInput; to: DateInput | null }
   | DateInput[]
   | null
 

@@ -11,7 +11,10 @@ import { weekReducer } from './week'
 import { multiReducer } from './multi'
 import { timeReducer } from './time'
 import { navigationReducer } from './navigation'
-import { extractMonthFromValue } from '../../../utils/normalize'
+import {
+  areNormalizedValuesEqual,
+  extractMonthFromValue
+} from '../../../utils/normalize'
 
 /**
  * Main calendar reducer
@@ -60,6 +63,12 @@ export function calendarReducer(
 
   // Handle SYNC_INIT_VALUE
   if (action.type === 'SYNC_INIT_VALUE') {
+    // The parent passed the emitted value back: keep the display month and
+    // pending end time
+    if (areNormalizedValuesEqual(action.payload, state.selectedValue)) {
+      return { state }
+    }
+
     const monthFromValue = extractMonthFromValue(action.payload)
     return {
       state: {

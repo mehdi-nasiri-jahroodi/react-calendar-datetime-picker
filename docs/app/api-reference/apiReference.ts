@@ -275,7 +275,7 @@ export const types: Type[] = [
     name: 'InitValueInput',
     definition: `type InitValueInput =
   | DateInput
-  | { from: DateInput; to: DateInput }
+  | { from: DateInput; to: DateInput | null }
   | DateInput[]
   | null`
   },
