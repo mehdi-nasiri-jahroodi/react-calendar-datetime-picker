@@ -39,15 +39,16 @@ export default defineConfig({
       fileName: (format) => (format === 'es' ? 'index.mjs' : 'index.cjs')
     },
     rollupOptions: {
-      // 1. OPTIMIZATION: Don't bundle dependencies!
+      // 1. OPTIMIZATION: Don't bundle peer dependencies!
       // Users will install these via their package manager.
-      external: ['react', 'react-dom', 'react/jsx-runtime', 'jalaali-js'],
+      // jalaali-js is bundled on purpose: it is CommonJS, so leaving it external
+      // breaks named imports when Node loads the ESM build.
+      external: ['react', 'react-dom', 'react/jsx-runtime'],
       output: {
         globals: {
           react: 'React',
           'react-dom': 'ReactDOM',
-          'react/jsx-runtime': 'react/jsx-runtime',
-          'jalaali-js': 'Jalaali' // Global variable name for UMD/CDN builds
+          'react/jsx-runtime': 'react/jsx-runtime'
         },
         // 2. OPTIMIZATION: Keep CSS name predictable
         assetFileNames: (assetInfo) => {
