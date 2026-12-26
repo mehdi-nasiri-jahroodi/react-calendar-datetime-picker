@@ -99,6 +99,23 @@ export interface CalendarTranslations {
     am: string
     /** PM indicator */
     pm: string
+    // Optional, so existing custom translations stay valid
+    /** Default input placeholder and label, and single date dialog label */
+    selectDate?: string
+    /** Date range dialog label (accessibility only) - DtPicker only */
+    selectDateRange?: string
+    /** Multiple dates dialog label (accessibility only) - DtPicker only */
+    selectMultipleDates?: string
+    /** Week dialog label (accessibility only) - DtPicker only */
+    selectWeek?: string
+    /** Calendar icon button label (accessibility only) - DtPicker only */
+    openCalendar?: string
+    /** Hour selector label (accessibility only) */
+    hour?: string
+    /** Minute selector label (accessibility only) */
+    minute?: string
+    /** AM/PM selector label (accessibility only) */
+    amPm?: string
   }
   /** Preset range labels */
   presetRanges: {

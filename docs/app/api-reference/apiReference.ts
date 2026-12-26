@@ -204,7 +204,7 @@ export const dtPickerOnlyProps: Prop[] = [
     name: 'placeholder',
     type: 'string',
     default: "'Select date'",
-    description: 'Placeholder text'
+    description: 'Placeholder text. The default is translated to the locale'
   },
   {
     name: 'inputClass',

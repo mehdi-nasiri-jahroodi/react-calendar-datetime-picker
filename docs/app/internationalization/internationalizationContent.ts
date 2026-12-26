@@ -43,6 +43,14 @@ export const internationalizationContent = {
     timeTo?: string
     am?: string
     pm?: string
+    selectDate?: string
+    selectDateRange?: string
+    selectMultipleDates?: string
+    selectWeek?: string
+    openCalendar?: string
+    hour?: string
+    minute?: string
+    amPm?: string
   }
   presetRanges: {
     yesterday: string
@@ -78,6 +86,14 @@ customization?: {
 • labels.timeTo - Time selector to label (for time input in range selection)
 • labels.am - AM indicator
 • labels.pm - PM indicator
+• labels.selectDate - Default input placeholder and label, and single date dialog label
+• labels.selectDateRange - Date range dialog aria-label (accessibility only) - DtPicker only
+• labels.selectMultipleDates - Multiple dates dialog aria-label (accessibility only) - DtPicker only
+• labels.selectWeek - Week dialog aria-label (accessibility only) - DtPicker only
+• labels.openCalendar - Calendar icon button aria-label (accessibility only) - DtPicker only
+• labels.hour - Hour selector aria-label (accessibility only)
+• labels.minute - Minute selector aria-label (accessibility only)
+• labels.amPm - AM/PM selector aria-label (accessibility only)
 • presetRanges.yesterday - Yesterday preset range label
 • presetRanges.last7days - Last 7 days preset range label
 • presetRanges.last30days - Last 30 days preset range label

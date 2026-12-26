@@ -58,6 +58,10 @@ export interface DtPickerTriggerProps {
   triggerClass?: string
   /** Translation for clear button label */
   translationsClear: string
+  /** Translation for the calendar icon button label */
+  translationsOpen?: string
+  /** Translation for the input label when there is no placeholder */
+  translationsSelectDate?: string
   /** Customization options (for custom calendar icon) */
   customization?: CalendarCustomization
 }
@@ -105,6 +109,8 @@ const DtPickerTriggerInner: React.FC<DtPickerTriggerProps> = ({
   inputClass,
   triggerClass,
   translationsClear,
+  translationsOpen,
+  translationsSelectDate,
   customization
 }) => {
   // Get custom calendar icon from customization, or use default
@@ -151,7 +157,7 @@ const DtPickerTriggerInner: React.FC<DtPickerTriggerProps> = ({
         onClick={onTriggerClick}
         onKeyDown={onInputKeyDown}
         className='calendar-picker-input'
-        aria-label={placeholder || 'Select date'}
+        aria-label={placeholder || translationsSelectDate}
         aria-haspopup='dialog'
         aria-expanded={isOpen}
       />
@@ -170,7 +176,7 @@ const DtPickerTriggerInner: React.FC<DtPickerTriggerProps> = ({
         onClick={onTriggerClick}
         disabled={isDisabled}
         className='calendar-picker-toggle'
-        aria-label='Open calendar'
+        aria-label={translationsOpen}
       >
         <CalendarIconComponent className='calendar-picker-icon' />
       </button>
@@ -199,6 +205,8 @@ export const DtPickerTrigger = React.memo(
       prevProps.inputClass === nextProps.inputClass &&
       prevProps.triggerClass === nextProps.triggerClass &&
       prevProps.translationsClear === nextProps.translationsClear &&
+      prevProps.translationsOpen === nextProps.translationsOpen &&
+      prevProps.translationsSelectDate === nextProps.translationsSelectDate &&
       prevProps.customization === nextProps.customization
     )
   }

@@ -199,7 +199,7 @@ describe('TimeSelector', () => {
     )
 
     // Check if Persian numerals are used (we mocked them as P-XX)
-    const hourSelect = screen.getByLabelText('Hour') as HTMLSelectElement
+    const hourSelect = screen.getByLabelText('ساعت') as HTMLSelectElement
     // 14 should be formatted
     expect(hourSelect.options[14].text).toBe('P-14')
   })
@@ -214,7 +214,7 @@ describe('TimeSelector', () => {
       />
     )
 
-    const ampmSelect = screen.getByLabelText('AM/PM') as HTMLSelectElement
+    const ampmSelect = screen.getByLabelText('ق.ظ/ب.ظ') as HTMLSelectElement
     expect(ampmSelect.options[0].text).toBe('ق.ظ') // AM
     expect(ampmSelect.options[1].text).toBe('ب.ظ') // PM
   })
@@ -281,7 +281,7 @@ describe('TimeSelector', () => {
         />
       )
 
-      const amPmSelect = screen.getByLabelText('AM/PM') as HTMLSelectElement
+      const amPmSelect = screen.getByLabelText('ق.ظ/ب.ظ') as HTMLSelectElement
       expect(amPmSelect).toBeInTheDocument()
 
       // Should have Persian AM/PM options

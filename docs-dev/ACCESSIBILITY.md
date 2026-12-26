@@ -83,9 +83,9 @@ The keyboard navigation automatically adjusts for Right-to-Left locales (e.g., P
 - `aria-current="date"` marks today's date
 - `aria-activedescendant` tracks the focused date
 
-#### Persian/Jalali Support
+#### Localized Labels
 
-All ARIA labels are properly localized for Persian:
+All ARIA labels come from the translations of the current locale. For example, in Persian:
 
 - "امروز" for today
 - "انتخاب ماه" for select month

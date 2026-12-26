@@ -483,7 +483,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                         disabled={!isSelectable}
                         className={classNames}
                         aria-label={fullAriaLabel}
-                        aria-selected={isSelected}
+                        aria-selected={isSelected || isStart}
                         aria-disabled={!isSelectable}
                         aria-current={calendarDay.isToday ? 'date' : undefined}
                         tabIndex={isFocused ? 0 : -1}

@@ -162,7 +162,15 @@ const translationLabels = {
     timeFrom: 'From',
     timeTo: 'To',
     am: 'AM',
-    pm: 'PM'
+    pm: 'PM',
+    selectDate: 'Select date',
+    selectDateRange: 'Select date range',
+    selectMultipleDates: 'Select multiple dates',
+    selectWeek: 'Select week',
+    openCalendar: 'Open calendar',
+    hour: 'Hour',
+    minute: 'Minute',
+    amPm: 'AM/PM'
   },
   fa: {
     today: 'امروز',
@@ -177,7 +185,15 @@ const translationLabels = {
     timeFrom: 'از',
     timeTo: 'تا',
     am: 'ق.ظ',
-    pm: 'ب.ظ'
+    pm: 'ب.ظ',
+    selectDate: 'انتخاب تاریخ',
+    selectDateRange: 'انتخاب بازه تاریخ',
+    selectMultipleDates: 'انتخاب چند تاریخ',
+    selectWeek: 'انتخاب هفته',
+    openCalendar: 'باز کردن تقویم',
+    hour: 'ساعت',
+    minute: 'دقیقه',
+    amPm: 'ق.ظ/ب.ظ'
   },
   de: {
     today: 'Heute',
@@ -192,7 +208,15 @@ const translationLabels = {
     timeFrom: 'Von',
     timeTo: 'Bis',
     am: 'AM',
-    pm: 'PM'
+    pm: 'PM',
+    selectDate: 'Datum auswählen',
+    selectDateRange: 'Zeitraum auswählen',
+    selectMultipleDates: 'Mehrere Daten auswählen',
+    selectWeek: 'Woche auswählen',
+    openCalendar: 'Kalender öffnen',
+    hour: 'Stunde',
+    minute: 'Minute',
+    amPm: 'AM/PM'
   },
   es: {
     today: 'Hoy',
@@ -207,7 +231,15 @@ const translationLabels = {
     timeFrom: 'Desde',
     timeTo: 'Hasta',
     am: 'AM',
-    pm: 'PM'
+    pm: 'PM',
+    selectDate: 'Seleccionar fecha',
+    selectDateRange: 'Seleccionar rango de fechas',
+    selectMultipleDates: 'Seleccionar varias fechas',
+    selectWeek: 'Seleccionar semana',
+    openCalendar: 'Abrir calendario',
+    hour: 'Hora',
+    minute: 'Minuto',
+    amPm: 'AM/PM'
   },
   fr: {
     today: "Aujourd'hui",
@@ -222,7 +254,15 @@ const translationLabels = {
     timeFrom: 'De',
     timeTo: 'À',
     am: 'AM',
-    pm: 'PM'
+    pm: 'PM',
+    selectDate: 'Sélectionner une date',
+    selectDateRange: 'Sélectionner une plage de dates',
+    selectMultipleDates: 'Sélectionner plusieurs dates',
+    selectWeek: 'Sélectionner une semaine',
+    openCalendar: 'Ouvrir le calendrier',
+    hour: 'Heure',
+    minute: 'Minute',
+    amPm: 'AM/PM'
   },
   ko: {
     today: '오늘',
@@ -237,7 +277,15 @@ const translationLabels = {
     timeFrom: '시작',
     timeTo: '종료',
     am: '오전',
-    pm: '오후'
+    pm: '오후',
+    selectDate: '날짜 선택',
+    selectDateRange: '날짜 범위 선택',
+    selectMultipleDates: '여러 날짜 선택',
+    selectWeek: '주 선택',
+    openCalendar: '달력 열기',
+    hour: '시',
+    minute: '분',
+    amPm: '오전/오후'
   }
 }
 
