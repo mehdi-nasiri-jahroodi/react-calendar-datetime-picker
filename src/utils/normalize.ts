@@ -56,22 +56,17 @@ export function isDayObject(value: unknown): value is Day {
   )
 }
 
-export function isRangeObject(value: unknown): value is Range {
+/**
+ * Check for a range in any supported date format. `to` is null while only the
+ * start is picked.
+ */
+function isRangeInput(value: unknown): value is { from: unknown; to: unknown } {
   return (
     typeof value === 'object' &&
     value !== null &&
     'from' in value &&
     'to' in value &&
-    isDayObject((value as Range).from) &&
-    ((value as Range).to === null || isDayObject((value as Range).to))
-  )
-}
-
-export function isMultiArray(value: unknown): value is Multi {
-  return (
-    Array.isArray(value) &&
-    value.length > 0 &&
-    value.every((item) => isDayObject(item))
+    !!value.from
   )
 }
 
@@ -118,7 +113,7 @@ export function areValuesEqual(v1: unknown, v2: unknown): boolean {
   }
 
   // Check Range equality
-  if (isRangeObject(v1) && isRangeObject(v2)) {
+  if (isRangeInput(v1) && isRangeInput(v2)) {
     return areValuesEqual(v1.from, v2.from) && areValuesEqual(v1.to, v2.to)
   }
 
@@ -362,7 +357,7 @@ export function normalizeInitValueWithErrors(
 
   // Handle range
   if (type === 'range') {
-    if (isRangeObject(value)) {
+    if (isRangeInput(value)) {
       const fromResult = normalizeDayWithErrors(
         value.from,
         calendarSystem,
@@ -399,7 +394,7 @@ export function normalizeInitValueWithErrors(
   // Handle week (similar to range but always calculates week bounds)
   if (type === 'week') {
     // Week can accept a single date (which will be converted to week bounds) or a week object
-    if (isRangeObject(value) && value.to) {
+    if (isRangeInput(value) && value.to) {
       const fromResult = normalizeDayWithErrors(
         value.from,
         calendarSystem,
@@ -440,14 +435,9 @@ export function normalizeInitValueWithErrors(
 
   // Handle multi
   if (type === 'multi') {
-    // Empty after the last selected day is removed
-    if (Array.isArray(value) && value.length === 0) {
-      return { value: null, errors }
-    }
-
-    if (isMultiArray(value)) {
+    if (Array.isArray(value)) {
       const normalized: Day[] = []
-      value.forEach((day, index) => {
+      value.forEach((day: unknown, index) => {
         const result = normalizeDayWithErrors(
           day,
           calendarSystem,
@@ -459,6 +449,7 @@ export function normalizeInitValueWithErrors(
           normalized.push(result.value)
         }
       })
+      // Empty after the last selected day is removed
       return { value: normalized.length > 0 ? normalized : null, errors }
     } else {
       const error: CalendarError = {
@@ -502,7 +493,7 @@ export function extractMonthFromValue(
     return { year: value.year, month: value.month, day: 1 }
   }
 
-  if (isRangeObject(value)) {
+  if ('from' in value) {
     return { year: value.from.year, month: value.from.month, day: 1 }
   }
 

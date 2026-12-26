@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ComponentProps } from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { render, fireEvent } from '@testing-library/react'
 import { DtCalendar } from '@/components/DtCalendar'
@@ -141,4 +141,122 @@ describe('multi value passed back from onChange', () => {
     expect(selectedDays()).toEqual(['2026-12-9'])
     expect(onError).not.toHaveBeenCalled()
   })
+})
+
+describe('Date objects in initValue', () => {
+  const range = { from: new Date(2026, 11, 20), to: new Date(2026, 11, 22) }
+
+  it('selects a range', () => {
+    const onError = vi.fn()
+    const onChange = vi.fn()
+    render(
+      <DtCalendar
+        type='range'
+        initValue={range}
+        onChange={onChange}
+        onError={onError}
+      />
+    )
+    expect(selectedDays()).toEqual(['2026-12-20', '2026-12-21', '2026-12-22'])
+    expect(onChange).not.toHaveBeenCalled()
+    expect(onError).not.toHaveBeenCalled()
+  })
+
+  it('selects a range in the Jalali calendar', () => {
+    render(
+      <DtCalendar
+        type='range'
+        calendarSystem='jalali'
+        initValue={range}
+        onChange={vi.fn()}
+      />
+    )
+    expect(selectedDays()).toEqual(['1405-9-29', '1405-9-30', '1405-10-1'])
+  })
+
+  it('keeps the time of a range', () => {
+    const onChange = vi.fn()
+    render(
+      <DtCalendar
+        type='range'
+        withTime
+        initValue={{
+          from: new Date(2026, 11, 20, 9, 15),
+          to: new Date(2026, 11, 22, 14, 30)
+        }}
+        onChange={onChange}
+      />
+    )
+    clickDays(10, 12)
+    expect(onChange.mock.lastCall?.[0]).toEqual({
+      from: day(10, { hour: 9, minute: 15 }),
+      to: day(12, { hour: 14, minute: 30 })
+    })
+  })
+
+  it('selects a week', () => {
+    render(
+      <DtCalendar
+        type='week'
+        initValue={{
+          from: new Date(2026, 11, 20),
+          to: new Date(2026, 11, 26)
+        }}
+        onChange={vi.fn()}
+      />
+    )
+    expect(selectedDays()).toHaveLength(7)
+  })
+
+  it('selects multiple days, also mixed with other formats', () => {
+    render(
+      <DtCalendar
+        type='multi'
+        initValue={[new Date(2026, 11, 8), day(10), '2026/12/12']}
+        onChange={vi.fn()}
+      />
+    )
+    expect(selectedDays()).toEqual(['2026-12-8', '2026-12-10', '2026-12-12'])
+  })
+
+  it('reports an invalid date in a range', () => {
+    const onError = vi.fn()
+    render(
+      <DtCalendar
+        type='range'
+        initValue={{ from: new Date(2026, 11, 20), to: new Date('invalid') }}
+        onChange={vi.fn()}
+        onError={onError}
+      />
+    )
+    expect(selectedDays()).toEqual([])
+    expect(onError).toHaveBeenCalledWith([
+      expect.objectContaining({ field: 'initValue.to' })
+    ])
+  })
+
+  it.each(['single', 'range', 'multi'] as const)(
+    'does not loop when a new %s value is created on every render',
+    (type) => {
+      const onChange = vi.fn()
+      const App = () => {
+        const [, setValue] = useState<unknown>()
+        const from = new Date(2026, 11, 20)
+        const to = new Date(2026, 11, 22)
+        const initValue = { single: from, range: { from, to }, multi: [from] }
+        const props = {
+          type,
+          initValue: initValue[type],
+          onChange: (next: unknown) => {
+            onChange(next)
+            // Stop a loop so the test fails instead of hanging
+            if (onChange.mock.calls.length < 10) setValue(next)
+          }
+        } as ComponentProps<typeof DtCalendar>
+        return <DtCalendar {...props} calendarSystem='jalali' />
+      }
+      render(<App />)
+      expect(onChange).toHaveBeenCalledTimes(1)
+    }
+  )
 })
