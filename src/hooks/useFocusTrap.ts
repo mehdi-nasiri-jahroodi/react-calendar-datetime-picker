@@ -53,11 +53,12 @@ export const useFocusTrap = (options: UseFocusTrapOptions) => {
     const previouslyFocusedElement = document.activeElement as HTMLElement
 
     // Auto-focus first focusable element
+    let focusTimeoutId: ReturnType<typeof setTimeout> | undefined
     if (autoFocus) {
       const focusableElements = getFocusableElements(container)
       if (focusableElements.length > 0) {
         // Small delay to ensure DOM is ready
-        setTimeout(() => {
+        focusTimeoutId = setTimeout(() => {
           // The content can already have focused something better
           if (container.contains(document.activeElement)) return
           focusableElements[0].focus({ preventScroll: true })
@@ -116,6 +117,7 @@ export const useFocusTrap = (options: UseFocusTrapOptions) => {
 
     // Cleanup
     return () => {
+      clearTimeout(focusTimeoutId)
       document.removeEventListener('keydown', handleKeyDown)
 
       // Restore focus to previously focused element
