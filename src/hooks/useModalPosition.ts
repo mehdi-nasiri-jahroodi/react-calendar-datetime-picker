@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useMemo, type RefObject } from 'react'
-import type { CalendarLocale } from '../types'
 
 export interface ModalPosition {
   top: number
@@ -14,10 +13,10 @@ export function useModalPosition(
   triggerRef: RefObject<HTMLElement | null>,
   modalRef: RefObject<HTMLDivElement | null>,
   isOpen: boolean,
-  calendarSystem: CalendarLocale
+  direction: 'ltr' | 'rtl'
 ) {
   const [modalPosition, setModalPosition] = useState<ModalPosition | null>(null)
-  const isRTL = calendarSystem === 'jalali'
+  const isRTL = direction === 'rtl'
 
   // Calculate modal position relative to trigger element
   const calculateModalPosition = useMemo(() => {

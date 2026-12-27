@@ -230,7 +230,7 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     triggerRef,
     modalRef,
     isOpen,
-    normalizedCalendarSystem
+    translations.direction
   )
 
   // Handle trigger click (works for both input and custom trigger)
@@ -266,13 +266,12 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
   )
 
   const modalClass = `calendar-picker-modal ${calenderModalClass || ''}`
-  const isRTL = normalizedCalendarSystem === 'jalali'
 
   return (
     <div
       ref={pickerRef}
       className='calendar-picker'
-      dir={isRTL ? 'rtl' : 'ltr'}
+      dir={translations.direction}
     >
       <DtPickerTrigger
         triggerElement={triggerElement}

@@ -274,6 +274,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
   useKeyboardNavigation({
     focusedDate,
     calendarSystem,
+    direction: translations.direction,
     type,
     containerRef: gridElementRef,
     enabled: true,

@@ -13,6 +13,8 @@ export interface UseKeyboardNavigationOptions {
   focusedDate: Day
   /** Calendar system */
   calendarSystem: CalendarLocale
+  /** Text direction, decides where the left and right arrows go */
+  direction?: 'ltr' | 'rtl'
   /** Calendar selection type */
   type: CalendarType
   /** Container ref to scope keyboard events */
@@ -64,6 +66,7 @@ export const useKeyboardNavigation = (
   const {
     focusedDate,
     calendarSystem,
+    direction: textDirection = 'ltr',
     containerRef,
     enabled = true,
     onFocusedDateChange,
@@ -127,10 +130,10 @@ export const useKeyboardNavigation = (
           daysToAdd = 7
           break
         case 'left':
-          daysToAdd = calendarSystem === 'jalali' ? 1 : -1 // RTL support
+          daysToAdd = textDirection === 'rtl' ? 1 : -1
           break
         case 'right':
-          daysToAdd = calendarSystem === 'jalali' ? -1 : 1 // RTL support
+          daysToAdd = textDirection === 'rtl' ? -1 : 1
           break
       }
 
@@ -163,7 +166,7 @@ export const useKeyboardNavigation = (
         navigateToDate(newDate, daysToAdd)
       }
     },
-    [calendarSystem, onMonthNavigate, navigateToDate]
+    [calendarSystem, textDirection, onMonthNavigate, navigateToDate]
   )
 
   /**

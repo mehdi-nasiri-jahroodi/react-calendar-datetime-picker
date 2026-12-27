@@ -99,7 +99,9 @@ describe('useKeyboardNavigation', () => {
 
   it('handles RTL navigation for fa locale', () => {
     renderHook(() =>
-      useKeyboardNavigation(getHookProps({ calendarSystem: 'jalali' }))
+      useKeyboardNavigation(
+        getHookProps({ calendarSystem: 'jalali', direction: 'rtl' })
+      )
     )
 
     // In RTL, Left is Next, Right is Prev

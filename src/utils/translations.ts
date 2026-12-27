@@ -134,11 +134,11 @@ export const jalaliMonths = {
 }
 
 /**
- * Weekday names
+ * Weekday names, starting on Sunday for every locale
  */
 const weekdayNames = {
   en: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
-  fa: ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'],
+  fa: ['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش'],
   de: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
   es: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'],
   fr: ['Di', 'Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa'],
@@ -520,9 +520,8 @@ export function getMonthNamesByCalendarSystem(
   locale?: string
 ): string[] {
   if (calendarSystem === 'jalali') {
-    const months =
-      jalaliMonths[locale as keyof typeof jalaliMonths] || jalaliMonths.fa
-    return [...months]
+    // Only Persian has its own names, other languages use Latin letters
+    return [...(!locale || locale === 'fa' ? jalaliMonths.fa : jalaliMonths.en)]
   }
   // For Gregorian calendar: only Persian locale has its own translations,
   // all other locales use English months
@@ -573,67 +572,25 @@ export function mergeTranslations(
   // This ensures correct month names for Jalali/Gregorian calendars
   const calendar = calendarSystem || 'gregorian'
   const effectiveLocale = locale || (calendar === 'jalali' ? 'fa' : 'en')
-  const baseLocale =
-    calendar === 'jalali' && effectiveLocale !== 'en' ? 'fa' : effectiveLocale
 
-  // 🎯 For Jalali calendar with non-English locales, use Persian translations
-  const isJalaliNonEnglish = calendar === 'jalali' && effectiveLocale !== 'en'
-  const translationLocale = isJalaliNonEnglish ? 'fa' : effectiveLocale
-
-  // 🎯 Determine weekdays based on calendar system
-  // For Jalali calendar: use English weekday names only when locale is 'en', otherwise use Persian
-  // For Gregorian calendar: use locale-based weekday names
-  let defaultWeekdays =
-    calendar === 'jalali'
-      ? effectiveLocale === 'en'
-        ? weekdayNames.en
-        : weekdayNames.fa
-      : weekdayNames[effectiveLocale as keyof typeof weekdayNames] ||
-        weekdayNames.en
-
-  // 🎯 Special case: For any calendar with Persian locale,
-  // rotate Persian weekdays to start with Sunday (یکشنبه) instead of Saturday (شنبه)
-  // This ensures all weekday arrays are in Gregorian order (Sunday first)
-  if (effectiveLocale === 'fa') {
-    // Persian Jalali weekdays: ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'] (Saturday first)
-    // Rotate to: ['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش'] (Sunday first)
-    const persianJalali = weekdayNames.fa
-    defaultWeekdays = [
-      persianJalali[1], // Sunday (یکشنبه)
-      persianJalali[2], // Monday (دوشنبه)
-      persianJalali[3], // Tuesday (سه‌شنبه)
-      persianJalali[4], // Wednesday (چهارشنبه)
-      persianJalali[5], // Thursday (پنج‌شنبه)
-      persianJalali[6], // Friday (جمعه)
-      persianJalali[0] // Saturday (شنبه)
-    ]
-  }
-
-  // Get labels and presetRanges based on calendar system and locale
-  const labels = isJalaliNonEnglish
-    ? translationLabels.fa
-    : translationLabels[translationLocale as keyof typeof translationLabels] ||
-      translationLabels.en
-  const presetRanges = isJalaliNonEnglish
-    ? presetRangesLabels.fa
-    : presetRangesLabels[
-        translationLocale as keyof typeof presetRangesLabels
-      ] || presetRangesLabels.en
-
-  // Determine direction and numbers based on calendar system
-  const direction = isJalaliNonEnglish
-    ? 'rtl'
-    : getTextDirection(effectiveLocale)
-  const numbers = isJalaliNonEnglish
-    ? 'persian'
-    : effectiveLocale === 'en' && calendar === 'jalali'
-      ? 'latin'
-      : getNumberSystem(effectiveLocale)
+  // The locale decides the language, direction and numbers in both calendars.
+  // The calendar system only decides which month names are used.
+  const defaultWeekdays =
+    weekdayNames[effectiveLocale as keyof typeof weekdayNames] ||
+    weekdayNames.en
+  const labels =
+    translationLabels[effectiveLocale as keyof typeof translationLabels] ||
+    translationLabels.en
+  const presetRanges =
+    presetRangesLabels[effectiveLocale as keyof typeof presetRangesLabels] ||
+    presetRangesLabels.en
+  const direction = getTextDirection(effectiveLocale)
+  const numbers = getNumberSystem(effectiveLocale)
 
   // If no customizations, use defaults with calendar system applied
   if (!customTranslations) {
     return {
-      months: getMonthNamesByCalendarSystem(calendar, baseLocale),
+      months: getMonthNamesByCalendarSystem(calendar, effectiveLocale),
       weekdays: defaultWeekdays,
       direction,
       numbers,
@@ -646,7 +603,7 @@ export function mergeTranslations(
   return {
     months:
       customTranslations.months ||
-      getMonthNamesByCalendarSystem(calendar, baseLocale),
+      getMonthNamesByCalendarSystem(calendar, effectiveLocale),
     weekdays: customTranslations.weekdays || defaultWeekdays,
     direction: customTranslations.direction || direction,
     numbers: customTranslations.numbers || numbers,
