@@ -101,7 +101,8 @@ export const sharedProps: Prop[] = [
     name: 'numberOfMonths',
     type: '1 | 2 | 3',
     default: '1',
-    description: 'Number of months to display'
+    description:
+      'Number of months to display. They are stacked when they do not fit next to each other'
   },
   {
     name: 'yearListStyle',

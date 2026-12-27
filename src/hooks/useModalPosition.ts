@@ -7,6 +7,26 @@ export interface ModalPosition {
 }
 
 /**
+ * Get where `position: fixed` starts for children of an element. That is the
+ * corner of the viewport, unless an ancestor has a transform or filter, such as
+ * a centered dialog. Then it is the corner of that ancestor.
+ */
+function getFixedOrigin(parent: HTMLElement | null): {
+  top: number
+  left: number
+} {
+  if (!parent) return { top: 0, left: 0 }
+  // Measured with an own element, because the modal is moved by its animation
+  const probe = document.createElement('div')
+  probe.style.cssText =
+    'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden'
+  parent.appendChild(probe)
+  const { top, left } = probe.getBoundingClientRect()
+  probe.remove()
+  return { top, left }
+}
+
+/**
  * Hook to calculate and manage modal position relative to a trigger element
  */
 export function useModalPosition(
@@ -18,6 +38,8 @@ export function useModalPosition(
 ) {
   const [modalPosition, setModalPosition] = useState<ModalPosition | null>(null)
   const isRTL = direction === 'rtl'
+  // Side of the open modal, so it only changes sides when it has to
+  const sideRef = useRef<ModalPosition['position']>('below')
 
   // Calculate modal position relative to trigger element
   const calculateModalPosition = useMemo(() => {
@@ -36,12 +58,14 @@ export function useModalPosition(
       let left = triggerRect.left
       let position: 'below' | 'above' = 'below'
 
-      // Check if there's enough space below
-      if (top + modalHeight > viewportHeight) {
-        // Not enough space below, position above
-        top = triggerRect.top - modalHeight - spacing
+      const topAbove = triggerRect.top - modalHeight - spacing
+      const fitsBelow = top + modalHeight <= viewportHeight
+      const staysAbove = sideRef.current === 'above' && topAbove >= 0
+      if (!fitsBelow || staysAbove) {
+        top = topAbove
         position = 'above'
       }
+      sideRef.current = position
 
       // Ensure modal doesn't go above viewport
       if (top < 0) {
@@ -70,13 +94,19 @@ export function useModalPosition(
         left = spacing
       }
 
-      setModalPosition({ top, left, position })
+      const origin = getFixedOrigin(modalRef.current.parentElement)
+      setModalPosition({
+        top: top - origin.top,
+        left: left - origin.left,
+        position
+      })
     }
   }, [isRTL, triggerRef, modalRef])
 
   // Calculate position when modal opens
   useEffect(() => {
     if (!isOpen || !modalRef.current || !triggerRef.current) return
+    sideRef.current = 'below'
 
     // Small delay to ensure DOM is ready
     const timeoutId = window.setTimeout(() => {
@@ -93,6 +123,19 @@ export function useModalPosition(
   useEffect(() => {
     calculateModalPositionRef.current = calculateModalPosition
   }, [calculateModalPosition])
+
+  // Recalculate position when the modal changes size: months have 4 to 6 weeks,
+  // and the month and year views have their own height
+  useEffect(() => {
+    if (!isOpen || !modalRef.current) return
+    if (typeof ResizeObserver === 'undefined') return
+
+    const observer = new ResizeObserver(() => {
+      calculateModalPositionRef.current()
+    })
+    observer.observe(modalRef.current)
+    return () => observer.disconnect()
+  }, [isOpen, modalRef])
 
   // Recalculate position on window resize or scroll
   useEffect(() => {
