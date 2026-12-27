@@ -163,7 +163,7 @@ export const sharedProps: Prop[] = [
     type: 'string',
     default: 'undefined',
     description:
-      'Custom date format string for displaying dates in the input field. Supports custom separators and order. Examples: "DD/MM/YYYY", "MM-DD-YYYY", "YYYY년 MM월 DD일". Default format is YYYY/MM/DD when not specified.'
+      'Custom date format string for displaying dates in the input field. Supports custom separators and order. Examples: "DD/MM/YYYY", "MM-DD-YYYY", "YYYY년 MM월 DD일". Default format is YYYY/MM/DD when not specified. Strings in initValue are read with this format too. Other strings need a clear order, such as YYYY-MM-DD.'
   },
   {
     name: 'onError',
@@ -192,7 +192,8 @@ export const dtPickerOnlyProps: Prop[] = [
     name: 'isRequired',
     type: 'boolean',
     default: 'false',
-    description: 'Make input required'
+    description:
+      'Make input required, so a form cannot be submitted without a date. Has no effect with triggerElement.'
   },
   {
     name: 'isDisabled',
@@ -215,14 +216,16 @@ export const dtPickerOnlyProps: Prop[] = [
   {
     name: 'autoClose',
     type: 'boolean',
-    default: 'true',
-    description: 'Auto-close calendar after selection'
+    default: 'true, or false with withTime',
+    description:
+      'Auto-close calendar after a day is selected. Changing the time never closes it.'
   },
   {
     name: 'inputId',
     type: 'string',
     default: 'undefined',
-    description: 'Input element ID'
+    description:
+      'Input element ID. Use it in the htmlFor of a label to name the input for screen readers.'
   },
   {
     name: 'triggerElement',
