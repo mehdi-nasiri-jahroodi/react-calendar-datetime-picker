@@ -3,10 +3,11 @@
  * Displays months for selection
  */
 
-import React from 'react'
+import React, { useRef } from 'react'
 import type { Day, CalendarLocale, CalendarTranslations } from '../types'
 import type { CalendarCustomization } from '../types/calendar'
 import { CalendarHeader } from './CalendarHeader'
+import { useFocusCurrentItem } from '../hooks'
 
 export interface MonthViewProps {
   /** Currently displayed month */
@@ -42,6 +43,9 @@ const MonthViewInner: React.FC<MonthViewProps> = (props) => {
   const isRTL = translations.direction === 'rtl'
   const monthNames = translations.months
 
+  const gridRef = useRef<HTMLDivElement>(null)
+  useFocusCurrentItem(gridRef)
+
   return (
     <div className='calendar-core' dir={isRTL ? 'rtl' : 'ltr'}>
       <CalendarHeader
@@ -56,6 +60,7 @@ const MonthViewInner: React.FC<MonthViewProps> = (props) => {
       />
 
       <div
+        ref={gridRef}
         className={`calendar-months ${monthsClass || ''}`}
         role='grid'
         aria-label={translations.labels.selectMonth}

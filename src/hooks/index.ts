@@ -34,3 +34,4 @@ export type {
   UseCalendarCallbacksProps
 } from './useCalendarCallbacks'
 export type { ModalStateResult } from './useModalState'
+export { useFocusCurrentItem } from './useFocusCurrentItem'

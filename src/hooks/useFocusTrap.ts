@@ -17,11 +17,9 @@ export interface UseFocusTrapOptions {
 }
 
 /**
- * Get all focusable elements within a container
+ * Get all elements within a container that can be reached with Tab
  */
-const getFocusableElements = (
-  container: HTMLElement
-): NodeListOf<HTMLElement> => {
+const getFocusableElements = (container: HTMLElement): HTMLElement[] => {
   const selector = [
     'a[href]',
     'button:not([disabled])',
@@ -31,7 +29,10 @@ const getFocusableElements = (
     '[tabindex]:not([tabindex="-1"])'
   ].join(', ')
 
-  return container.querySelectorAll(selector)
+  // Days other than the focused one have tabindex -1
+  return [...container.querySelectorAll<HTMLElement>(selector)].filter(
+    (element) => element.tabIndex >= 0
+  )
 }
 
 /**
@@ -76,27 +77,46 @@ export const useFocusTrap = (options: UseFocusTrapOptions) => {
       const firstElement = focusableElements[0]
       const lastElement = focusableElements[focusableElements.length - 1]
 
+      // The active element can be a clicked day that Tab doesn't reach, so
+      // compare positions instead of elements
+      const active = document.activeElement
+      // The focus falls back to the body when the focused element disappears
+      const isLost = !active || active === document.body
+      if (!isLost && !container.contains(active)) return
+      const isAtStart =
+        isLost ||
+        !(
+          active.compareDocumentPosition(firstElement) &
+          Node.DOCUMENT_POSITION_PRECEDING
+        )
+      const isAtEnd =
+        isLost ||
+        !(
+          active.compareDocumentPosition(lastElement) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+        )
+
       // Shift + Tab
       if (event.shiftKey) {
-        if (document.activeElement === firstElement) {
+        if (isAtStart) {
           event.preventDefault()
           lastElement.focus({ preventScroll: true })
         }
       }
       // Tab
       else {
-        if (document.activeElement === lastElement) {
+        if (isAtEnd) {
           event.preventDefault()
           firstElement.focus({ preventScroll: true })
         }
       }
     }
 
-    container.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('keydown', handleKeyDown)
 
     // Cleanup
     return () => {
-      container.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('keydown', handleKeyDown)
 
       // Restore focus to previously focused element
       if (restoreFocus && previouslyFocusedElement) {

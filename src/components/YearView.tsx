@@ -14,6 +14,7 @@ import type { CalendarCustomization } from '../types/calendar'
 import { getYearRange } from '../utils/calendar-grid'
 import { formatNumber } from '../utils/formatting'
 import { CalendarHeader } from './CalendarHeader'
+import { useFocusCurrentItem } from '../hooks'
 
 export interface YearViewProps {
   /** Currently displayed month */
@@ -54,6 +55,7 @@ const YearViewInner: React.FC<YearViewProps> = (props) => {
   const isGrid = yearListStyle === 'grid'
 
   const yearsContainerRef = useRef<HTMLDivElement>(null)
+  useFocusCurrentItem(yearsContainerRef)
   const currentYearIndex = years.findIndex((year) => year === displayMonth.year)
 
   // Scroll to center the current year when component mounts or year changes
