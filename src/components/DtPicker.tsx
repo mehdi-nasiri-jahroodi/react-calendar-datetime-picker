@@ -35,7 +35,8 @@ interface DtPickerPropsBase extends SharedCalendarProps {
    */
   clearBtn?: boolean
   /**
-   * Make input required
+   * Make input required, so a form can't be submitted without a date.
+   * Has no effect with triggerElement.
    * @default false
    */
   isRequired?: boolean
@@ -105,6 +106,7 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     todayBtn = false,
     presetRanges,
     isDisabled = false,
+    isRequired = false,
     constraints: constraintsInput,
     placeholder,
     inputClass,
@@ -230,7 +232,8 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     triggerRef,
     modalRef,
     isOpen,
-    translations.direction
+    translations.direction,
+    modalHandlers.close
   )
 
   // Handle trigger click (works for both input and custom trigger)
@@ -278,9 +281,14 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
         displayValue={displayValue}
         placeholder={placeholder ?? translations.labels.selectDate ?? ''}
         isDisabled={isDisabled}
+        isRequired={isRequired}
         isOpen={isOpen}
         clearBtn={clearBtn}
-        hasSelectedValue={!!state.selectedValue}
+        hasSelectedValue={
+          Array.isArray(state.selectedValue)
+            ? state.selectedValue.length > 0
+            : !!state.selectedValue
+        }
         onTriggerClick={handleTriggerClick}
         onInputKeyDown={handleInputKeyDown}
         onClear={handleClear}

@@ -13,7 +13,8 @@ export function useModalPosition(
   triggerRef: RefObject<HTMLElement | null>,
   modalRef: RefObject<HTMLDivElement | null>,
   isOpen: boolean,
-  direction: 'ltr' | 'rtl'
+  direction: 'ltr' | 'rtl',
+  onTriggerHidden?: () => void
 ) {
   const [modalPosition, setModalPosition] = useState<ModalPosition | null>(null)
   const isRTL = direction === 'rtl'
@@ -100,6 +101,17 @@ export function useModalPosition(
         calculateModalPositionRef.current()
       }
       const handleScroll = () => {
+        const trigger = triggerRef.current?.getBoundingClientRect()
+        if (
+          trigger &&
+          (trigger.bottom < 0 ||
+            trigger.top > window.innerHeight ||
+            trigger.right < 0 ||
+            trigger.left > window.innerWidth)
+        ) {
+          onTriggerHidden?.()
+          return
+        }
         calculateModalPositionRef.current()
       }
 
@@ -110,7 +122,7 @@ export function useModalPosition(
         window.removeEventListener('scroll', handleScroll, true)
       }
     }
-  }, [isOpen])
+  }, [isOpen, triggerRef, onTriggerHidden])
 
   // Expose null position when modal is closed to simplify consumers & tests
   return {

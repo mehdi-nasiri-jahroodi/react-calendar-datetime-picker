@@ -15,7 +15,7 @@ import type {
   CalendarConstraints,
   CalendarError
 } from '../types/calendar'
-import { normalizeInitValueWithErrors } from './normalize'
+import { isEmptyInput, normalizeInitValueWithErrors } from './normalize'
 
 /**
  * Normalize constraints props from flexible DateInput formats to Day/Day[] objects
@@ -115,7 +115,7 @@ export function normalizeConstraintsProps(
   // Normalize maxDate constraint
   // maxDate defines the latest date that can be selected
   // Accepts: Date object, date string, timestamp, or Day object
-  if (constraintsInput.maxDate) {
+  if (!isEmptyInput(constraintsInput.maxDate)) {
     const result = normalizeInitValueWithErrors(
       constraintsInput.maxDate,
       calendarSystem,
@@ -139,7 +139,7 @@ export function normalizeConstraintsProps(
   // Normalize minDate constraint
   // minDate defines the earliest date that can be selected
   // Accepts: Date object, date string, timestamp, or Day object
-  if (constraintsInput.minDate) {
+  if (!isEmptyInput(constraintsInput.minDate)) {
     const result = normalizeInitValueWithErrors(
       constraintsInput.minDate,
       calendarSystem,

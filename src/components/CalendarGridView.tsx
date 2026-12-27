@@ -35,6 +35,7 @@ import {
   detectTimeFormatFromDateFormat
 } from '../utils/formatting'
 import { getToday } from '../utils/date-conversion'
+import { isSameMonth } from '../utils/date-comparison'
 import {
   getPresetRangesFromConfig,
   isPresetRangeActive
@@ -152,10 +153,13 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
   const monthNames = translations.months
 
   // Get all months to display
-  const monthsToDisplay = getMonthsToDisplay(
-    displayMonth,
-    numberOfMonths,
-    calendarSystem
+  const monthsToDisplay = useMemo(
+    () => getMonthsToDisplay(displayMonth, numberOfMonths, calendarSystem),
+    [displayMonth, numberOfMonths, calendarSystem]
+  )
+  const isMonthVisible = React.useCallback(
+    (day: Day) => monthsToDisplay.some((month) => isSameMonth(month, day)),
+    [monthsToDisplay]
   )
 
   // 🟢 Memoize expensive calendar grid generation - only recompute when dependencies change
@@ -174,7 +178,11 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     if (!selectedValue) return null
     if (type === 'single') return selectedValue as Day
     if (type === 'range') return (selectedValue as Range).from
-    if (type === 'week') return (selectedValue as Week).from
+    if (type === 'week') {
+      // The start can be in the month before the displayed one
+      const { from, to } = selectedValue as Week
+      return !isMonthVisible(from) && isMonthVisible(to) ? to : from
+    }
     if (type === 'multi' && (selectedValue as Multi).length > 0) {
       return (selectedValue as Multi)[0]
     }
@@ -210,11 +218,8 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
 
   // Sync focused date when displayMonth changes (e.g., after month navigation)
   React.useEffect(() => {
-    // If focused date is not in the current display month, adjust it
-    if (
-      focusedDate.year !== displayMonth.year ||
-      focusedDate.month !== displayMonth.month
-    ) {
+    // If focused date is not in a displayed month, adjust it
+    if (!isMonthVisible(focusedDate)) {
       // Keep the same day if possible, otherwise use first day of month
       const newFocusedDate: Day = {
         year: displayMonth.year,
@@ -240,6 +245,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     displayMonth.year,
     displayMonth.month,
     focusedDate,
+    isMonthVisible,
     isDateSelectableForNav,
     syncFocusedDate
   ]) // Only when month/year changes
@@ -282,8 +288,22 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     onDateSelect: selectDay,
     onGoToToday: handleGoToToday,
     onMonthNavigate: navigateMonthByKeyboard,
+    isMonthVisible,
     isDateSelectable: isDateSelectableForNav
   })
+
+  // Only one grid can be reached with Tab: the one with the focused day
+  const activeMonthIndex = Math.max(
+    0,
+    monthsToDisplay.findIndex((month) => isSameMonth(month, focusedDate))
+  )
+
+  // The mouse keeps the focus on the button, also when an earlier key press
+  // still waits for a day to focus
+  const navigateMonthByMouse = (direction: 'prev' | 'next') => {
+    requestFocus(false)
+    onMonthNavigate(direction)
+  }
 
   // Render a single month grid
   const renderMonthGrid = (
@@ -338,16 +358,15 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
 
         {/* Calendar grid */}
         <div
-          ref={monthIndex === 0 ? gridRef : undefined}
           className={`calendar-grid ${daysClass || ''}`}
           role='grid'
           aria-label={`${monthLabel} ${yearLabel}`}
           aria-activedescendant={
-            monthIndex === 0
+            monthIndex === activeMonthIndex
               ? `day-${focusedDate.year}-${focusedDate.month}-${focusedDate.day}`
               : undefined
           }
-          tabIndex={monthIndex === 0 ? 0 : -1}
+          tabIndex={monthIndex === activeMonthIndex ? 0 : -1}
         >
           {grid
             .filter((week) => {
@@ -536,8 +555,8 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
         calendarSystem={calendarSystem}
         translations={translations}
         customization={customization}
-        onPrevious={() => onMonthNavigate('prev')}
-        onNext={() => onMonthNavigate('next')}
+        onPrevious={() => navigateMonthByMouse('prev')}
+        onNext={() => navigateMonthByMouse('next')}
         onMonthClick={() => onViewChange('months')}
         onYearClick={() => onViewChange('years')}
         previousTitle={previousMonthBtnTitle}
@@ -547,6 +566,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
 
       {/* Multiple months container */}
       <div
+        ref={gridRef}
         className={`calendar-months-wrapper ${numberOfMonths > 1 ? 'calendar-months-multi' : ''}`}
       >
         {monthsToDisplay.map((month, index) =>

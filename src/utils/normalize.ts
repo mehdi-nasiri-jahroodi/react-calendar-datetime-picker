@@ -57,6 +57,13 @@ export function isDayObject(value: unknown): value is Day {
 }
 
 /**
+ * Check for a missing value. 0 is a valid timestamp: January 1, 1970.
+ */
+export function isEmptyInput(value: unknown): boolean {
+  return !value && value !== 0
+}
+
+/**
  * Check for a range in any supported date format. `to` is null while only the
  * start is picked.
  */
@@ -66,7 +73,7 @@ function isRangeInput(value: unknown): value is { from: unknown; to: unknown } {
     value !== null &&
     'from' in value &&
     'to' in value &&
-    !!value.from
+    !isEmptyInput(value.from)
   )
 }
 
@@ -293,7 +300,7 @@ function normalizeDayWithErrors(
   calendarSystem: CalendarLocale,
   fieldName: string = 'date'
 ): { value: Day | null; error: CalendarError | null } {
-  if (!day) {
+  if (isEmptyInput(day)) {
     return { value: null, error: null }
   }
 
@@ -413,7 +420,7 @@ export function normalizeInitValueWithErrors(
 ): { value: Day | Range | Multi | Week | null; errors: CalendarError[] } {
   const errors: CalendarError[] = []
 
-  if (!value) {
+  if (isEmptyInput(value)) {
     return { value: null, errors }
   }
 
@@ -465,7 +472,7 @@ export function normalizeInitValueWithErrors(
   // Handle week (similar to range but always calculates week bounds)
   if (type === 'week') {
     // Week can accept a single date (which will be converted to week bounds) or a week object
-    if (isRangeInput(value) && value.to) {
+    if (isRangeInput(value) && !isEmptyInput(value.to)) {
       const fromResult = normalizeDayWithErrors(
         value.from,
         calendarSystem,

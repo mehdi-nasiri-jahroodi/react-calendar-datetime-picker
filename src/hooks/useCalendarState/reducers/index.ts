@@ -11,6 +11,7 @@ import { weekReducer } from './week'
 import { multiReducer } from './multi'
 import { timeReducer } from './time'
 import { navigationReducer } from './navigation'
+import { resolveDisplayMonth } from '../helpers/resolveDisplayMonth'
 import {
   areNormalizedValuesEqual,
   extractMonthFromValue
@@ -69,13 +70,22 @@ export function calendarReducer(
       return { state }
     }
 
-    const monthFromValue = extractMonthFromValue(action.payload)
+    const displayMonth =
+      context.type === 'week'
+        ? resolveDisplayMonth(
+            state.displayMonth,
+            action.payload,
+            context.numberOfMonths,
+            context.calendarSystem,
+            'week'
+          )
+        : extractMonthFromValue(action.payload) || state.displayMonth
     return {
       state: {
         ...state,
         selectedValue: action.payload,
         pendingEndTime: null,
-        displayMonth: monthFromValue || state.displayMonth
+        displayMonth
       }
     }
   }

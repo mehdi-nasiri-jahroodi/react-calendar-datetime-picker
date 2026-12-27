@@ -102,7 +102,6 @@ const YearViewInner: React.FC<YearViewProps> = (props) => {
         translations={translations}
         customization={customization}
         onPrevious={() => onViewChange('months')}
-        onNext={() => {}}
         onMonthClick={() => onViewChange('months')}
         onYearClick={undefined}
         showYear={true}

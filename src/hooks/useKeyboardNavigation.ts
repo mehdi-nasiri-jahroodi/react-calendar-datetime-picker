@@ -29,6 +29,8 @@ export interface UseKeyboardNavigationOptions {
   onGoToToday?: () => void
   /** Callback to change month */
   onMonthNavigate?: (direction: 'prev' | 'next') => void
+  /** Check if the month of a date is already displayed */
+  isMonthVisible?: (date: Day) => boolean
   /** Callback to validate if date is selectable */
   isDateSelectable?: (date: Day) => boolean
 }
@@ -73,6 +75,7 @@ export const useKeyboardNavigation = (
     onDateSelect,
     onGoToToday,
     onMonthNavigate,
+    isMonthVisible,
     isDateSelectable
   } = options
 
@@ -143,7 +146,7 @@ export const useKeyboardNavigation = (
       const monthChanged =
         newDate.month !== current.month || newDate.year !== current.year
 
-      if (monthChanged && onMonthNavigate) {
+      if (monthChanged && onMonthNavigate && !isMonthVisible?.(newDate)) {
         // Determine navigation direction
         let navDirection: 'prev' | 'next'
         if (newDate.year > current.year) {
@@ -166,7 +169,13 @@ export const useKeyboardNavigation = (
         navigateToDate(newDate, daysToAdd)
       }
     },
-    [calendarSystem, textDirection, onMonthNavigate, navigateToDate]
+    [
+      calendarSystem,
+      textDirection,
+      onMonthNavigate,
+      isMonthVisible,
+      navigateToDate
+    ]
   )
 
   /**

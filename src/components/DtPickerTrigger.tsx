@@ -34,6 +34,8 @@ export interface DtPickerTriggerProps {
   placeholder: string
   /** Whether input is disabled */
   isDisabled: boolean
+  /** Whether a form needs a value in the input */
+  isRequired?: boolean
   /** Whether modal is open */
   isOpen: boolean
   /** Show clear button */
@@ -97,6 +99,7 @@ const DtPickerTriggerInner: React.FC<DtPickerTriggerProps> = ({
   displayValue,
   placeholder,
   isDisabled,
+  isRequired = false,
   isOpen,
   clearBtn,
   hasSelectedValue,
@@ -159,7 +162,13 @@ const DtPickerTriggerInner: React.FC<DtPickerTriggerProps> = ({
         }}
         id={inputId}
         type='text'
-        readOnly
+        // Browsers don't validate read-only inputs, so a required input ignores
+        // typing instead
+        readOnly={!isRequired}
+        required={isRequired}
+        inputMode='none'
+        autoComplete='off'
+        onChange={() => {}}
         value={displayValue}
         placeholder={placeholder}
         disabled={isDisabled}
@@ -205,6 +214,7 @@ export const DtPickerTrigger = React.memo(
       prevProps.displayValue === nextProps.displayValue &&
       prevProps.placeholder === nextProps.placeholder &&
       prevProps.isDisabled === nextProps.isDisabled &&
+      prevProps.isRequired === nextProps.isRequired &&
       prevProps.isOpen === nextProps.isOpen &&
       prevProps.clearBtn === nextProps.clearBtn &&
       prevProps.hasSelectedValue === nextProps.hasSelectedValue &&

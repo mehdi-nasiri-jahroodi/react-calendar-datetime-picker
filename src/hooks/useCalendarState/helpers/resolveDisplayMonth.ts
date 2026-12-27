@@ -5,6 +5,7 @@
 
 import type { Day, Range, Multi, Week, CalendarLocale } from '../../../types'
 import { extractMonthFromValue } from '../../../utils/normalize'
+import { isSameMonth } from '../../../utils/date-comparison'
 import { getMonthsToDisplay } from '../../../utils/calendar-grid'
 
 /**
@@ -27,6 +28,18 @@ export function resolveDisplayMonth(
       // Keep current displayMonth when selecting end date
       return prevDisplay
     }
+  }
+
+  // A week can start in one month and end in the next. Stay on the displayed
+  // month when the week is partly in it.
+  if (type === 'week' && newValue && 'to' in newValue && newValue.to) {
+    const { to } = newValue
+    const isEndVisible = getMonthsToDisplay(
+      prevDisplay,
+      numberOfMonths,
+      calendarSystem
+    ).some((month) => isSameMonth(month, to))
+    if (isEndVisible) return prevDisplay
   }
 
   // Check if the month is already visible in multi-month view

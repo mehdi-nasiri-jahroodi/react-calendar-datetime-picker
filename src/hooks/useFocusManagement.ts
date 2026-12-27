@@ -22,8 +22,8 @@ export interface UseFocusManagementReturn {
   setFocusedDate: (date: Day) => void
   /** Set the focused date without taking the browser focus */
   syncFocusedDate: (date: Day) => void
-  /** Move the browser focus the next time the focused date changes */
-  requestFocus: () => void
+  /** Move the browser focus the next time the focused date changes, or not */
+  requestFocus: (enabled?: boolean) => void
   /** Reset focus to selected date or initial date */
   resetFocus: () => void
   /** Get ref callback for a date cell */
@@ -49,8 +49,8 @@ export const useFocusManagement = (
   // page doesn't take it away from other elements
   const focusRequestedRef = useRef(autoFocus)
 
-  const requestFocus = useCallback(() => {
-    focusRequestedRef.current = true
+  const requestFocus = useCallback((enabled = true) => {
+    focusRequestedRef.current = enabled
   }, [])
 
   const setFocusedDate = useCallback(
