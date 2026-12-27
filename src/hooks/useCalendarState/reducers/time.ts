@@ -12,6 +12,7 @@ import type {
 } from '../types'
 import type { Range, Week } from '../../../types'
 import { isSameDay } from '../../../utils/date-comparison'
+import { limitEndTime } from '../helpers/time'
 
 export function timeReducer(
   state: CalendarState,
@@ -22,10 +23,10 @@ export function timeReducer(
     return null
   }
 
-  const { day, hour, minute } = action.payload
-  const updatedDay = { ...day, hour, minute }
+  const { day, hour, minute, target } = action.payload
 
   if (context.type === 'single') {
+    const updatedDay = { ...day, hour, minute }
     return {
       state: {
         selectedValue: updatedDay
@@ -34,86 +35,41 @@ export function timeReducer(
     }
   }
 
-  if (context.type === 'range') {
-    const currentRange = state.selectedValue as Range | null
-    if (!currentRange) {
+  if (context.type === 'range' || context.type === 'week') {
+    const current = state.selectedValue as Range | Week | null
+    if (!current) {
       return null
     }
 
-    const isStartDate =
-      currentRange.from &&
-      isSameDay(currentRange.from, day, context.calendarSystem)
-    const isEndDate =
-      currentRange.to && isSameDay(currentRange.to, day, context.calendarSystem)
-
-    if (isStartDate) {
-      const newRange: Range = {
-        ...currentRange,
-        from: updatedDay
-      }
-      return {
-        state: {
-          selectedValue: newRange
-        },
-        emittedValue: newRange
-      }
+    // Without a target, find the edited side by its day. That can't tell the
+    // sides of a same-day range apart, so the time selectors pass a target.
+    const matches = (side: 'from' | 'to') => {
+      const sideDay = current[side]
+      if (!sideDay || (target && target !== side)) return false
+      return isSameDay(sideDay, day, context.calendarSystem)
     }
-
-    if (isEndDate) {
-      const newRange: Range = {
-        ...currentRange,
-        to: updatedDay
-      }
-      return {
-        state: {
-          selectedValue: newRange
-        },
-        emittedValue: newRange
-      }
-    }
-
-    return null
-  }
-
-  if (context.type === 'week') {
-    const currentWeek = state.selectedValue as Week | null
-    if (!currentWeek) {
+    const side = matches('from') ? 'from' : matches('to') ? 'to' : null
+    if (!side) {
       return null
     }
 
-    const isStartDate =
-      currentWeek.from &&
-      isSameDay(currentWeek.from, day, context.calendarSystem)
-    const isEndDate =
-      currentWeek.to && isSameDay(currentWeek.to, day, context.calendarSystem)
-
-    if (isStartDate) {
-      const newWeek: Week = {
-        ...currentWeek,
-        from: updatedDay
-      }
-      return {
-        state: {
-          selectedValue: newWeek
-        },
-        emittedValue: newWeek
-      }
+    const updated: Range = {
+      ...current,
+      [side]: { ...current[side], hour, minute }
+    }
+    const newValue: Range = {
+      from: updated.from,
+      to:
+        updated.to &&
+        limitEndTime(updated.from, updated.to, context.calendarSystem)
     }
 
-    if (isEndDate) {
-      const newWeek: Week = {
-        ...currentWeek,
-        to: updatedDay
-      }
-      return {
-        state: {
-          selectedValue: newWeek
-        },
-        emittedValue: newWeek
-      }
+    return {
+      state: {
+        selectedValue: newValue
+      },
+      emittedValue: newValue
     }
-
-    return null
   }
 
   // Multi mode doesn't support time selection

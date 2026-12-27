@@ -355,7 +355,8 @@ export function normalizeInitValueWithErrors(
   value: unknown,
   calendarSystem: CalendarLocale,
   type: CalendarType,
-  fieldName: string = 'initValue'
+  fieldName: string = 'initValue',
+  weekStart?: number
 ): { value: Day | Range | Multi | Week | null; errors: CalendarError[] } {
   const errors: CalendarError[] = []
 
@@ -437,12 +438,10 @@ export function normalizeInitValueWithErrors(
         return { value: null, errors }
       }
       if (dayResult.value) {
-        // Use default weekStart based on calendar system (not available in normalize)
-        const defaultWeekStart = calendarSystem === 'jalali' ? 6 : 0
         const weekBounds = getWeekBounds(
           dayResult.value,
           calendarSystem,
-          defaultWeekStart
+          weekStart
         )
         return { value: weekBounds, errors }
       }

@@ -17,6 +17,7 @@ import {
   useModalState,
   useCalendarErrorHandling
 } from '../hooks'
+import { normalizeCalendarSystem } from '../utils/date-conversion'
 import { normalizeConstraintsProps } from '../utils/constraints'
 import { normalizeInitValueWithErrors } from '../utils/normalize'
 import { detectTimeFormatFromDateFormat } from '../utils/formatting'
@@ -89,22 +90,7 @@ export type DtPickerProps =
   | DtPickerPropsMulti
   | DtPickerPropsWeek
 
-/**
- * DtPicker Component
- *
- * A date picker with input field that opens a modal calendar.
- *
- * @example
- * ```tsx
- * import { DtPicker } from 'react-calendar-datetime-picker'
- *
- * function App() {
- *   const [date, setDate] = useState(null)
- *   return <DtPicker onChange={setDate} calendarSystem="gregorian" />
- * }
- * ```
- */
-export const DtPicker: React.FC<DtPickerProps> = (props) => {
+const DtPickerInner: React.FC<DtPickerProps> = (props) => {
   const {
     initValue,
     onChange,
@@ -212,7 +198,8 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
     modalHandlers.close,
     dateFormat,
     numberOfMonths,
-    translations
+    translations,
+    effectiveWeekStart
   )
 
   // 🎯 Use consolidated calendar callbacks hook
@@ -362,6 +349,32 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
         </div>
       )}
     </div>
+  )
+}
+
+/**
+ * DtPicker Component
+ *
+ * A date picker with input field that opens a modal calendar.
+ *
+ * @example
+ * ```tsx
+ * import { DtPicker } from 'react-calendar-datetime-picker'
+ *
+ * function App() {
+ *   const [date, setDate] = useState(null)
+ *   return <DtPicker onChange={setDate} calendarSystem="gregorian" />
+ * }
+ * ```
+ */
+export const DtPicker: React.FC<DtPickerProps> = (props) => {
+  // The selected value and displayed month only make sense for the type and
+  // calendar system they were made with, so start over when one of them changes.
+  return (
+    <DtPickerInner
+      key={`${props.type ?? 'single'}-${normalizeCalendarSystem(props.calendarSystem)}`}
+      {...props}
+    />
   )
 }
 

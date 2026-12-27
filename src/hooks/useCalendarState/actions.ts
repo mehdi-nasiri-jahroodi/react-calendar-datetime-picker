@@ -27,8 +27,13 @@ export const createActions = (dispatch: (action: CalendarAction) => void) => ({
   toggleMultiDate: (day: Day) => {
     dispatch({ type: 'TOGGLE_MULTI_DATE', payload: day })
   },
-  updateTime: (day: Day, hour: number, minute: number) => {
-    dispatch({ type: 'UPDATE_TIME', payload: { day, hour, minute } })
+  updateTime: (
+    day: Day,
+    hour: number,
+    minute: number,
+    target?: 'from' | 'to'
+  ) => {
+    dispatch({ type: 'UPDATE_TIME', payload: { day, hour, minute, target } })
   },
   clearSelection: () => {
     dispatch({ type: 'CLEAR_SELECTION' })

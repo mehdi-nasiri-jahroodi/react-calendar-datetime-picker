@@ -44,7 +44,8 @@ export function useCalendarPicker(
   onClose?: () => void,
   dateFormat?: string,
   numberOfMonths: 1 | 2 | 3 = 1,
-  translations?: CalendarTranslations
+  translations?: CalendarTranslations,
+  weekStart?: number
 ) {
   // Normalize constraints props
   const constraintsResult = useMemo(
@@ -60,9 +61,10 @@ export function useCalendarPicker(
         initValue,
         calendarSystem,
         type,
-        'initValue'
+        'initValue',
+        weekStart
       ),
-    [initValue, calendarSystem, type]
+    [initValue, calendarSystem, type, weekStart]
   )
   const { value: normalizedInitValue } = initValueResult
 
@@ -168,6 +170,7 @@ export function useCalendarPicker(
     },
     withTime,
     numberOfMonths,
+    weekStart,
     dateFormat,
     locale: undefined, // useCalendarPicker doesn't have locale, will use translations
     translations

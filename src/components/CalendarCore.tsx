@@ -64,7 +64,12 @@ export interface CalendarCoreProps {
   /** Callback when date is selected */
   onDateSelect: (day: Day) => void
   /** Callback when time changes */
-  onTimeChange?: (day: Day, hour: number, minute: number) => void
+  onTimeChange?: (
+    day: Day,
+    hour: number,
+    minute: number,
+    target?: 'from' | 'to'
+  ) => void
   /** Callback when month is selected */
   onMonthSelect: (month: number) => void
   /** Callback when year is selected */

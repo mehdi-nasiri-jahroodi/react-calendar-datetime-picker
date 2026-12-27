@@ -19,7 +19,10 @@ import {
   areValuesEqual
 } from '../utils/normalize'
 import { normalizeConstraintsProps } from '../utils/constraints'
-import { convertToJsDate } from '../utils/date-conversion'
+import {
+  convertToJsDate,
+  normalizeCalendarSystem
+} from '../utils/date-conversion'
 import {
   formatValueToString,
   detectTimeFormatFromDateFormat
@@ -53,22 +56,7 @@ export type DtCalendarProps =
   | DtCalendarPropsMulti
   | DtCalendarPropsWeek
 
-/**
- * DtCalendar Component
- *
- * A standalone calendar component without input field.
- *
- * @example
- * ```tsx
- * import { DtCalendar } from 'react-calendar-datetime-picker'
- *
- * function App() {
- *   const [date, setDate] = useState(null)
- *   return <DtCalendar onChange={setDate} calendarSystem="jalali" />
- * }
- * ```
- */
-export const DtCalendar: React.FC<DtCalendarProps> = (props) => {
+const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
   const {
     initValue,
     onChange,
@@ -127,9 +115,10 @@ export const DtCalendar: React.FC<DtCalendarProps> = (props) => {
         initValue,
         normalizedCalendarSystem,
         type,
-        'initValue'
+        'initValue',
+        effectiveWeekStart
       ),
-    [initValue, normalizedCalendarSystem, type]
+    [initValue, normalizedCalendarSystem, type, effectiveWeekStart]
   )
   const { value: normalizedInitValue, errors: initValueErrors } =
     initValueResult
@@ -305,6 +294,32 @@ export const DtCalendar: React.FC<DtCalendarProps> = (props) => {
         onPresetRangeSelect={handlePresetRangeSelect}
       />
     </div>
+  )
+}
+
+/**
+ * DtCalendar Component
+ *
+ * A standalone calendar component without input field.
+ *
+ * @example
+ * ```tsx
+ * import { DtCalendar } from 'react-calendar-datetime-picker'
+ *
+ * function App() {
+ *   const [date, setDate] = useState(null)
+ *   return <DtCalendar onChange={setDate} calendarSystem="jalali" />
+ * }
+ * ```
+ */
+export const DtCalendar: React.FC<DtCalendarProps> = (props) => {
+  // The selected value and displayed month only make sense for the type and
+  // calendar system they were made with, so start over when one of them changes.
+  return (
+    <DtCalendarInner
+      key={`${props.type ?? 'single'}-${normalizeCalendarSystem(props.calendarSystem)}`}
+      {...props}
+    />
   )
 }
 

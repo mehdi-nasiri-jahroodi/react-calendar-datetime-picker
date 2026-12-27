@@ -83,7 +83,12 @@ export interface CalendarGridViewProps {
   /** Callback when date is selected */
   onDateSelect: (day: Day) => void
   /** Callback when time changes */
-  onTimeChange?: (day: Day, hour: number, minute: number) => void
+  onTimeChange?: (
+    day: Day,
+    hour: number,
+    minute: number,
+    target?: 'from' | 'to'
+  ) => void
   /** Callback when navigating months */
   onMonthNavigate: (direction: 'prev' | 'next') => void
   /** Callback when view changes */
@@ -561,7 +566,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                     onTimeChange={(hour, minute) => {
                       const range = selectedValue as Range | null
                       if (range?.from) {
-                        onTimeChange(range.from, hour, minute)
+                        onTimeChange(range.from, hour, minute, 'from')
                       }
                     }}
                   />
@@ -574,7 +579,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                     onTimeChange={(hour, minute) => {
                       const range = selectedValue as Range | null
                       if (range?.to) {
-                        onTimeChange(range.to, hour, minute)
+                        onTimeChange(range.to, hour, minute, 'to')
                       }
                     }}
                   />
@@ -590,7 +595,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                     onTimeChange={(hour, minute) => {
                       const week = selectedValue as Week | null
                       if (week?.from) {
-                        onTimeChange(week.from, hour, minute)
+                        onTimeChange(week.from, hour, minute, 'from')
                       }
                     }}
                   />
@@ -603,7 +608,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                     onTimeChange={(hour, minute) => {
                       const week = selectedValue as Week | null
                       if (week?.to) {
-                        onTimeChange(week.to, hour, minute)
+                        onTimeChange(week.to, hour, minute, 'to')
                       }
                     }}
                   />
