@@ -23,7 +23,9 @@
   border: 1px solid var(--calendar-border);
   border-radius: 4px;
   cursor: pointer;
-  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  transition:
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out;
 
   &:hover:not(:disabled) {
     border-color: var(--calendar-border-focus);
@@ -90,7 +92,9 @@
   justify-content: center;
   width: 1.75rem;
   height: 1.75rem;
-  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out;
+  transition:
+    color 0.15s ease-in-out,
+    background-color 0.15s ease-in-out;
   border-radius: 4px;
 
   // Adjust vertical alignment of × character to account for visual weight
@@ -101,9 +105,14 @@
     transform: translateY(-0.1em);
   }
 
-  &:hover {
+  &:hover:not(:disabled) {
     color: var(--calendar-danger);
     background-color: var(--calendar-bg-hover);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
   }
 }
 
@@ -139,14 +148,18 @@
 
   .calendar-core {
     margin: 0;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06),
+    box-shadow:
+      0 4px 6px rgba(0, 0, 0, 0.1),
+      0 2px 4px rgba(0, 0, 0, 0.06),
       0 0 0 1px rgba(0, 0, 0, 0.05);
     pointer-events: auto; // Re-enable pointer events on the calendar itself
   }
 
   // Adjust modal width for multiple months
   &:has(.calendar-core-multi-months) {
-    max-width: calc(var(--calendar-cell-size) * 7 * 3 + 100px); // 3 months + gaps + padding
+    max-width: calc(
+      var(--calendar-cell-size) * 7 * 3 + 100px
+    ); // 3 months + gaps + padding
     width: auto;
   }
 }
@@ -177,7 +190,8 @@
 
   .calendar-picker-modal {
     background-color: var(--calendar-bg);
-    box-shadow: 0 10px 15px rgba(0, 0, 0, 0.3), 0 4px 6px rgba(0, 0, 0, 0.2);
+    box-shadow:
+      0 10px 15px rgba(0, 0, 0, 0.3),
+      0 4px 6px rgba(0, 0, 0, 0.2);
   }
 }
-

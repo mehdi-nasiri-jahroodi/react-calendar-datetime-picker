@@ -122,13 +122,22 @@ const DtPickerTriggerInner: React.FC<DtPickerTriggerProps> = ({
         ref={triggerRef as React.RefObject<HTMLDivElement>}
         className={triggerClass || ''}
         onClick={onTriggerClick}
+        onKeyDown={(e) => {
+          // A button inside the trigger already turns these keys into a click
+          if (e.target !== e.currentTarget) return
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            e.currentTarget.click()
+          }
+        }}
         style={{
           display: 'inline-block',
           cursor: isDisabled ? 'not-allowed' : 'pointer'
         }}
         aria-haspopup='dialog'
         aria-expanded={isOpen}
-        tabIndex={0}
+        aria-disabled={isDisabled}
+        tabIndex={isDisabled ? -1 : 0}
         role='button'
       >
         {triggerElement}
@@ -165,6 +174,7 @@ const DtPickerTriggerInner: React.FC<DtPickerTriggerProps> = ({
         <button
           type='button'
           onClick={onClear}
+          disabled={isDisabled}
           className='calendar-picker-clear'
           aria-label={translationsClear}
         >
