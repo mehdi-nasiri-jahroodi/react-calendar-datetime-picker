@@ -5,6 +5,7 @@
 import type { Day, Range, Multi, CalendarLocale, CalendarType } from '../types'
 import type { ValidationResult } from '../types/calendar'
 import { jalaliToGregorian } from './date-conversion'
+import { getDaysInRange } from './date-comparison'
 import { isDayObject } from './normalize'
 
 /**
@@ -69,21 +70,18 @@ export function getDaysInMonth(
  * Validate a Day object
  */
 export function isValidDay(day: Day, calendarSystem: CalendarLocale): boolean {
-  if (day.year <= 0) return false
-  if (day.month < 1 || day.month > 12) return false
+  const isBetween = (value: number, min: number, max: number) =>
+    Number.isInteger(value) && value >= min && value <= max
+
+  if (!isBetween(day.year, 1, Infinity)) return false
+  if (!isBetween(day.month, 1, 12)) return false
 
   const maxDay = getDaysInMonth(day.year, day.month, calendarSystem)
-  if (day.day < 1 || day.day > maxDay) return false
-
-  if (day.hour !== undefined && (day.hour < 0 || day.hour > 23)) {
-    return false
-  }
-
-  if (day.minute !== undefined && (day.minute < 0 || day.minute > 59)) {
-    return false
-  }
-
-  return true
+  return (
+    isBetween(day.day, 1, maxDay) &&
+    isBetween(day.hour ?? 0, 0, 23) &&
+    isBetween(day.minute ?? 0, 0, 59)
+  )
 }
 
 /**
@@ -230,7 +228,13 @@ export function isValidNormalizedValue(
     return (value as Multi).every((day: Day) => isDateSelectable(day, options))
   }
 
-  // For week type or unknown types, return true (let other validation handle it)
+  // A week is always selected as a whole, so one disabled day disables it
+  if (type === 'week' && 'from' in value) {
+    return getDaysInRange(value as Range, options.calendarSystem).every(
+      ({ year, month, day }) => isDateSelectable({ year, month, day }, options)
+    )
+  }
+
   return true
 }
 

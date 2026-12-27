@@ -36,6 +36,8 @@ import { createActions } from './actions'
 export interface UseCalendarStateOptions {
   /** Initial value - should be normalized (Day | Range | Multi | null) */
   initValue?: Day | Range | Multi | null
+  /** Month in the server HTML while hydrating, such as "2026-12" */
+  serverMonth?: string | null
   /** Calendar system */
   calendarSystem: CalendarLocale
   /** Calendar selection type */
@@ -52,6 +54,10 @@ export interface UseCalendarStateOptions {
     jsDateValue: Date | RangeDate | Date[] | null,
     formattedString: string | null
   ) => void
+  /** Callback when the user changes the value, before onChange */
+  onUserChange?: () => void
+  /** Callback after onChange, unless only the time changed */
+  onDaySelect?: (value: Day | Range | Multi | null) => void
   /** Callback when calendar value changes (requires initValue) */
   onCalenderChange?: (
     normalizedValue: Day | Range | Multi | null,
@@ -67,17 +73,32 @@ export interface UseCalendarStateOptions {
 }
 
 /**
+ * Get today, moved to the month the server rendered while hydrating
+ */
+function getInitialMonth(
+  serverMonth: string | null | undefined,
+  calendarSystem: CalendarLocale
+): Day {
+  const today = getToday(calendarSystem)
+  const [year, month] = (serverMonth ?? '').split('-').map(Number)
+  return year && month ? { ...today, year, month } : today
+}
+
+/**
  * useCalendarState Hook
  */
 export function useCalendarState(options: UseCalendarStateOptions) {
   const {
     initValue,
+    serverMonth,
     calendarSystem,
     type,
     withTime = false,
     numberOfMonths = 1,
     weekStart,
     onChange,
+    onUserChange,
+    onDaySelect,
     onCalenderChange,
     dateFormat,
     locale,
@@ -90,7 +111,8 @@ export function useCalendarState(options: UseCalendarStateOptions) {
   // Initial state
   const initialState: CalendarState = {
     selectedValue: initValue || null,
-    displayMonth: monthFromInitValue || getToday(calendarSystem),
+    displayMonth:
+      monthFromInitValue || getInitialMonth(serverMonth, calendarSystem),
     currentView: 'calendar'
   }
 
@@ -108,6 +130,7 @@ export function useCalendarState(options: UseCalendarStateOptions) {
   const emittedValueRef = useRef<Day | Range | Multi | null | undefined>(
     undefined
   )
+  const isTimeChangeRef = useRef(false)
 
   // Reducer wrapper that includes context
   // Note: Reducers are called by React when dispatch is invoked (from event handlers),
@@ -119,6 +142,7 @@ export function useCalendarState(options: UseCalendarStateOptions) {
     // This is safe: reducers run outside render phase when dispatch is called
     if (result.emittedValue !== undefined) {
       emittedValueRef.current = result.emittedValue
+      isTimeChangeRef.current = action.type === 'UPDATE_TIME'
     }
 
     return result.state
@@ -129,6 +153,14 @@ export function useCalendarState(options: UseCalendarStateOptions) {
   // not during render. Writing to refs in reducers is safe and a common pattern.
   // eslint-disable-next-line
   const [state, dispatch] = useReducer(reducer, initialState)
+
+  // The server can render in another month. Show the current one after hydration.
+  const isServerMonthRef = useRef(!!serverMonth && !monthFromInitValue)
+  useEffect(() => {
+    if (!isServerMonthRef.current) return
+    isServerMonthRef.current = false
+    dispatch({ type: 'SET_DISPLAY_MONTH', payload: getToday(calendarSystem) })
+  }, [calendarSystem])
 
   // Track previous initValue to detect changes
   const prevInitValueRef = useRef(initValue)
@@ -175,16 +207,24 @@ export function useCalendarState(options: UseCalendarStateOptions) {
         toLabel
       )
 
+      onUserChange?.()
+
       // Call onChange with three parameters
       onChange?.(normalizedValue, jsDateValue, formattedString)
 
       if (onCalenderChange && initValue !== undefined) {
         onCalenderChange(normalizedValue, jsDateValue, formattedString)
       }
+
+      if (!isTimeChangeRef.current) {
+        onDaySelect?.(normalizedValue)
+      }
     }
   }, [
     state.selectedValue,
     onChange,
+    onUserChange,
+    onDaySelect,
     onCalenderChange,
     initValue,
     type,

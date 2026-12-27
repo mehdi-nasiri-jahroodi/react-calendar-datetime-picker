@@ -2,7 +2,8 @@
  * Time manipulation helpers
  */
 
-import type { Day } from '../../../types'
+import type { Day, CalendarLocale } from '../../../types'
+import { isSameDay } from '../../../utils/date-comparison'
 
 /** Hour and minute of a day */
 export type TimeOfDay = Pick<Day, 'hour' | 'minute'>
@@ -32,6 +33,21 @@ export function resolveTime(
     return { ...day, hour: previous.hour, minute: previous.minute }
   }
   return addSystemTimeIfNeeded(day, withTime)
+}
+
+const toMinutes = (day: Day) => (day.hour ?? 0) * 60 + (day.minute ?? 0)
+
+/**
+ * Keep the end of a same-day range from being earlier than its start
+ */
+export function limitEndTime(
+  from: Day,
+  to: Day,
+  calendarSystem: CalendarLocale
+): Day {
+  return isSameDay(from, to, calendarSystem) && toMinutes(to) < toMinutes(from)
+    ? { ...to, hour: from.hour, minute: from.minute }
+    : to
 }
 
 /**

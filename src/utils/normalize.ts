@@ -12,8 +12,13 @@ import type {
   CalendarType
 } from '../types'
 import type { CalendarError } from '../types/calendar'
-import { dateToDay } from './date-conversion'
-import { parseDateString } from './formatting'
+import { dateToDay, gregorianToJalali } from './date-conversion'
+import {
+  parseDateString,
+  parseDateWithFormat,
+  removeTimeFormat,
+  toEnglishNumeral
+} from './formatting'
 import { getWeekBounds } from './calendar-grid'
 import { isValidDay } from './validation'
 
@@ -57,6 +62,14 @@ export function isDayObject(value: unknown): value is Day {
 }
 
 /**
+ * Check for a missing value. Numbers are never missing: 0 is January 1, 1970,
+ * and NaN is an invalid timestamp.
+ */
+export function isEmptyInput(value: unknown): boolean {
+  return !value && typeof value !== 'number'
+}
+
+/**
  * Check for a range in any supported date format. `to` is null while only the
  * start is picked.
  */
@@ -66,16 +79,23 @@ function isRangeInput(value: unknown): value is { from: unknown; to: unknown } {
     value !== null &&
     'from' in value &&
     'to' in value &&
-    !!value.from
+    !isEmptyInput(value.from)
   )
 }
 
 /**
  * Check if two values are structurally equal
  * Handles Day, Range, and Multi types
+ * Dates and timestamps are compared by minute, the precision of the calendar
+ * @param ignoreTime - Compare only the days
  */
-export function areValuesEqual(v1: unknown, v2: unknown): boolean {
-  if (v1 === v2) return true
+export function areValuesEqual(
+  v1: unknown,
+  v2: unknown,
+  ignoreTime = false
+): boolean {
+  // Object.is, because NaN === NaN is false
+  if (v1 === v2 || Object.is(v1, v2)) return true
 
   // Treat null and undefined as equal (both mean "no value")
   if ((v1 === null || v1 === undefined) && (v2 === null || v2 === undefined)) {
@@ -90,14 +110,22 @@ export function areValuesEqual(v1: unknown, v2: unknown): boolean {
       v1.year === v2.year &&
       v1.month === v2.month &&
       v1.day === v2.day &&
-      (v1.hour || 0) === (v2.hour || 0) &&
-      (v1.minute || 0) === (v2.minute || 0)
+      (ignoreTime ||
+        ((v1.hour || 0) === (v2.hour || 0) &&
+          (v1.minute || 0) === (v2.minute || 0)))
     )
   }
 
-  // Handle Date objects - convert both to timestamps for comparison
-  if (v1 instanceof Date && v2 instanceof Date) {
-    return v1.getTime() === v2.getTime()
+  // Handle Date objects and timestamps
+  if (
+    (v1 instanceof Date && v2 instanceof Date) ||
+    (typeof v1 === 'number' && typeof v2 === 'number')
+  ) {
+    return areValuesEqual(
+      dateToDay(new Date(v1), 'gregorian'),
+      dateToDay(new Date(v2 as Date | number), 'gregorian'),
+      ignoreTime
+    )
   }
 
   // Handle comparison between Date and Day objects
@@ -105,16 +133,19 @@ export function areValuesEqual(v1: unknown, v2: unknown): boolean {
   // This is a limitation but covers the most common case
   if (v1 instanceof Date && isDayObject(v2)) {
     const dayFromDate = dateToDay(v1, 'gregorian')
-    return areValuesEqual(dayFromDate, v2)
+    return areValuesEqual(dayFromDate, v2, ignoreTime)
   }
   if (isDayObject(v1) && v2 instanceof Date) {
     const dayFromDate = dateToDay(v2, 'gregorian')
-    return areValuesEqual(v1, dayFromDate)
+    return areValuesEqual(v1, dayFromDate, ignoreTime)
   }
 
   // Check Range equality
   if (isRangeInput(v1) && isRangeInput(v2)) {
-    return areValuesEqual(v1.from, v2.from) && areValuesEqual(v1.to, v2.to)
+    return (
+      areValuesEqual(v1.from, v2.from, ignoreTime) &&
+      areValuesEqual(v1.to, v2.to, ignoreTime)
+    )
   }
 
   // Check Multi equality
@@ -122,7 +153,7 @@ export function areValuesEqual(v1: unknown, v2: unknown): boolean {
     if (v1.length !== v2.length) return false
     // Sort logic might be needed if order doesn't matter, but usually order matters or is sorted
     // For now assume same order or just exact match
-    return v1.every((day, i) => areValuesEqual(day, v2[i]))
+    return v1.every((day, i) => areValuesEqual(day, v2[i], ignoreTime))
   }
 
   return false
@@ -216,11 +247,28 @@ export function areNormalizedValuesEqual(
 }
 
 /**
+ * Check for numeric dates that don't exist. JavaScript reads "2024/02/31" as
+ * March 2.
+ */
+function isImpossibleDate(value: string): boolean {
+  const yearFirst = value.match(/^(\d{4})[/.-](\d{1,2})[/.-](\d{1,2})(?!\d)/)
+  const yearLast = value.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?!\d)/)
+  const parts = yearFirst
+    ? yearFirst.slice(1)
+    : yearLast && [yearLast[3], yearLast[1], yearLast[2]]
+  if (!parts) return false
+
+  const [year, month, day] = parts.map(Number)
+  return !isValidDay({ year, month, day }, 'gregorian')
+}
+
+/**
  * Parse a date string. JavaScript reads ISO strings without a time, such as
  * "2024-12-25", as UTC midnight, which is the previous day west of UTC. Read
  * them as local midnight instead.
  */
 function parseLocalDate(value: string): Date {
+  if (isImpossibleDate(value)) return new Date(NaN)
   const date = new Date(value)
   if (/^\d{4}(-\d{2}){0,2}$/.test(value)) {
     return new Date(
@@ -232,6 +280,84 @@ function parseLocalDate(value: string): Date {
   return date
 }
 
+// Jalali and Gregorian years in use are far apart, so the year tells which
+// calendar a string is written in
+const FIRST_GREGORIAN_YEAR = 1700
+
+/**
+ * Parse a date string for the Jalali calendar. Strings with a Gregorian year,
+ * such as ISO strings from a server, are converted. Returns null when the
+ * string is invalid or its calendar is unclear.
+ */
+function parseJalaliString(value: string): Day | null {
+  const cleaned = toEnglishNumeral(value.trim())
+
+  const match = cleaned.match(
+    /^(\d{4})[/.-](\d{1,2})[/.-](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?)?$/
+  )
+  if (match && Number(match[1]) < FIRST_GREGORIAN_YEAR) {
+    const [year, month, day] = match.slice(1, 4).map(Number)
+    const parsed: Day = { year, month, day }
+    if (match[4]) {
+      parsed.hour = Number(match[4])
+      parsed.minute = Number(match[5])
+    }
+    return isValidDay(parsed, 'jalali') ? parsed : null
+  }
+
+  // Require a full year, because JavaScript guesses the century of "03/01/15"
+  const date = parseLocalDate(cleaned)
+  const hasGregorianYear =
+    /\b(1[7-9]|[2-9]\d)\d{2}\b/.test(cleaned) &&
+    date.getFullYear() >= FIRST_GREGORIAN_YEAR
+  return hasGregorianYear ? dateToDay(date, 'jalali') : null
+}
+
+/**
+ * Parse a string written in dateFormat. The time can be missing, as in the text
+ * of onChange without withTime, or be added to a format that has none.
+ */
+function parseFormattedString(
+  value: string,
+  calendarSystem: CalendarLocale,
+  dateFormat: string
+): Day | null {
+  const dateOnly = removeTimeFormat(dateFormat)
+  const withoutSeconds = value.replace(/(\d:\d{2}):\d{2}(\.\d+)?/, '$1')
+
+  return (
+    parseDateWithFormat(value, calendarSystem, dateFormat) ??
+    parseDateWithFormat(value, calendarSystem, dateOnly) ??
+    parseDateWithFormat(withoutSeconds, calendarSystem, `${dateOnly} HH:mm`) ??
+    parseDateWithFormat(withoutSeconds, calendarSystem, `${dateOnly} hh:mm A`)
+  )
+}
+
+/**
+ * Check for strings like "05/12/2026", where the first number can be the day or
+ * the month
+ */
+function isOrderUnclear(value: string): boolean {
+  return /^\D*\d{1,2}[^\da-z:]+\d{1,2}(?![\d:])/i.test(value)
+}
+
+/**
+ * Validate a day parsed with dateFormat, and convert it when a Jalali calendar
+ * got a Gregorian year. Like other date strings, it starts at 00:00.
+ */
+function resolveFormattedDay(
+  parsed: Day,
+  calendarSystem: CalendarLocale
+): Day | null {
+  const day: Day = { hour: 0, minute: 0, ...parsed }
+  const isGregorian =
+    calendarSystem === 'gregorian' || day.year >= FIRST_GREGORIAN_YEAR
+  if (!isValidDay(day, isGregorian ? 'gregorian' : 'jalali')) return null
+  return isGregorian && calendarSystem === 'jalali'
+    ? gregorianToJalali(day)
+    : day
+}
+
 /**
  * Normalize a single day object
  * Ensures all required fields are present and valid
@@ -241,9 +367,10 @@ function parseLocalDate(value: string): Date {
 function normalizeDayWithErrors(
   day: unknown,
   calendarSystem: CalendarLocale,
-  fieldName: string = 'date'
+  fieldName: string = 'date',
+  dateFormat?: string
 ): { value: Day | null; error: CalendarError | null } {
-  if (!day) {
+  if (isEmptyInput(day)) {
     return { value: null, error: null }
   }
 
@@ -312,15 +439,29 @@ function normalizeDayWithErrors(
 
   // Handle strings (date strings like "2024/12/25", "2024-12-25", ISO strings, etc.)
   if (typeof day === 'string') {
-    // First try to parse as Date (handles ISO strings like "2024-12-25T00:00:00Z")
-    const dateFromString = parseLocalDate(day)
-    if (!isNaN(dateFromString.getTime())) {
-      return { value: dateToDay(dateFromString, calendarSystem), error: null }
+    // A string in the display format is read that way: 05/12/2026 is December 5
+    // with DD/MM/YYYY, but JavaScript reads it as May 12
+    const text = toEnglishNumeral(day.trim())
+    const formatted = dateFormat
+      ? parseFormattedString(text, calendarSystem, dateFormat)
+      : null
+    let parsed: Day | null
+    if (formatted) {
+      parsed = resolveFormattedDay(formatted, calendarSystem)
+    } else if (dateFormat && isOrderUnclear(text)) {
+      // Guessing the order could select a different day than the one shown
+      parsed = null
+    } else if (calendarSystem === 'jalali') {
+      parsed = parseJalaliString(text)
+    } else {
+      // First try to parse as Date (handles ISO strings like "2024-12-25T00:00:00Z")
+      // Fall back to simple date string parsing (handles "2024/12/25", "2024-12-25", etc.)
+      const date = parseLocalDate(text)
+      parsed = isNaN(date.getTime())
+        ? parseDateString(text, calendarSystem)
+        : dateToDay(date, calendarSystem)
     }
-
-    // Fall back to simple date string parsing (handles "2024/12/25", "2024-12-25", etc.)
-    const parsed = parseDateString(day, calendarSystem)
-    if (parsed) {
+    if (parsed && isValidDay(parsed, calendarSystem)) {
       return { value: parsed, error: null }
     }
 
@@ -355,17 +496,21 @@ export function normalizeInitValueWithErrors(
   value: unknown,
   calendarSystem: CalendarLocale,
   type: CalendarType,
-  fieldName: string = 'initValue'
+  fieldName: string = 'initValue',
+  weekStart?: number,
+  dateFormat?: string
 ): { value: Day | Range | Multi | Week | null; errors: CalendarError[] } {
   const errors: CalendarError[] = []
+  const normalizeDay = (day: unknown, field: string) =>
+    normalizeDayWithErrors(day, calendarSystem, field, dateFormat)
 
-  if (!value) {
+  if (isEmptyInput(value)) {
     return { value: null, errors }
   }
 
   // Handle single date
   if (type === 'single') {
-    const result = normalizeDayWithErrors(value, calendarSystem, fieldName)
+    const result = normalizeDay(value, fieldName)
     if (result.error) {
       errors.push(result.error)
     }
@@ -375,16 +520,8 @@ export function normalizeInitValueWithErrors(
   // Handle range
   if (type === 'range') {
     if (isRangeInput(value)) {
-      const fromResult = normalizeDayWithErrors(
-        value.from,
-        calendarSystem,
-        `${fieldName}.from`
-      )
-      const toResult = normalizeDayWithErrors(
-        value.to,
-        calendarSystem,
-        `${fieldName}.to`
-      )
+      const fromResult = normalizeDay(value.from, `${fieldName}.from`)
+      const toResult = normalizeDay(value.to, `${fieldName}.to`)
 
       if (fromResult.error) errors.push(fromResult.error)
       if (toResult.error) errors.push(toResult.error)
@@ -411,17 +548,9 @@ export function normalizeInitValueWithErrors(
   // Handle week (similar to range but always calculates week bounds)
   if (type === 'week') {
     // Week can accept a single date (which will be converted to week bounds) or a week object
-    if (isRangeInput(value) && value.to) {
-      const fromResult = normalizeDayWithErrors(
-        value.from,
-        calendarSystem,
-        `${fieldName}.from`
-      )
-      const toResult = normalizeDayWithErrors(
-        value.to,
-        calendarSystem,
-        `${fieldName}.to`
-      )
+    if (isRangeInput(value) && !isEmptyInput(value.to)) {
+      const fromResult = normalizeDay(value.from, `${fieldName}.from`)
+      const toResult = normalizeDay(value.to, `${fieldName}.to`)
 
       if (fromResult.error) errors.push(fromResult.error)
       if (toResult.error) errors.push(toResult.error)
@@ -431,18 +560,16 @@ export function normalizeInitValueWithErrors(
       }
     } else {
       // Single date - convert to week bounds
-      const dayResult = normalizeDayWithErrors(value, calendarSystem, fieldName)
+      const dayResult = normalizeDay(value, fieldName)
       if (dayResult.error) {
         errors.push(dayResult.error)
         return { value: null, errors }
       }
       if (dayResult.value) {
-        // Use default weekStart based on calendar system (not available in normalize)
-        const defaultWeekStart = calendarSystem === 'jalali' ? 6 : 0
         const weekBounds = getWeekBounds(
           dayResult.value,
           calendarSystem,
-          defaultWeekStart
+          weekStart
         )
         return { value: weekBounds, errors }
       }
@@ -455,11 +582,7 @@ export function normalizeInitValueWithErrors(
     if (Array.isArray(value)) {
       const normalized: Day[] = []
       value.forEach((day: unknown, index) => {
-        const result = normalizeDayWithErrors(
-          day,
-          calendarSystem,
-          `${fieldName}[${index}]`
-        )
+        const result = normalizeDay(day, `${fieldName}[${index}]`)
         if (result.error) {
           errors.push(result.error)
         } else if (result.value) {

@@ -14,10 +14,11 @@ import {
   addSystemTimeIfNeeded,
   addSystemTimeToRange,
   getTime,
+  limitEndTime,
   resolveTime
 } from '../helpers/time'
 import { resolveDisplayMonth } from '../helpers/resolveDisplayMonth'
-import { isBefore, isSameDay } from '../../../utils/date-comparison'
+import { isBefore } from '../../../utils/date-comparison'
 
 /**
  * Complete a range with its second picked day
@@ -43,22 +44,12 @@ function completeRange(
     return { from: end, to: start }
   }
 
-  // A kept end time can be earlier than the start time on the same day
-  const endsBeforeStart =
-    withTime &&
-    pendingEndTime &&
-    isSameDay(start, end, calendarSystem) &&
-    toMinutes(end) < toMinutes(start)
-
+  // The end time can be earlier than the start time on the same day
   return {
     from: start,
-    to: endsBeforeStart
-      ? { ...end, hour: start.hour, minute: start.minute }
-      : end
+    to: withTime ? limitEndTime(start, end, calendarSystem) : end
   }
 }
-
-const toMinutes = (day: Day) => (day.hour ?? 0) * 60 + (day.minute ?? 0)
 
 export function rangeReducer(
   state: CalendarState,

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useMemo } from 'react'
+import React, { useEffect, useId, useRef } from 'react'
 import type { Day, Range, Multi, InitValueInput, RangeDate } from '../types'
 import type {
   CalendarSelectionSingle,
@@ -12,20 +12,21 @@ import {
   useCalendarState,
   useCalendarSetup,
   useCalendarCallbacks,
-  useCalendarErrorHandling
+  useCalendarErrorHandling,
+  useStableInitValue,
+  useValidInitValue,
+  useServerMonth
 } from '../hooks'
+import { areValuesEqual } from '../utils/normalize'
 import {
-  normalizeInitValueWithErrors,
-  areValuesEqual
-} from '../utils/normalize'
-import { normalizeConstraintsProps } from '../utils/constraints'
-import { convertToJsDate } from '../utils/date-conversion'
+  convertToJsDate,
+  normalizeCalendarSystem
+} from '../utils/date-conversion'
 import {
   formatValueToString,
   detectTimeFormatFromDateFormat
 } from '../utils/formatting'
 import { getNumberSystem } from '../utils/translations'
-import { isValidNormalizedValue } from '../utils/validation'
 
 interface DtCalendarPropsBase extends SharedCalendarProps {
   /**
@@ -53,24 +54,9 @@ export type DtCalendarProps =
   | DtCalendarPropsMulti
   | DtCalendarPropsWeek
 
-/**
- * DtCalendar Component
- *
- * A standalone calendar component without input field.
- *
- * @example
- * ```tsx
- * import { DtCalendar } from 'react-calendar-datetime-picker'
- *
- * function App() {
- *   const [date, setDate] = useState(null)
- *   return <DtCalendar onChange={setDate} calendarSystem="jalali" />
- * }
- * ```
- */
-export const DtCalendar: React.FC<DtCalendarProps> = (props) => {
+const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
   const {
-    initValue,
+    initValue: initValueInput,
     onChange,
     onCalenderChange,
     type = 'single',
@@ -97,6 +83,11 @@ export const DtCalendar: React.FC<DtCalendarProps> = (props) => {
     yearListStyle = 'grid'
   } = props
 
+  const [initValue, markUserSelection] = useStableInitValue(
+    initValueInput,
+    withTime
+  )
+
   // Detect time format from dateFormat string
   const timeFormat = detectTimeFormatFromDateFormat(props.dateFormat)
 
@@ -108,49 +99,19 @@ export const DtCalendar: React.FC<DtCalendarProps> = (props) => {
     effectiveWeekStart
   } = useCalendarSetup(calendarSystem, locale, weekStart, customization)
 
-  // Normalize constraints props with error tracking
-  const constraintsResult = useMemo(
-    () =>
-      normalizeConstraintsProps(
-        constraintsInput,
-        normalizedCalendarSystem,
-        type
-      ),
-    [constraintsInput, normalizedCalendarSystem, type]
-  )
-  const { constraints, errors: constraintsErrors } = constraintsResult
-
-  // Normalize initValue upfront for proper initial state with error tracking
-  const initValueResult = useMemo(
-    () =>
-      normalizeInitValueWithErrors(
-        initValue,
-        normalizedCalendarSystem,
-        type,
-        'initValue'
-      ),
-    [initValue, normalizedCalendarSystem, type]
-  )
-  const { value: normalizedInitValue, errors: initValueErrors } =
-    initValueResult
-
-  // Validate normalizedInitValue against constraints
-  // If initValue is outside the allowed range, reject it (set to null)
-  const validatedInitValue = useMemo(() => {
-    if (!normalizedInitValue || !constraints) {
-      return normalizedInitValue
-    }
-
-    const isValid = isValidNormalizedValue(normalizedInitValue, type, {
-      minDate: constraints.minDate,
-      maxDate: constraints.maxDate,
-      disabledDates: constraints.disabledDates,
-      isDateDisabled: constraints.isDateDisabled,
-      calendarSystem: normalizedCalendarSystem
-    })
-
-    return isValid ? normalizedInitValue : null
-  }, [normalizedInitValue, constraints, type, normalizedCalendarSystem])
+  const {
+    value: validatedInitValue,
+    constraints,
+    constraintsErrors,
+    initValueErrors
+  } = useValidInitValue({
+    initValue,
+    constraints: constraintsInput,
+    calendarSystem: normalizedCalendarSystem,
+    type,
+    weekStart: effectiveWeekStart,
+    dateFormat: props.dateFormat
+  })
 
   // 🎯 Use error handling hook
   useCalendarErrorHandling(constraintsErrors, initValueErrors, onError)
@@ -214,7 +175,6 @@ export const DtCalendar: React.FC<DtCalendarProps> = (props) => {
     prevInitValueRef.current = initValue
   }, [
     initValue,
-    normalizedInitValue,
     validatedInitValue,
     onChange,
     type,
@@ -225,9 +185,13 @@ export const DtCalendar: React.FC<DtCalendarProps> = (props) => {
     props.dateFormat
   ])
 
+  const id = useId()
+  const serverMonth = useServerMonth(id)
+
   // Use calendar state hook
   const { state, actions } = useCalendarState({
     initValue: validatedInitValue,
+    serverMonth,
     calendarSystem: normalizedCalendarSystem,
     type,
     onChange: onChange as
@@ -237,6 +201,7 @@ export const DtCalendar: React.FC<DtCalendarProps> = (props) => {
           formattedString: string | null
         ) => void)
       | undefined,
+    onUserChange: markUserSelection,
     onCalenderChange: onCalenderChange as (
       normalizedValue: Day | Range | Multi | null,
       jsDateValue: Date | RangeDate | Date[] | null,
@@ -272,6 +237,8 @@ export const DtCalendar: React.FC<DtCalendarProps> = (props) => {
 
   return (
     <div
+      id={id}
+      data-month={`${state.displayMonth.year}-${state.displayMonth.month}`}
       className={`react-calendar-datetime-picker ${calenderModalClass || ''}`}
       data-theme={dark ? 'dark' : undefined}
     >
@@ -305,6 +272,32 @@ export const DtCalendar: React.FC<DtCalendarProps> = (props) => {
         onPresetRangeSelect={handlePresetRangeSelect}
       />
     </div>
+  )
+}
+
+/**
+ * DtCalendar Component
+ *
+ * A standalone calendar component without input field.
+ *
+ * @example
+ * ```tsx
+ * import { DtCalendar } from 'react-calendar-datetime-picker'
+ *
+ * function App() {
+ *   const [date, setDate] = useState(null)
+ *   return <DtCalendar onChange={setDate} calendarSystem="jalali" />
+ * }
+ * ```
+ */
+export const DtCalendar: React.FC<DtCalendarProps> = (props) => {
+  // The selected value and displayed month only make sense for the type and
+  // calendar system they were made with, so start over when one of them changes.
+  return (
+    <DtCalendarInner
+      key={`${props.type ?? 'single'}-${normalizeCalendarSystem(props.calendarSystem)}`}
+      {...props}
+    />
   )
 }
 

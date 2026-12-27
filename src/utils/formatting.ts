@@ -79,6 +79,49 @@ export function formatNumber(
   return num.toString()
 }
 
+const TIME_TOKENS = ['HH', 'hh', 'mm', 'A', 'a']
+
+/**
+ * Split a format string into tokens and normal text
+ * Lowercase and single letter tokens are also parts of words, such as the "a"
+ * in "Date", so they only count when no other text is attached to them. A
+ * single h or m is allowed for formats like "HHhmm" (14h30).
+ */
+function splitDateFormat(format: string): { text: string; isToken: boolean }[] {
+  return format
+    .split(/(YYYY|MM|DD|HH|[a-zA-Z]+?(?=YYYY|MM|DD|HH|[^a-zA-Z]|$))/)
+    .flatMap((part) => {
+      if (/^(YYYY|MM|DD|HH)$/.test(part)) return { text: part, isToken: true }
+      if (!/^([Aa]|[Aa]?h??((hh|mm)[hm]??)+[Aa]?)$/.test(part)) {
+        return { text: part, isToken: false }
+      }
+      return part
+        .split(/(hh|mm|A|a)/)
+        .map((text) => ({ text, isToken: TIME_TOKENS.includes(text) }))
+    })
+    .filter(({ text }) => text)
+}
+
+/**
+ * Remove the time from a format string, with the separators inside it
+ * Example: "DD/MM/YYYY HH:mm" becomes "DD/MM/YYYY"
+ */
+export function removeTimeFormat(format: string): string {
+  const parts = splitDateFormat(format)
+  const isTime = (index: number) =>
+    !!parts[index]?.isToken && TIME_TOKENS.includes(parts[index].text)
+
+  return parts
+    .filter(
+      (_part, index) =>
+        !isTime(index) && !(isTime(index - 1) && isTime(index + 1))
+    )
+    .map(({ text }) => text)
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 /**
  * Format a date according to a custom format string
  * Supports tokens:
@@ -96,75 +139,27 @@ function formatDateWithCustomFormat(
   showTime = false
 ): string {
   const { year, month, day: dayNum, hour, minute } = day
-  const hasTime = hour !== undefined && minute !== undefined
-  // Only render time if showTime is enabled AND day has time values
-  const shouldShowTime = showTime && hasTime
+  const pad = (value: number) => value.toString().padStart(2, '0')
 
-  // Prepare date strings
-  const YYYY = year.toString()
-  const MM = month.toString().padStart(2, '0')
-  const DD = dayNum.toString().padStart(2, '0')
-
-  // Prepare time strings
-  let HH = '',
-    hh = '',
-    mm = '',
-    A = '',
-    a = ''
-
-  if (shouldShowTime) {
-    HH = hour.toString().padStart(2, '0')
-    mm = minute.toString().padStart(2, '0')
-
-    // Convert to 12-hour format
-    const hour12 = hour % 12 || 12
-    hh = hour12.toString().padStart(2, '0')
-
-    const isPm = hour >= 12
-    A = isPm ? 'PM' : 'AM'
-    a = isPm ? 'pm' : 'am'
-  }
-
-  // Map of tokens to their values
   const tokens: Record<string, string> = {
-    YYYY,
-    MM,
-    DD,
-    HH,
-    hh,
-    mm,
-    A,
-    a
+    YYYY: year.toString(),
+    MM: pad(month),
+    DD: pad(dayNum)
+  }
+  const hasTime = showTime && hour !== undefined && minute !== undefined
+  if (hasTime) {
+    tokens.HH = pad(hour)
+    tokens.hh = pad(hour % 12 || 12)
+    tokens.mm = pad(minute)
+    tokens.A = hour >= 12 ? 'PM' : 'AM'
+    tokens.a = tokens.A.toLowerCase()
   }
 
-  // Regex to match tokens
-  const tokenRegex = /YYYY|MM|DD|HH|hh|mm|A|a/g
+  const formatted = splitDateFormat(hasTime ? format : removeTimeFormat(format))
+    .map(({ text, isToken }) => (isToken ? tokens[text] : text))
+    .join('')
 
-  let formatted = format.replace(tokenRegex, (match) => {
-    // If we shouldn't show time but the token asks for it, return empty string
-    if (!shouldShowTime && ['HH', 'hh', 'mm', 'A', 'a'].includes(match)) {
-      return ''
-    }
-    return tokens[match] ?? match
-  })
-
-  // Cleanup if time tokens were removed (extra spaces/colons)
-  if (!shouldShowTime) {
-    formatted = formatted
-      .replace(/HH|hh|mm/g, '') // Ensure any remaining time tokens are gone
-      .replace(/A|a/g, '')
-      .replace(/\s*:\s*/g, '') // Remove empty colons
-      .replace(/\s+/g, ' ') // Collapse multiple spaces
-      .replace(/\s+$/g, '') // Remove trailing spaces
-      .trim()
-  }
-
-  // Convert to Persian numerals if number system is 'persian'
-  if (numberSystem === 'persian') {
-    formatted = toPersianNumeral(formatted)
-  }
-
-  return formatted
+  return numberSystem === 'persian' ? toPersianNumeral(formatted) : formatted
 }
 
 /**
@@ -329,6 +324,111 @@ function escapeRegExp(string: string): string {
   return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
+const TOKEN_PATTERNS: Record<string, string> = {
+  YYYY: '(?<year>\\d{4})',
+  MM: '(?<month>\\d{1,2})',
+  DD: '(?<day>\\d{1,2})',
+  HH: '(?<hour24>\\d{1,2})',
+  hh: '(?<hour12>\\d{1,2})',
+  mm: '(?<minute>\\d{1,2})',
+  A: '(?<ampmUpper>AM|PM)',
+  a: '(?<ampmLower>am|pm)'
+}
+
+/**
+ * Convert Persian numerals and AM/PM to English
+ */
+function cleanDateString(
+  dateString: string,
+  calendarSystem: CalendarLocale
+): string {
+  const cleaned = dateString.trim()
+  if (calendarSystem !== 'jalali') return cleaned
+
+  return toEnglishNumeral(cleaned)
+    .replace(/ب\.ظ/g, 'PM')
+    .replace(/ق\.ظ/g, 'AM')
+    .replace(/بظ/g, 'PM')
+    .replace(/قظ/g, 'AM')
+}
+
+/**
+ * Parse a date string that is written exactly in the given format
+ * Returns null if it is not. The date itself is not validated.
+ */
+export function parseDateWithFormat(
+  dateString: string,
+  calendarSystem: CalendarLocale,
+  dateFormat: string
+): Day | null {
+  const cleaned = cleanDateString(dateString, calendarSystem)
+  const regexStr = splitDateFormat(dateFormat.trim())
+    .map(({ text, isToken }) =>
+      isToken ? TOKEN_PATTERNS[text] : escapeRegExp(text)
+    )
+    .join('')
+
+  let match: RegExpMatchArray | null
+  try {
+    match = cleaned.match(new RegExp(`^${regexStr}$`, 'i'))
+  } catch {
+    // A format with the same token twice can be displayed, but not parsed
+    return null
+  }
+
+  if (match && match.groups) {
+    const year = parseInt(match.groups.year, 10)
+    const month = parseInt(match.groups.month, 10)
+    const day = parseInt(match.groups.day, 10)
+
+    if (!isNaN(year) && !isNaN(month) && !isNaN(day)) {
+      const result: Day = { year, month, day }
+
+      let hour: number | undefined
+      let minute: number | undefined
+
+      // Handle 24-hour format
+      if (match.groups.hour24 !== undefined) {
+        hour = parseInt(match.groups.hour24, 10)
+        // Default minute to 0 if only hour is provided
+        minute =
+          match.groups.minute !== undefined
+            ? parseInt(match.groups.minute, 10)
+            : 0
+      }
+      // Handle 12-hour format
+      else if (match.groups.hour12 !== undefined) {
+        const hour12 = parseInt(match.groups.hour12, 10)
+        const ampm =
+          match.groups.ampmUpper?.toUpperCase() ||
+          match.groups.ampmLower?.toUpperCase() ||
+          ''
+
+        if (hour12 === 12) {
+          hour = ampm === 'PM' ? 12 : 0
+        } else {
+          hour = ampm === 'PM' ? hour12 + 12 : hour12
+        }
+
+        // Default minute to 0
+        minute =
+          match.groups.minute !== undefined
+            ? parseInt(match.groups.minute, 10)
+            : 0
+      }
+
+      if (hour !== undefined && minute !== undefined) {
+        result.hour = hour
+        result.minute = minute
+      }
+
+      return result
+    }
+  }
+
+  return null
+}
+
 /**
  * Parse a date string to Day object
  * Supports formats: YYYY/MM/DD, YYYY-MM-DD, etc.
@@ -340,90 +440,15 @@ export function parseDateString(
   calendarSystem: CalendarLocale,
   dateFormat?: string
 ): Day | null {
-  let cleaned = dateString.trim()
-
-  // 1. Normalize numerals (Persian to English)
-  if (calendarSystem === 'jalali') {
-    cleaned = toEnglishNumeral(cleaned)
-    // 2. Normalize Persian AM/PM to English (So regex can match it)
-    cleaned = cleaned
-      .replace(/ب\.ظ/g, 'PM')
-      .replace(/ق\.ظ/g, 'AM')
-      .replace(/بظ/g, 'PM')
-      .replace(/قظ/g, 'AM')
-  }
-
   if (dateFormat) {
-    let regexStr = escapeRegExp(dateFormat)
-
-    regexStr = regexStr
-      .replace(/YYYY/g, '(?<year>\\d{4})')
-      .replace(/HH/g, '(?<hour24>\\d{1,2})')
-      .replace(/hh/g, '(?<hour12>\\d{1,2})')
-      .replace(/MM/g, '(?<month>\\d{1,2})')
-      .replace(/DD/g, '(?<day>\\d{1,2})')
-      .replace(/mm/g, '(?<minute>\\d{1,2})')
-      .replace(/(?<![a-zA-Z])A(?![a-zA-Z])/g, '(?<ampmUpper>AM|PM)')
-      .replace(/(?<![a-zA-Z])a(?![a-zA-Z])/g, '(?<ampmLower>am|pm)')
-
-    const matcher = new RegExp(`^${regexStr}$`, 'i')
-    const match = cleaned.match(matcher)
-
-    if (match && match.groups) {
-      const year = parseInt(match.groups.year, 10)
-      const month = parseInt(match.groups.month, 10)
-      const day = parseInt(match.groups.day, 10)
-
-      if (!isNaN(year) && !isNaN(month) && !isNaN(day)) {
-        const result: Day = { year, month, day }
-
-        let hour: number | undefined
-        let minute: number | undefined
-
-        // Handle 24-hour format
-        if (match.groups.hour24 !== undefined) {
-          hour = parseInt(match.groups.hour24, 10)
-          // Default minute to 0 if only hour is provided
-          minute =
-            match.groups.minute !== undefined
-              ? parseInt(match.groups.minute, 10)
-              : 0
-        }
-        // Handle 12-hour format
-        else if (match.groups.hour12 !== undefined) {
-          const hour12 = parseInt(match.groups.hour12, 10)
-          const ampm =
-            match.groups.ampmUpper?.toUpperCase() ||
-            match.groups.ampmLower?.toUpperCase() ||
-            ''
-
-          if (hour12 === 12) {
-            hour = ampm === 'PM' ? 12 : 0
-          } else {
-            hour = ampm === 'PM' ? hour12 + 12 : hour12
-          }
-
-          // Default minute to 0
-          minute =
-            match.groups.minute !== undefined
-              ? parseInt(match.groups.minute, 10)
-              : 0
-        }
-
-        if (hour !== undefined && minute !== undefined) {
-          result.hour = hour
-          result.minute = minute
-        }
-
-        return result
-      }
-    }
+    const parsed = parseDateWithFormat(dateString, calendarSystem, dateFormat)
+    if (parsed) return parsed
   }
 
-  // Fallback if no format provided or regex failed
-  // (You might want to return null here if you want strict parsing only when dateFormat is present)
-  return parseSimpleDate(cleaned) // Assuming parseSimpleDate is defined elsewhere as before
+  // Fallback if no format provided or the string doesn't match it
+  return parseSimpleDate(cleanDateString(dateString, calendarSystem))
 }
+
 /**
  * Parse and validate a date string in one step
  * Combines parseDateString and validateDay for convenience

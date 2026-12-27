@@ -50,6 +50,20 @@ describe('useFocusTrap', () => {
     expect(document.activeElement).toBe(firstButton)
   })
 
+  it('does not move the focus after unmount', () => {
+    const { unmount } = renderHook(() =>
+      useFocusTrap({
+        containerRef: containerRef as React.RefObject<HTMLDivElement>,
+        enabled: true,
+        autoFocus: true
+      })
+    )
+
+    unmount()
+    vi.advanceTimersByTime(20)
+    expect(document.activeElement).toBe(triggerButton)
+  })
+
   it('restores focus on unmount', () => {
     triggerButton.focus()
     const { unmount } = renderHook(() =>

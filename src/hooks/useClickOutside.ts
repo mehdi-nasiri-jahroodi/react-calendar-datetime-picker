@@ -16,14 +16,12 @@ export function useClickOutside(
       const target = event.target as Node | null
       if (!target) return
 
-      // Check if click is on input or buttons - these should not close the modal
-      const clickedElement = target as Element
-      const isInput = clickedElement.closest?.('.calendar-picker-input')
-      const isToggleButton = clickedElement.closest?.('.calendar-picker-toggle')
-      const isClearButton = clickedElement.closest?.('.calendar-picker-clear')
-
-      // If clicking on input or buttons, don't close (they handle their own clicks)
-      if (isInput || isToggleButton || isClearButton) {
+      // The input, custom trigger and buttons of this picker handle their own
+      // clicks. Closing here would make them open the modal again.
+      const ownControl = (target as Element).closest?.(
+        '[aria-haspopup="dialog"], .calendar-picker-input, .calendar-picker-toggle, .calendar-picker-clear'
+      )
+      if (ownControl && pickerRef.current?.contains(ownControl)) {
         return
       }
 

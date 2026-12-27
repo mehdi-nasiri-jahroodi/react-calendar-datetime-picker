@@ -3,13 +3,16 @@
  * Calculate common date ranges for quick selection
  */
 
-import type { Range, CalendarLocale } from '../types'
+import type { Day, Range, CalendarLocale } from '../types'
 import { getToday } from './date-conversion'
 import {
+  startOfDay,
+  endOfDay,
   startOfMonth,
   endOfMonth,
   subtractMonths,
-  subtractDays
+  subtractDays,
+  isBefore
 } from './date-comparison'
 
 export type PresetRangeType =
@@ -40,8 +43,8 @@ export function getPresetRange(
     case 'yesterday': {
       const yesterday = subtractDays(today, 1, calendarSystem)
       return {
-        from: yesterday,
-        to: yesterday
+        from: startOfDay(yesterday),
+        to: endOfDay(yesterday)
       }
     }
 
@@ -113,11 +116,14 @@ export function getPresetLabel(
 
 /**
  * Get preset ranges based on configuration
+ * With a maxDate, "this month" means the month so far, because its end is
+ * usually in the future
  */
 export function getPresetRangesFromConfig(
   config: import('../types/calendar').PresetRangesConfig,
   calendarSystem: CalendarLocale,
-  presetRanges: Record<PresetRangeType, string>
+  presetRanges: Record<PresetRangeType, string>,
+  maxDate?: Day
 ): PresetRange[] {
   if (!config) {
     return []
@@ -136,11 +142,18 @@ export function getPresetRangesFromConfig(
     const configValue = config[presetType]
     if (configValue === true) {
       const label = getPresetLabel(presetType, presetRanges)
-      presets.push({
-        label,
-        value: presetType,
-        range: getPresetRange(presetType, calendarSystem)
-      })
+      const range = getPresetRange(presetType, calendarSystem)
+      if (
+        presetType === 'thisMonth' &&
+        maxDate &&
+        range.to &&
+        !isBefore(maxDate, range.from, calendarSystem) &&
+        isBefore(maxDate, range.to, calendarSystem)
+      ) {
+        const { year, month, day } = maxDate
+        range.to = { ...range.to, year, month, day }
+      }
+      presets.push({ label, value: presetType, range })
     }
   })
 

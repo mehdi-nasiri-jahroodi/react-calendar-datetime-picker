@@ -34,6 +34,8 @@ export interface DtPickerTriggerProps {
   placeholder: string
   /** Whether input is disabled */
   isDisabled: boolean
+  /** Whether a form needs a value in the input */
+  isRequired?: boolean
   /** Whether modal is open */
   isOpen: boolean
   /** Show clear button */
@@ -97,6 +99,7 @@ const DtPickerTriggerInner: React.FC<DtPickerTriggerProps> = ({
   displayValue,
   placeholder,
   isDisabled,
+  isRequired = false,
   isOpen,
   clearBtn,
   hasSelectedValue,
@@ -122,13 +125,22 @@ const DtPickerTriggerInner: React.FC<DtPickerTriggerProps> = ({
         ref={triggerRef as React.RefObject<HTMLDivElement>}
         className={triggerClass || ''}
         onClick={onTriggerClick}
+        onKeyDown={(e) => {
+          // A button inside the trigger already turns these keys into a click
+          if (e.target !== e.currentTarget) return
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            e.currentTarget.click()
+          }
+        }}
         style={{
           display: 'inline-block',
           cursor: isDisabled ? 'not-allowed' : 'pointer'
         }}
         aria-haspopup='dialog'
         aria-expanded={isOpen}
-        tabIndex={0}
+        aria-disabled={isDisabled}
+        tabIndex={isDisabled ? -1 : 0}
         role='button'
       >
         {triggerElement}
@@ -150,14 +162,22 @@ const DtPickerTriggerInner: React.FC<DtPickerTriggerProps> = ({
         }}
         id={inputId}
         type='text'
-        readOnly
+        // Browsers don't validate read-only inputs, so a required input ignores
+        // typing instead
+        readOnly={!isRequired}
+        required={isRequired}
+        inputMode='none'
+        autoComplete='off'
+        onChange={() => {}}
         value={displayValue}
         placeholder={placeholder}
         disabled={isDisabled}
         onClick={onTriggerClick}
         onKeyDown={onInputKeyDown}
         className='calendar-picker-input'
-        aria-label={placeholder || translationsSelectDate}
+        // An aria-label would override the <label> that inputId is meant for.
+        // Without a label, browsers use the placeholder as the name.
+        aria-label={inputId ? undefined : placeholder || translationsSelectDate}
         aria-haspopup='dialog'
         aria-expanded={isOpen}
       />
@@ -165,6 +185,7 @@ const DtPickerTriggerInner: React.FC<DtPickerTriggerProps> = ({
         <button
           type='button'
           onClick={onClear}
+          disabled={isDisabled}
           className='calendar-picker-clear'
           aria-label={translationsClear}
         >
@@ -195,6 +216,7 @@ export const DtPickerTrigger = React.memo(
       prevProps.displayValue === nextProps.displayValue &&
       prevProps.placeholder === nextProps.placeholder &&
       prevProps.isDisabled === nextProps.isDisabled &&
+      prevProps.isRequired === nextProps.isRequired &&
       prevProps.isOpen === nextProps.isOpen &&
       prevProps.clearBtn === nextProps.clearBtn &&
       prevProps.hasSelectedValue === nextProps.hasSelectedValue &&

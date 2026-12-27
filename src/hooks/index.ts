@@ -8,12 +8,14 @@ export { useClickOutside } from './useClickOutside'
 export { useEscapeKey } from './useEscapeKey'
 export { useCalendarPicker } from './useCalendarPicker'
 export { useKeyboardNavigation } from './useKeyboardNavigation'
+export { useIsHydrating } from './useIsHydrating'
 export { useFocusTrap } from './useFocusTrap'
 export { useFocusManagement } from './useFocusManagement'
 export { useCalendarSetup } from './useCalendarSetup'
 export { useCalendarCallbacks } from './useCalendarCallbacks'
 export { useCallbackOnChange } from './useCallbackOnChange'
 export { useModalState } from './useModalState'
+export { useStableInitValue } from './useStableInitValue'
 export { useCalendarErrorHandling } from './useCalendarErrorHandling'
 export type {
   CalendarState,
@@ -33,3 +35,6 @@ export type {
   UseCalendarCallbacksProps
 } from './useCalendarCallbacks'
 export type { ModalStateResult } from './useModalState'
+export { useFocusCurrentItem } from './useFocusCurrentItem'
+export { useValidInitValue } from './useValidInitValue'
+export { useServerMonth } from './useServerMonth'

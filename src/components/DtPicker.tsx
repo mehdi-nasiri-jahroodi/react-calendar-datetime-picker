@@ -15,10 +15,10 @@ import {
   useCalendarSetup,
   useCalendarCallbacks,
   useModalState,
-  useCalendarErrorHandling
+  useCalendarErrorHandling,
+  useStableInitValue
 } from '../hooks'
-import { normalizeConstraintsProps } from '../utils/constraints'
-import { normalizeInitValueWithErrors } from '../utils/normalize'
+import { normalizeCalendarSystem } from '../utils/date-conversion'
 import { detectTimeFormatFromDateFormat } from '../utils/formatting'
 
 interface DtPickerPropsBase extends SharedCalendarProps {
@@ -33,7 +33,8 @@ interface DtPickerPropsBase extends SharedCalendarProps {
    */
   clearBtn?: boolean
   /**
-   * Make input required
+   * Make input required, so a form can't be submitted without a date.
+   * Has no effect with triggerElement.
    * @default false
    */
   isRequired?: boolean
@@ -52,8 +53,8 @@ interface DtPickerPropsBase extends SharedCalendarProps {
    */
   inputClass?: string
   /**
-   * Auto-close calendar after selection
-   * @default true
+   * Auto-close calendar after a day is selected. Changing the time never closes it.
+   * @default true, or false with withTime so the time can be set
    */
   autoClose?: boolean
   /**
@@ -89,24 +90,9 @@ export type DtPickerProps =
   | DtPickerPropsMulti
   | DtPickerPropsWeek
 
-/**
- * DtPicker Component
- *
- * A date picker with input field that opens a modal calendar.
- *
- * @example
- * ```tsx
- * import { DtPicker } from 'react-calendar-datetime-picker'
- *
- * function App() {
- *   const [date, setDate] = useState(null)
- *   return <DtPicker onChange={setDate} calendarSystem="gregorian" />
- * }
- * ```
- */
-export const DtPicker: React.FC<DtPickerProps> = (props) => {
+const DtPickerInner: React.FC<DtPickerProps> = (props) => {
   const {
-    initValue,
+    initValue: initValueInput,
     onChange,
     type = 'single',
     withTime = false,
@@ -118,13 +104,14 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
     todayBtn = false,
     presetRanges,
     isDisabled = false,
+    isRequired = false,
     constraints: constraintsInput,
     placeholder,
     inputClass,
     triggerElement,
     triggerClass,
     calenderModalClass,
-    autoClose = true,
+    autoClose = !withTime,
     inputId,
     dateFormat,
     numberOfMonths = 1,
@@ -142,6 +129,11 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
     onError
   } = props
 
+  const [initValue, markUserSelection] = useStableInitValue(
+    initValueInput,
+    withTime
+  )
+
   // 🎯 Use consolidated calendar setup hook
   const {
     normalizedCalendarSystem,
@@ -157,44 +149,27 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
     refs: { pickerRef, modalRef }
   } = useModalState()
 
+  // The picker can be disabled while it is open
+  if (isDisabled && isOpen) {
+    modalHandlers.close()
+  }
+
   // Create wrapper refs for trigger
   const inputRef = useMemo(() => React.createRef<HTMLInputElement>(), [])
   const triggerRef = useMemo(() => React.createRef<HTMLElement>(), [])
-
-  // Normalize constraints props with error tracking
-  const constraintsResult = useMemo(
-    () =>
-      normalizeConstraintsProps(
-        constraintsInput,
-        normalizedCalendarSystem,
-        type
-      ),
-    [constraintsInput, normalizedCalendarSystem, type]
-  )
-  const { constraints, errors: constraintsErrors } = constraintsResult
-
-  // Normalize initValue upfront for proper initial state with error tracking
-  const initValueResult = useMemo(
-    () =>
-      normalizeInitValueWithErrors(
-        initValue,
-        normalizedCalendarSystem,
-        type,
-        'initValue'
-      ),
-    [initValue, normalizedCalendarSystem, type]
-  )
-  // Extract only errors - value is normalized by useCalendarPicker internally
-  const initValueErrors = initValueResult.errors
-
-  // 🎯 Use error handling hook
-  useCalendarErrorHandling(constraintsErrors, initValueErrors, onError)
 
   // Detect time format from dateFormat string
   const timeFormat = detectTimeFormatFromDateFormat(dateFormat)
 
   // Use calendar picker hook for shared calendar logic
-  const { state, actions, displayValue } = useCalendarPicker(
+  const {
+    state,
+    actions,
+    constraints,
+    constraintsErrors,
+    initValueErrors,
+    displayValue
+  } = useCalendarPicker(
     initValue,
     onChange as
       | ((
@@ -212,8 +187,13 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
     modalHandlers.close,
     dateFormat,
     numberOfMonths,
-    translations
+    translations,
+    effectiveWeekStart,
+    markUserSelection
   )
+
+  // 🎯 Use error handling hook
+  useCalendarErrorHandling(constraintsErrors, initValueErrors, onError)
 
   // 🎯 Use consolidated calendar callbacks hook
   const {
@@ -240,18 +220,20 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
     triggerRef,
     modalRef,
     isOpen,
-    normalizedCalendarSystem
+    translations.direction,
+    modalHandlers.close
   )
 
   // Handle trigger click (works for both input and custom trigger)
   const handleTriggerClick = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation()
-      if (!isDisabled) {
-        modalHandlers.toggle()
-      }
+      if (isDisabled) return
+      // Don't open on the month or view the user browsed to last time
+      if (!isOpen) actions.resetView()
+      modalHandlers.toggle()
     },
-    [isDisabled, modalHandlers]
+    [isDisabled, isOpen, actions, modalHandlers]
   )
 
   // Handle input keydown (Enter to open)
@@ -259,10 +241,11 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
     (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key === 'Enter' && !isDisabled && !isOpen) {
         e.preventDefault()
+        actions.resetView()
         modalHandlers.open()
       }
     },
-    [isDisabled, isOpen, modalHandlers]
+    [isDisabled, isOpen, actions, modalHandlers]
   )
 
   // Handle clear button
@@ -276,22 +259,26 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
   )
 
   const modalClass = `calendar-picker-modal ${calenderModalClass || ''}`
-  const isRTL = normalizedCalendarSystem === 'jalali'
 
   return (
     <div
       ref={pickerRef}
       className='calendar-picker'
-      dir={isRTL ? 'rtl' : 'ltr'}
+      dir={translations.direction}
     >
       <DtPickerTrigger
         triggerElement={triggerElement}
         displayValue={displayValue}
         placeholder={placeholder ?? translations.labels.selectDate ?? ''}
         isDisabled={isDisabled}
+        isRequired={isRequired}
         isOpen={isOpen}
         clearBtn={clearBtn}
-        hasSelectedValue={!!state.selectedValue}
+        hasSelectedValue={
+          Array.isArray(state.selectedValue)
+            ? state.selectedValue.length > 0
+            : !!state.selectedValue
+        }
         onTriggerClick={handleTriggerClick}
         onInputKeyDown={handleInputKeyDown}
         onClear={handleClear}
@@ -326,8 +313,9 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
             position: 'fixed',
             top: modalPosition ? `${modalPosition.top}px` : '-9999px',
             left: modalPosition ? `${modalPosition.left}px` : '-9999px',
-            zIndex: 1000,
-            visibility: modalPosition ? 'visible' : 'hidden'
+            // Off screen until positioned. Not hidden, because browsers can't
+            // focus hidden elements.
+            zIndex: 1000
           }}
         >
           <CalendarCore
@@ -348,6 +336,7 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
             constraints={constraints}
             customization={customization}
             numberOfMonths={numberOfMonths}
+            autoFocus
             yearListStyle={yearListStyle}
             onDateSelect={handleDateSelect}
             onTimeChange={actions.updateTime}
@@ -362,6 +351,32 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
         </div>
       )}
     </div>
+  )
+}
+
+/**
+ * DtPicker Component
+ *
+ * A date picker with input field that opens a modal calendar.
+ *
+ * @example
+ * ```tsx
+ * import { DtPicker } from 'react-calendar-datetime-picker'
+ *
+ * function App() {
+ *   const [date, setDate] = useState(null)
+ *   return <DtPicker onChange={setDate} calendarSystem="gregorian" />
+ * }
+ * ```
+ */
+export const DtPicker: React.FC<DtPickerProps> = (props) => {
+  // The selected value and displayed month only make sense for the type and
+  // calendar system they were made with, so start over when one of them changes.
+  return (
+    <DtPickerInner
+      key={`${props.type ?? 'single'}-${normalizeCalendarSystem(props.calendarSystem)}`}
+      {...props}
+    />
   )
 }
 

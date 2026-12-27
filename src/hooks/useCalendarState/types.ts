@@ -38,7 +38,16 @@ export type CalendarAction =
   | { type: 'SELECT_WEEK'; payload: Day }
   | { type: 'SELECT_RANGE_DIRECT'; payload: Range }
   | { type: 'TOGGLE_MULTI_DATE'; payload: Day }
-  | { type: 'UPDATE_TIME'; payload: { day: Day; hour: number; minute: number } }
+  | {
+      type: 'UPDATE_TIME'
+      payload: {
+        day: Day
+        hour: number
+        minute: number
+        /** Edited side of a range or week */
+        target?: 'from' | 'to'
+      }
+    }
   | { type: 'CLEAR_SELECTION' }
   | { type: 'SET_DISPLAY_MONTH'; payload: Day }
   | { type: 'NAVIGATE_MONTH'; payload: 'prev' | 'next' }
@@ -47,6 +56,7 @@ export type CalendarAction =
   | { type: 'SELECT_YEAR'; payload: number }
   | { type: 'SYNC_INIT_VALUE'; payload: Day | Range | Multi | Week | null }
   | { type: 'GO_TO_TODAY' }
+  | { type: 'RESET_VIEW' }
 
 /**
  * Reducer context - additional data needed by reducers

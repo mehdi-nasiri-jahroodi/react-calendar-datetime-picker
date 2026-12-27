@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useMemo, type RefObject } from 'react'
-import type { CalendarLocale } from '../types'
 
 export interface ModalPosition {
   top: number
@@ -14,10 +13,11 @@ export function useModalPosition(
   triggerRef: RefObject<HTMLElement | null>,
   modalRef: RefObject<HTMLDivElement | null>,
   isOpen: boolean,
-  calendarSystem: CalendarLocale
+  direction: 'ltr' | 'rtl',
+  onTriggerHidden?: () => void
 ) {
   const [modalPosition, setModalPosition] = useState<ModalPosition | null>(null)
-  const isRTL = calendarSystem === 'jalali'
+  const isRTL = direction === 'rtl'
 
   // Calculate modal position relative to trigger element
   const calculateModalPosition = useMemo(() => {
@@ -101,6 +101,17 @@ export function useModalPosition(
         calculateModalPositionRef.current()
       }
       const handleScroll = () => {
+        const trigger = triggerRef.current?.getBoundingClientRect()
+        if (
+          trigger &&
+          (trigger.bottom < 0 ||
+            trigger.top > window.innerHeight ||
+            trigger.right < 0 ||
+            trigger.left > window.innerWidth)
+        ) {
+          onTriggerHidden?.()
+          return
+        }
         calculateModalPositionRef.current()
       }
 
@@ -111,7 +122,7 @@ export function useModalPosition(
         window.removeEventListener('scroll', handleScroll, true)
       }
     }
-  }, [isOpen])
+  }, [isOpen, triggerRef, onTriggerHidden])
 
   // Expose null position when modal is closed to simplify consumers & tests
   return {

@@ -6,6 +6,7 @@
 import { useEffect, useCallback, useRef, RefObject } from 'react'
 import type { Day, CalendarLocale, CalendarType } from '../types'
 import { dateToDay } from '../utils/date-conversion'
+import { getFocusableDay } from '../utils/calendar-grid'
 import { toGregorian, jalaaliMonthLength } from 'jalaali-js'
 
 export interface UseKeyboardNavigationOptions {
@@ -13,6 +14,8 @@ export interface UseKeyboardNavigationOptions {
   focusedDate: Day
   /** Calendar system */
   calendarSystem: CalendarLocale
+  /** Text direction, decides where the left and right arrows go */
+  direction?: 'ltr' | 'rtl'
   /** Calendar selection type */
   type: CalendarType
   /** Container ref to scope keyboard events */
@@ -27,9 +30,17 @@ export interface UseKeyboardNavigationOptions {
   onGoToToday?: () => void
   /** Callback to change month */
   onMonthNavigate?: (direction: 'prev' | 'next') => void
+  /**
+   * Get how many months to navigate until a date is displayed: 0 when it already
+   * is, negative for earlier months
+   */
+  getMonthOffset?: (date: Day) => number
   /** Callback to validate if date is selectable */
   isDateSelectable?: (date: Day) => boolean
 }
+
+// How far the arrow keys look for a selectable date
+const MAX_DAYS_TO_SKIP = 366
 
 /**
  * Add days to a date
@@ -64,12 +75,14 @@ export const useKeyboardNavigation = (
   const {
     focusedDate,
     calendarSystem,
+    direction: textDirection = 'ltr',
     containerRef,
     enabled = true,
     onFocusedDateChange,
     onDateSelect,
     onGoToToday,
     onMonthNavigate,
+    getMonthOffset,
     isDateSelectable
   } = options
 
@@ -82,33 +95,14 @@ export const useKeyboardNavigation = (
 
   /**
    * Navigate to a new date if it's selectable
-   * If not selectable, try to find the next selectable date in the same direction
    */
   const navigateToDate = useCallback(
-    function navigateRecursive(
-      newDate: Day,
-      direction: number = 0,
-      attempts: number = 0
-    ): boolean {
-      // Prevent infinite loops
-      if (attempts > 31) {
-        return false
-      }
-
-      // Check if date is selectable
-      if (isDateSelectable && !isDateSelectable(newDate)) {
-        // If we have a direction, try the next date in that direction
-        if (direction !== 0) {
-          const nextDate = addDays(newDate, direction, calendarSystem)
-          return navigateRecursive(nextDate, direction, attempts + 1)
-        }
-        return false
-      }
-
+    (newDate: Day): boolean => {
+      if (isDateSelectable && !isDateSelectable(newDate)) return false
       onFocusedDateChange(newDate)
       return true
     },
-    [isDateSelectable, onFocusedDateChange, calendarSystem]
+    [isDateSelectable, onFocusedDateChange]
   )
 
   /**
@@ -127,43 +121,42 @@ export const useKeyboardNavigation = (
           daysToAdd = 7
           break
         case 'left':
-          daysToAdd = calendarSystem === 'jalali' ? 1 : -1 // RTL support
+          daysToAdd = textDirection === 'rtl' ? 1 : -1
           break
         case 'right':
-          daysToAdd = calendarSystem === 'jalali' ? -1 : 1 // RTL support
+          daysToAdd = textDirection === 'rtl' ? -1 : 1
           break
       }
 
-      const newDate = addDays(current, daysToAdd, calendarSystem)
-
-      // Check if we've moved to a different month (including year boundaries)
-      const monthChanged =
-        newDate.month !== current.month || newDate.year !== current.year
-
-      if (monthChanged && onMonthNavigate) {
-        // Determine navigation direction
-        let navDirection: 'prev' | 'next'
-        if (newDate.year > current.year) {
-          navDirection = 'next'
-        } else if (newDate.year < current.year) {
-          navDirection = 'prev'
-        } else if (newDate.month > current.month) {
-          navDirection = 'next'
-        } else {
-          navDirection = 'prev'
-        }
-
-        onMonthNavigate(navDirection)
-        // Use setTimeout to ensure month navigation completes before focusing
-        setTimeout(() => {
-          navigateToDate(newDate, daysToAdd)
-        }, 0)
-      } else {
-        // Pass the direction to navigateToDate to skip disabled dates
-        navigateToDate(newDate, daysToAdd)
+      // Skip disabled dates. Stay on the current date when there is no other.
+      let newDate = addDays(current, daysToAdd, calendarSystem)
+      let skippedDays = 0
+      while (isDateSelectable && !isDateSelectable(newDate)) {
+        skippedDays += Math.abs(daysToAdd)
+        if (skippedDays > MAX_DAYS_TO_SKIP) return
+        newDate = addDays(newDate, daysToAdd, calendarSystem)
       }
+
+      const monthOffset = getMonthOffset
+        ? getMonthOffset(newDate)
+        : (newDate.year - current.year) * 12 + newDate.month - current.month
+
+      // The skipped dates can fill whole months
+      for (let i = 0; i < Math.abs(monthOffset); i++) {
+        onMonthNavigate?.(monthOffset > 0 ? 'next' : 'prev')
+      }
+      // Change the date in the same update as the month. Otherwise the focus
+      // first moves to another day of the new month.
+      onFocusedDateChange(newDate)
     },
-    [calendarSystem, onMonthNavigate, navigateToDate]
+    [
+      calendarSystem,
+      textDirection,
+      onMonthNavigate,
+      getMonthOffset,
+      isDateSelectable,
+      onFocusedDateChange
+    ]
   )
 
   /**
@@ -204,7 +197,7 @@ export const useKeyboardNavigation = (
         onMonthNavigate(direction)
       }
 
-      // Keep the same day if possible, or adjust to last day of month
+      // Keep the same day if possible, or the closest one
       const current = focusedDateRef.current
       const monthDelta = key === 'PageUp' ? -1 : 1
 
@@ -219,23 +212,15 @@ export const useKeyboardNavigation = (
         newYear++
       }
 
-      // Calculate last day of new month
-      let lastDayOfNewMonth: number
-      if (calendarSystem === 'jalali') {
-        lastDayOfNewMonth = jalaaliMonthLength(newYear, newMonth)
-      } else {
-        lastDayOfNewMonth = new Date(newYear, newMonth, 0).getDate()
-      }
-
-      const newDay = Math.min(current.day, lastDayOfNewMonth)
-      const newDate: Day = { year: newYear, month: newMonth, day: newDay }
-
-      // Use setTimeout to ensure month navigation completes before focusing
-      setTimeout(() => {
-        navigateToDate(newDate, 0)
-      }, 0)
+      onFocusedDateChange(
+        getFocusableDay(
+          { year: newYear, month: newMonth, day: current.day },
+          calendarSystem,
+          isDateSelectable
+        )
+      )
     },
-    [calendarSystem, onMonthNavigate, navigateToDate]
+    [calendarSystem, onMonthNavigate, onFocusedDateChange, isDateSelectable]
   )
 
   /**
@@ -298,7 +283,9 @@ export const useKeyboardNavigation = (
         case 'Enter':
         case ' ':
         case 'Spacebar': // For older browsers
-          onDateSelect(focusedDateRef.current)
+          if (!isDateSelectable || isDateSelectable(focusedDateRef.current)) {
+            onDateSelect(focusedDateRef.current)
+          }
           handled = true
           break
 
@@ -343,6 +330,7 @@ export const useKeyboardNavigation = (
       handleHomeEnd,
       handlePageUpDown,
       onDateSelect,
+      isDateSelectable,
       onGoToToday,
       onMonthNavigate
     ]

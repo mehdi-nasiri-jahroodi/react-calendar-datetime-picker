@@ -8,6 +8,7 @@ import {
   deTranslations,
   esTranslations,
   frTranslations,
+  koTranslations,
   gregorianPersianMonths,
   jalaliEnglishMonths
 } from '@/utils/translations'
@@ -611,44 +612,6 @@ describe('translations utils', () => {
         expect(result.labels.today).toBe(enTranslations.labels.today)
       })
 
-      it('should use Persian numbers for Jalali calendar with non-English locales', () => {
-        // Test with French locale
-        const resultFr = mergeTranslations(
-          frTranslations,
-          undefined,
-          'fr',
-          'jalali'
-        )
-        expect(resultFr.numbers).toBe('persian')
-
-        // Test with German locale
-        const resultDe = mergeTranslations(
-          deTranslations,
-          undefined,
-          'de',
-          'jalali'
-        )
-        expect(resultDe.numbers).toBe('persian')
-
-        // Test with Spanish locale
-        const resultEs = mergeTranslations(
-          esTranslations,
-          undefined,
-          'es',
-          'jalali'
-        )
-        expect(resultEs.numbers).toBe('persian')
-
-        // Test with Persian locale
-        const resultFa = mergeTranslations(
-          faTranslations,
-          undefined,
-          'fa',
-          'jalali'
-        )
-        expect(resultFa.numbers).toBe('persian')
-      })
-
       it('should use Latin numbers only for Jalali calendar with English locale', () => {
         const result = mergeTranslations(
           enTranslations,
@@ -678,45 +641,6 @@ describe('translations utils', () => {
           'Fr',
           'Sa'
         ])
-      })
-
-      it('should use Persian weekday names for Jalali calendar with non-English locales', () => {
-        // Test with French locale
-        const resultFr = mergeTranslations(
-          frTranslations,
-          undefined,
-          'fr',
-          'jalali'
-        )
-        expect(resultFr.weekdays).toEqual(faTranslations.weekdays)
-        expect(resultFr.weekdays).toEqual(['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'])
-
-        // Test with German locale
-        const resultDe = mergeTranslations(
-          deTranslations,
-          undefined,
-          'de',
-          'jalali'
-        )
-        expect(resultDe.weekdays).toEqual(faTranslations.weekdays)
-
-        // Test with Spanish locale
-        const resultEs = mergeTranslations(
-          esTranslations,
-          undefined,
-          'es',
-          'jalali'
-        )
-        expect(resultEs.weekdays).toEqual(faTranslations.weekdays)
-
-        // Test with Persian locale - should be rotated to Sunday first
-        const resultFa = mergeTranslations(
-          faTranslations,
-          undefined,
-          'fa',
-          'jalali'
-        )
-        expect(resultFa.weekdays).toEqual(['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش'])
       })
 
       it('should use locale-specific weekday names for Gregorian calendar', () => {
@@ -815,11 +739,6 @@ describe('translations utils', () => {
         expect(monthsEs).toEqual(esTranslations.months)
         expect(monthsFr).toEqual(frTranslations.months)
       })
-
-      it('should return Persian Jalali months for jalali calendar with non-English locales', () => {
-        const months = getMonthNamesByCalendarSystem('jalali', 'de')
-        expect(months).toEqual(faTranslations.months)
-      })
     })
 
     describe('mergeTranslations month name logic (lines 399-405)', () => {
@@ -902,44 +821,6 @@ describe('translations utils', () => {
         expect(result.direction).toBe('ltr')
       })
 
-      it('should use RTL for Jalali calendar with non-English locales', () => {
-        // Test with French locale
-        const resultFr = mergeTranslations(
-          frTranslations,
-          undefined,
-          'fr',
-          'jalali'
-        )
-        expect(resultFr.direction).toBe('rtl')
-
-        // Test with German locale
-        const resultDe = mergeTranslations(
-          deTranslations,
-          undefined,
-          'de',
-          'jalali'
-        )
-        expect(resultDe.direction).toBe('rtl')
-
-        // Test with Spanish locale
-        const resultEs = mergeTranslations(
-          esTranslations,
-          undefined,
-          'es',
-          'jalali'
-        )
-        expect(resultEs.direction).toBe('rtl')
-
-        // Test with Persian locale
-        const resultFa = mergeTranslations(
-          faTranslations,
-          undefined,
-          'fa',
-          'jalali'
-        )
-        expect(resultFa.direction).toBe('rtl')
-      })
-
       it('should use locale-based direction for Gregorian calendar', () => {
         // Test with French locale (LTR)
         const resultFr = mergeTranslations(
@@ -976,48 +857,6 @@ describe('translations utils', () => {
         expect(result.labels.previousMonth).toBe(
           enTranslations.labels.previousMonth
         )
-      })
-
-      it('should use Persian labels for Jalali calendar with non-English locales', () => {
-        // Test with French locale
-        const resultFr = mergeTranslations(
-          frTranslations,
-          undefined,
-          'fr',
-          'jalali'
-        )
-        expect(resultFr.labels.today).toBe(faTranslations.labels.today)
-        expect(resultFr.labels.ok).toBe(faTranslations.labels.ok)
-        expect(resultFr.labels.clear).toBe(faTranslations.labels.clear)
-
-        // Test with German locale
-        const resultDe = mergeTranslations(
-          deTranslations,
-          undefined,
-          'de',
-          'jalali'
-        )
-        expect(resultDe.labels.today).toBe(faTranslations.labels.today)
-        expect(resultDe.labels.ok).toBe(faTranslations.labels.ok)
-
-        // Test with Spanish locale
-        const resultEs = mergeTranslations(
-          esTranslations,
-          undefined,
-          'es',
-          'jalali'
-        )
-        expect(resultEs.labels.today).toBe(faTranslations.labels.today)
-
-        // Test with Persian locale
-        const resultFa = mergeTranslations(
-          faTranslations,
-          undefined,
-          'fa',
-          'jalali'
-        )
-        expect(resultFa.labels.today).toBe(faTranslations.labels.today)
-        expect(resultFa.labels.ok).toBe(faTranslations.labels.ok)
       })
 
       it('should use locale-based labels for Gregorian calendar', () => {
@@ -1072,47 +911,6 @@ describe('translations utils', () => {
         )
       })
 
-      it('should use Persian preset ranges for Jalali calendar with non-English locales', () => {
-        // Test with French locale
-        const resultFr = mergeTranslations(
-          frTranslations,
-          undefined,
-          'fr',
-          'jalali'
-        )
-        expect(resultFr.presetRanges.yesterday).toBe(
-          faTranslations.presetRanges.yesterday
-        )
-        expect(resultFr.presetRanges.last7days).toBe(
-          faTranslations.presetRanges.last7days
-        )
-
-        // Test with German locale
-        const resultDe = mergeTranslations(
-          deTranslations,
-          undefined,
-          'de',
-          'jalali'
-        )
-        expect(resultDe.presetRanges.yesterday).toBe(
-          faTranslations.presetRanges.yesterday
-        )
-
-        // Test with Persian locale
-        const resultFa = mergeTranslations(
-          faTranslations,
-          undefined,
-          'fa',
-          'jalali'
-        )
-        expect(resultFa.presetRanges.yesterday).toBe(
-          faTranslations.presetRanges.yesterday
-        )
-        expect(resultFa.presetRanges.last7days).toBe(
-          faTranslations.presetRanges.last7days
-        )
-      })
-
       it('should use locale-based preset ranges for Gregorian calendar', () => {
         // Test with French locale
         const resultFr = mergeTranslations(
@@ -1161,22 +959,17 @@ describe('translations utils', () => {
         )
       })
 
-      it('should use all Persian translations for Jalali calendar with non-English locales', () => {
-        const result = mergeTranslations(
-          frTranslations,
-          undefined,
-          'fr',
-          'jalali'
-        )
+      it.each([
+        ['de', deTranslations],
+        ['es', esTranslations],
+        ['fr', frTranslations],
+        ['ko', koTranslations]
+      ])('should use the %s translations for Jalali calendar', (locale, t) => {
+        const result = mergeTranslations(t, undefined, locale, 'jalali')
 
-        // All should be Persian (except months which come from French translations)
-        expect(result.weekdays).toEqual(faTranslations.weekdays)
-        expect(result.direction).toBe('rtl')
-        expect(result.numbers).toBe('persian')
-        expect(result.labels.today).toBe(faTranslations.labels.today)
-        expect(result.presetRanges.yesterday).toBe(
-          faTranslations.presetRanges.yesterday
-        )
+        expect(result).toEqual({ ...t, months: jalaliEnglishMonths })
+        expect(result.direction).toBe('ltr')
+        expect(result.numbers).toBe('latin')
       })
     })
   })

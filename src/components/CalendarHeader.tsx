@@ -58,8 +58,8 @@ export interface CalendarHeaderProps {
   customization?: CalendarCustomization
   /** Callback when previous button is clicked */
   onPrevious: () => void
-  /** Callback when next button is clicked */
-  onNext: () => void
+  /** Callback when next button is clicked. The button is hidden without it. */
+  onNext?: () => void
   /** Callback when month button is clicked */
   onMonthClick?: () => void
   /** Callback when year button is clicked */
