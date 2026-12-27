@@ -45,7 +45,8 @@ export function useCalendarPicker(
   dateFormat?: string,
   numberOfMonths: 1 | 2 | 3 = 1,
   translations?: CalendarTranslations,
-  weekStart?: number
+  weekStart?: number,
+  onUserChange?: () => void
 ) {
   // Normalize constraints props
   const constraintsResult = useMemo(
@@ -62,9 +63,10 @@ export function useCalendarPicker(
         calendarSystem,
         type,
         'initValue',
-        weekStart
+        weekStart,
+        dateFormat
       ),
-    [initValue, calendarSystem, type, weekStart]
+    [initValue, calendarSystem, type, weekStart, dateFormat]
   )
   const { value: normalizedInitValue } = initValueResult
 
@@ -151,6 +153,7 @@ export function useCalendarPicker(
     calendarSystem: calendarSystem,
     type,
     onChange,
+    onUserChange,
     onDaySelect: (normalizedValue) => {
       // Auto-close modal after selection if enabled
       if (autoClose && onClose) {

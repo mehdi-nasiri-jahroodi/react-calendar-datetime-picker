@@ -69,21 +69,18 @@ export function getDaysInMonth(
  * Validate a Day object
  */
 export function isValidDay(day: Day, calendarSystem: CalendarLocale): boolean {
-  if (day.year <= 0) return false
-  if (day.month < 1 || day.month > 12) return false
+  const isBetween = (value: number, min: number, max: number) =>
+    Number.isInteger(value) && value >= min && value <= max
+
+  if (!isBetween(day.year, 1, Infinity)) return false
+  if (!isBetween(day.month, 1, 12)) return false
 
   const maxDay = getDaysInMonth(day.year, day.month, calendarSystem)
-  if (day.day < 1 || day.day > maxDay) return false
-
-  if (day.hour !== undefined && (day.hour < 0 || day.hour > 23)) {
-    return false
-  }
-
-  if (day.minute !== undefined && (day.minute < 0 || day.minute > 59)) {
-    return false
-  }
-
-  return true
+  return (
+    isBetween(day.day, 1, maxDay) &&
+    isBetween(day.hour ?? 0, 0, 23) &&
+    isBetween(day.minute ?? 0, 0, 59)
+  )
 }
 
 /**

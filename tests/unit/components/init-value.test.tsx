@@ -57,8 +57,7 @@ describe.each([
 
       vi.setSystemTime(new Date(2027, 0, 1, 11, 5))
       rerender(<DtCalendar calendarSystem={calendarSystem} initValue={now()} />)
-      const date = calendarSystem === 'jalali' ? '1405-10-11' : '2027-1-1'
-      expect(query(`[id="day-${date}"]`)).toHaveClass('calendar-day-selected')
+      expect(cell(15)).toHaveClass('calendar-day-selected')
     })
   })
 })

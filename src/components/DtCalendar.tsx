@@ -86,7 +86,10 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
     yearListStyle = 'grid'
   } = props
 
-  const initValue = useStableInitValue(initValueInput, withTime)
+  const [initValue, markUserSelection] = useStableInitValue(
+    initValueInput,
+    withTime
+  )
 
   // Detect time format from dateFormat string
   const timeFormat = detectTimeFormatFromDateFormat(props.dateFormat)
@@ -119,9 +122,16 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
         normalizedCalendarSystem,
         type,
         'initValue',
-        effectiveWeekStart
+        effectiveWeekStart,
+        props.dateFormat
       ),
-    [initValue, normalizedCalendarSystem, type, effectiveWeekStart]
+    [
+      initValue,
+      normalizedCalendarSystem,
+      type,
+      effectiveWeekStart,
+      props.dateFormat
+    ]
   )
   const { value: normalizedInitValue, errors: initValueErrors } =
     initValueResult
@@ -229,6 +239,7 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
           formattedString: string | null
         ) => void)
       | undefined,
+    onUserChange: markUserSelection,
     onCalenderChange: onCalenderChange as (
       normalizedValue: Day | Range | Multi | null,
       jsDateValue: Date | RangeDate | Date[] | null,

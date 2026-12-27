@@ -131,7 +131,10 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     onError
   } = props
 
-  const initValue = useStableInitValue(initValueInput, withTime)
+  const [initValue, markUserSelection] = useStableInitValue(
+    initValueInput,
+    withTime
+  )
 
   // 🎯 Use consolidated calendar setup hook
   const {
@@ -171,9 +174,11 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
         initValue,
         normalizedCalendarSystem,
         type,
-        'initValue'
+        'initValue',
+        effectiveWeekStart,
+        dateFormat
       ),
-    [initValue, normalizedCalendarSystem, type]
+    [initValue, normalizedCalendarSystem, type, effectiveWeekStart, dateFormat]
   )
   // Extract only errors - value is normalized by useCalendarPicker internally
   const initValueErrors = initValueResult.errors
@@ -204,7 +209,8 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     dateFormat,
     numberOfMonths,
     translations,
-    effectiveWeekStart
+    effectiveWeekStart,
+    markUserSelection
   )
 
   // 🎯 Use consolidated calendar callbacks hook

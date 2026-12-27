@@ -52,6 +52,8 @@ export interface UseCalendarStateOptions {
     jsDateValue: Date | RangeDate | Date[] | null,
     formattedString: string | null
   ) => void
+  /** Callback when the user changes the value, before onChange */
+  onUserChange?: () => void
   /** Callback after onChange, unless only the time changed */
   onDaySelect?: (value: Day | Range | Multi | null) => void
   /** Callback when calendar value changes (requires initValue) */
@@ -80,6 +82,7 @@ export function useCalendarState(options: UseCalendarStateOptions) {
     numberOfMonths = 1,
     weekStart,
     onChange,
+    onUserChange,
     onDaySelect,
     onCalenderChange,
     dateFormat,
@@ -180,6 +183,8 @@ export function useCalendarState(options: UseCalendarStateOptions) {
         toLabel
       )
 
+      onUserChange?.()
+
       // Call onChange with three parameters
       onChange?.(normalizedValue, jsDateValue, formattedString)
 
@@ -194,6 +199,7 @@ export function useCalendarState(options: UseCalendarStateOptions) {
   }, [
     state.selectedValue,
     onChange,
+    onUserChange,
     onDaySelect,
     onCalenderChange,
     initValue,
