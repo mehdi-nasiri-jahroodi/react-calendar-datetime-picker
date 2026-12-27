@@ -291,6 +291,7 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
         translationsOpen={translations.labels.openCalendar}
         translationsSelectDate={translations.labels.selectDate}
         customization={customization}
+        dark={dark}
       />
 
       {isOpen && (
