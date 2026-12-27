@@ -1,6 +1,6 @@
 /**
  * Navigation reducer
- * Handles navigation actions (NAVIGATE_MONTH, SET_VIEW, SELECT_MONTH, SELECT_YEAR, GO_TO_TODAY, SET_DISPLAY_MONTH)
+ * Handles navigation actions (NAVIGATE_MONTH, SET_VIEW, SELECT_MONTH, SELECT_YEAR, GO_TO_TODAY, RESET_VIEW, SET_DISPLAY_MONTH)
  */
 
 import type {
@@ -10,6 +10,8 @@ import type {
   ReducerResult
 } from '../types'
 import { getToday } from '../../../utils/date-conversion'
+import { extractMonthFromValue } from '../../../utils/normalize'
+import { resolveDisplayMonth } from '../helpers/resolveDisplayMonth'
 
 /**
  * Navigate to next/previous month
@@ -85,6 +87,24 @@ export function navigationReducer(
       return {
         state: {
           displayMonth: { year: today.year, month: today.month, day: 1 },
+          currentView: 'calendar'
+        }
+      }
+    }
+
+    case 'RESET_VIEW': {
+      const { selectedValue, displayMonth } = state
+      return {
+        state: {
+          displayMonth: extractMonthFromValue(selectedValue)
+            ? resolveDisplayMonth(
+                displayMonth,
+                selectedValue,
+                context.numberOfMonths,
+                context.calendarSystem,
+                context.type
+              )
+            : getToday(context.calendarSystem),
           currentView: 'calendar'
         }
       }

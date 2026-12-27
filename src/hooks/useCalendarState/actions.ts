@@ -55,5 +55,9 @@ export const createActions = (dispatch: (action: CalendarAction) => void) => ({
   },
   goToToday: () => {
     dispatch({ type: 'GO_TO_TODAY' })
+  },
+  /** Show the days of the selected month, or of today without a selection */
+  resetView: () => {
+    dispatch({ type: 'RESET_VIEW' })
   }
 })

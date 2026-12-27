@@ -175,7 +175,9 @@ const DtPickerTriggerInner: React.FC<DtPickerTriggerProps> = ({
         onClick={onTriggerClick}
         onKeyDown={onInputKeyDown}
         className='calendar-picker-input'
-        aria-label={placeholder || translationsSelectDate}
+        // An aria-label would override the <label> that inputId is meant for.
+        // Without a label, browsers use the placeholder as the name.
+        aria-label={inputId ? undefined : placeholder || translationsSelectDate}
         aria-haspopup='dialog'
         aria-expanded={isOpen}
       />

@@ -73,6 +73,7 @@ vi.mock('@/hooks', async (importOriginal) => {
         setView: vi.fn(),
         navigateMonth: vi.fn(),
         goToToday: vi.fn(),
+        resetView: vi.fn(),
         selectPresetRange: vi.fn(),
         clearSelection: vi.fn()
       },

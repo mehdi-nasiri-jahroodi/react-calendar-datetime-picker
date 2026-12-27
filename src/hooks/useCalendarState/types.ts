@@ -56,6 +56,7 @@ export type CalendarAction =
   | { type: 'SELECT_YEAR'; payload: number }
   | { type: 'SYNC_INIT_VALUE'; payload: Day | Range | Multi | Week | null }
   | { type: 'GO_TO_TODAY' }
+  | { type: 'RESET_VIEW' }
 
 /**
  * Reducer context - additional data needed by reducers

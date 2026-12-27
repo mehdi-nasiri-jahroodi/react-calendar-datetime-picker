@@ -246,11 +246,12 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
   const handleTriggerClick = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation()
-      if (!isDisabled) {
-        modalHandlers.toggle()
-      }
+      if (isDisabled) return
+      // Don't open on the month or view the user browsed to last time
+      if (!isOpen) actions.resetView()
+      modalHandlers.toggle()
     },
-    [isDisabled, modalHandlers]
+    [isDisabled, isOpen, actions, modalHandlers]
   )
 
   // Handle input keydown (Enter to open)
@@ -258,10 +259,11 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key === 'Enter' && !isDisabled && !isOpen) {
         e.preventDefault()
+        actions.resetView()
         modalHandlers.open()
       }
     },
-    [isDisabled, isOpen, modalHandlers]
+    [isDisabled, isOpen, actions, modalHandlers]
   )
 
   // Handle clear button
