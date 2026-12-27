@@ -79,6 +79,29 @@ export function formatNumber(
   return num.toString()
 }
 
+const TIME_TOKENS = ['HH', 'hh', 'mm', 'A', 'a']
+
+/**
+ * Split a format string into tokens and normal text
+ * Lowercase and single letter tokens are also parts of words, such as the "a"
+ * in "Date", so they only count when no other text is attached to them. A
+ * single h or m is allowed for formats like "HHhmm" (14h30).
+ */
+function splitDateFormat(format: string): { text: string; isToken: boolean }[] {
+  return format
+    .split(/(YYYY|MM|DD|HH|[a-zA-Z]+?(?=YYYY|MM|DD|HH|[^a-zA-Z]|$))/)
+    .flatMap((part) => {
+      if (/^(YYYY|MM|DD|HH)$/.test(part)) return { text: part, isToken: true }
+      if (!/^([Aa]|[Aa]?h??((hh|mm)[hm]??)+[Aa]?)$/.test(part)) {
+        return { text: part, isToken: false }
+      }
+      return part
+        .split(/(hh|mm|A|a)/)
+        .map((text) => ({ text, isToken: TIME_TOKENS.includes(text) }))
+    })
+    .filter(({ text }) => text)
+}
+
 /**
  * Format a date according to a custom format string
  * Supports tokens:
@@ -96,75 +119,39 @@ function formatDateWithCustomFormat(
   showTime = false
 ): string {
   const { year, month, day: dayNum, hour, minute } = day
-  const hasTime = hour !== undefined && minute !== undefined
-  // Only render time if showTime is enabled AND day has time values
-  const shouldShowTime = showTime && hasTime
+  const pad = (value: number) => value.toString().padStart(2, '0')
 
-  // Prepare date strings
-  const YYYY = year.toString()
-  const MM = month.toString().padStart(2, '0')
-  const DD = dayNum.toString().padStart(2, '0')
-
-  // Prepare time strings
-  let HH = '',
-    hh = '',
-    mm = '',
-    A = '',
-    a = ''
-
-  if (shouldShowTime) {
-    HH = hour.toString().padStart(2, '0')
-    mm = minute.toString().padStart(2, '0')
-
-    // Convert to 12-hour format
-    const hour12 = hour % 12 || 12
-    hh = hour12.toString().padStart(2, '0')
-
-    const isPm = hour >= 12
-    A = isPm ? 'PM' : 'AM'
-    a = isPm ? 'pm' : 'am'
-  }
-
-  // Map of tokens to their values
   const tokens: Record<string, string> = {
-    YYYY,
-    MM,
-    DD,
-    HH,
-    hh,
-    mm,
-    A,
-    a
+    YYYY: year.toString(),
+    MM: pad(month),
+    DD: pad(dayNum)
+  }
+  const hasTime = showTime && hour !== undefined && minute !== undefined
+  if (hasTime) {
+    tokens.HH = pad(hour)
+    tokens.hh = pad(hour % 12 || 12)
+    tokens.mm = pad(minute)
+    tokens.A = hour >= 12 ? 'PM' : 'AM'
+    tokens.a = tokens.A.toLowerCase()
   }
 
-  // Regex to match tokens
-  const tokenRegex = /YYYY|MM|DD|HH|hh|mm|A|a/g
+  const parts = splitDateFormat(format)
+  const isTime = (index: number) =>
+    !!parts[index]?.isToken && TIME_TOKENS.includes(parts[index].text)
 
-  let formatted = format.replace(tokenRegex, (match) => {
-    // If we shouldn't show time but the token asks for it, return empty string
-    if (!shouldShowTime && ['HH', 'hh', 'mm', 'A', 'a'].includes(match)) {
-      return ''
-    }
-    return tokens[match] ?? match
-  })
+  let formatted = parts
+    .map(({ text, isToken }, index) => {
+      if (isToken) return tokens[text] ?? ''
+      // Without a time, the separators inside it have to go too
+      return !hasTime && isTime(index - 1) && isTime(index + 1) ? '' : text
+    })
+    .join('')
 
-  // Cleanup if time tokens were removed (extra spaces/colons)
-  if (!shouldShowTime) {
-    formatted = formatted
-      .replace(/HH|hh|mm/g, '') // Ensure any remaining time tokens are gone
-      .replace(/A|a/g, '')
-      .replace(/\s*:\s*/g, '') // Remove empty colons
-      .replace(/\s+/g, ' ') // Collapse multiple spaces
-      .replace(/\s+$/g, '') // Remove trailing spaces
-      .trim()
+  if (!hasTime) {
+    formatted = formatted.replace(/\s+/g, ' ').trim()
   }
 
-  // Convert to Persian numerals if number system is 'persian'
-  if (numberSystem === 'persian') {
-    formatted = toPersianNumeral(formatted)
-  }
-
-  return formatted
+  return numberSystem === 'persian' ? toPersianNumeral(formatted) : formatted
 }
 
 /**
