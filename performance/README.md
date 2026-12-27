@@ -25,6 +25,10 @@ performance/
 
 - **`generate-performance-report.js`** - Creates human-readable performance reports
 - **`extract-performance-metrics.js`** - Extracts metrics from test runs for CI/CD
+- **`measure-baseline.sh`** - Runs the tests of the PR on main and on the PR, 3 times each, alternating
+- **`merge-metrics.js`** - Takes the median of these runs
+- **`thresholds.js`** - Limits used by the report and the regression check
+- **`check-regression.js`** - Fails CI on a regression
 
 ### 📈 Results (`results/`)
 
@@ -75,13 +79,23 @@ The performance system integrates with GitHub Actions:
 
 ### 🧪 Test Stability
 
-- Multiple test runs with statistical analysis
-- Garbage collection between runs
-- Median calculation for reliable metrics
+- 5 warmups and 30 samples per metric, using the median
+- Every render sample starts with an empty page
+- CI alternates between main and the PR, 3 runs each
+
+### 🚦 Comparison With Main
+
+| Change                            | Status        | CI     |
+| --------------------------------- | ------------- | ------ |
+| Under 10% or under 0.5ms          | ➡️ SAME       | passes |
+| At least 10% and 0.5ms slower     | ⚠️ SLOWER     | passes |
+| At least 30% and 1ms slower       | ❌ REGRESSION | fails  |
+| Bundle more than 5% larger (gzip) | ⚠️            | passes |
+| Bundle over its limit             |               | fails  |
 
 ### 📊 Visual Reporting
 
-- Color-coded performance indicators (🟢🟡🔴)
+- Color-coded performance indicators (🟢⚪🟡🔴)
 - Percentage improvement/degradation calculations
 - Regression detection with configurable thresholds
 
@@ -101,7 +115,7 @@ The performance system integrates with GitHub Actions:
 
 ### Updating Performance Targets
 
-1. Modify targets in `scripts/generate-performance-report.js`
+1. Modify the limits in `scripts/thresholds.js`
 2. Update documentation in this README
 3. Update CI/CD workflow if needed
 
