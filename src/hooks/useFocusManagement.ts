@@ -11,6 +11,11 @@ export interface UseFocusManagementOptions {
   initialDate: Day
   /** Currently selected date */
   selectedDate?: Day | null
+  /**
+   * Move the focused date when the selected date changes
+   * @default true
+   */
+  followSelection?: boolean
   /** Move the browser focus to the focused date on mount */
   autoFocus?: boolean
 }
@@ -38,7 +43,12 @@ export interface UseFocusManagementReturn {
 export const useFocusManagement = (
   options: UseFocusManagementOptions
 ): UseFocusManagementReturn => {
-  const { initialDate, selectedDate, autoFocus = false } = options
+  const {
+    initialDate,
+    selectedDate,
+    followSelection = true,
+    autoFocus = false
+  } = options
 
   // Use selected date as initial focus if available
   const [focusedDate, syncFocusedDate] = useState<Day>(
@@ -110,14 +120,19 @@ export const useFocusManagement = (
   }, [selectedDate, initialDate, focusDate, setFocusedDate])
 
   /**
-   * Update focused date when selected date changes
+   * Update focused date when selected date changes. Compare the day, because
+   * the start of a range can be a new object when only its end was picked.
    */
+  const selectedKey = selectedDate ? getDateKey(selectedDate) : null
+  const prevSelectedKeyRef = useRef(selectedKey)
   useEffect(() => {
-    if (selectedDate) {
+    if (selectedKey === prevSelectedKeyRef.current) return
+    prevSelectedKeyRef.current = selectedKey
+    if (selectedDate && followSelection) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       syncFocusedDate(selectedDate)
     }
-  }, [selectedDate])
+  }, [selectedKey, selectedDate, followSelection])
 
   /**
    * Focus the focused date cell when it changes, if requested

@@ -151,6 +151,11 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     refs: { pickerRef, modalRef }
   } = useModalState()
 
+  // The picker can be disabled while it is open
+  if (isDisabled && isOpen) {
+    modalHandlers.close()
+  }
+
   // Create wrapper refs for trigger
   const inputRef = useMemo(() => React.createRef<HTMLInputElement>(), [])
   const triggerRef = useMemo(() => React.createRef<HTMLElement>(), [])

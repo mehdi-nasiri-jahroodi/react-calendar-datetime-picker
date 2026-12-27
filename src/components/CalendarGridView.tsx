@@ -46,7 +46,11 @@ import {
 } from '../utils/weekday-utils'
 import { CalendarHeader } from './CalendarHeader'
 import { TimeSelector } from './TimeSelector'
-import { useKeyboardNavigation, useFocusManagement } from '../hooks'
+import {
+  useKeyboardNavigation,
+  useFocusManagement,
+  useIsHydrating
+} from '../hooks'
 
 export interface CalendarGridViewProps {
   /** Currently selected value */
@@ -157,10 +161,23 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     () => getMonthsToDisplay(displayMonth, numberOfMonths, calendarSystem),
     [displayMonth, numberOfMonths, calendarSystem]
   )
-  const isMonthVisible = React.useCallback(
-    (day: Day) => monthsToDisplay.some((month) => isSameMonth(month, day)),
+  // Months to navigate until a day is displayed, negative for earlier months
+  const getMonthOffset = React.useCallback(
+    (day: Day) => {
+      const [first] = monthsToDisplay
+      const index = (day.year - first.year) * 12 + day.month - first.month
+      return index < 0 ? index : Math.max(0, index - monthsToDisplay.length + 1)
+    },
     [monthsToDisplay]
   )
+  const isMonthVisible = React.useCallback(
+    (day: Day) => getMonthOffset(day) === 0,
+    [getMonthOffset]
+  )
+
+  // The server can render on another day, or in another timezone. React doesn't
+  // fix different attributes, so leave out today until the page is hydrated.
+  const isHydrating = useIsHydrating()
 
   // 🟢 Memoize expensive calendar grid generation - only recompute when dependencies change
   const calendarGrids = useMemo(() => {
@@ -230,11 +247,20 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
   } = useFocusManagement({
     initialDate: displayMonth,
     selectedDate: getSelectedDate(),
+    // The first of multiple dates says nothing about the last picked one
+    followSelection: type !== 'multi',
     autoFocus
   })
 
+  // Clicking a day of another month doesn't always display that month
+  const clickedRef = useRef<{ day: Day; displayMonth: Day } | null>(null)
+
   // Sync focused date when displayMonth changes (e.g., after month navigation)
   React.useEffect(() => {
+    const clicked = clickedRef.current
+    if (clicked?.day === focusedDate && clicked.displayMonth === displayMonth) {
+      return
+    }
     // If focused date is not in a displayed month, adjust it
     if (!isMonthVisible(focusedDate)) {
       // Keep the same day if possible, otherwise use first day of month
@@ -259,8 +285,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
       }
     }
   }, [
-    displayMonth.year,
-    displayMonth.month,
+    displayMonth,
     focusedDate,
     isMonthVisible,
     isDaySelectable,
@@ -305,7 +330,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     onDateSelect: selectDay,
     onGoToToday: handleGoToToday,
     onMonthNavigate: navigateMonthByKeyboard,
-    isMonthVisible,
+    getMonthOffset,
     isDateSelectable: isDaySelectable
   })
 
@@ -379,7 +404,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
           role='grid'
           aria-label={`${monthLabel} ${yearLabel}`}
           aria-activedescendant={
-            monthIndex === activeMonthIndex
+            monthIndex === activeMonthIndex && !isHydrating
               ? `day-${focusedDate.year}-${focusedDate.month}-${focusedDate.day}`
               : undefined
           }
@@ -434,6 +459,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                     const isStart = isRangeStart(day, selectedValue, type)
                     const isEnd = isRangeEnd(day, selectedValue, type)
                     const isSelectable = isDaySelectable(day)
+                    const isToday = calendarDay.isToday && !isHydrating
 
                     // Calculate if this day is a weekend
                     const weekendConfig = getWeekendConfig(
@@ -472,7 +498,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                       isOtherMonth && 'calendar-day-other-month',
                       isFirstDayOfNextMonth && 'calendar-day-other-month-first',
                       isLastDayOfPrevMonth && 'calendar-day-other-month-last',
-                      calendarDay.isToday && 'calendar-day-today',
+                      isToday && 'calendar-day-today',
                       isSelected && 'calendar-day-selected',
                       isSelected &&
                         enlargeSelectedDay &&
@@ -488,6 +514,9 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
 
                     const handleClick = () => {
                       if (isSelectable) {
+                        // The keyboard continues from the clicked day
+                        clickedRef.current = { day, displayMonth }
+                        syncFocusedDate(day)
                         // For week type, select the entire week containing this day
                         if (type === 'week') {
                           const weekBounds = getWeekBounds(
@@ -505,6 +534,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
 
                     // Check if this date is focused
                     const isFocused =
+                      !isHydrating &&
                       focusedDate.year === day.year &&
                       focusedDate.month === day.month &&
                       focusedDate.day === day.day
@@ -523,7 +553,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
 
                     const ariaLabel = `${dayLabel} ${monthLabel} ${yearLabel}`
                     const todayLabel = translations.labels.today
-                    const fullAriaLabel = calendarDay.isToday
+                    const fullAriaLabel = isToday
                       ? `${ariaLabel}, ${todayLabel}`
                       : ariaLabel
 
@@ -540,7 +570,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                         aria-label={fullAriaLabel}
                         aria-selected={isSelected || isStart}
                         aria-disabled={!isSelectable}
-                        aria-current={calendarDay.isToday ? 'date' : undefined}
+                        aria-current={isToday ? 'date' : undefined}
                         tabIndex={isFocused ? 0 : -1}
                       >
                         {formatNumber(calendarDay.day, translations.numbers)}
