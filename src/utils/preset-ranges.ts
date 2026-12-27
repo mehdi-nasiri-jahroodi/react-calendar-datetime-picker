@@ -6,6 +6,8 @@
 import type { Day, Range, CalendarLocale } from '../types'
 import { getToday } from './date-conversion'
 import {
+  startOfDay,
+  endOfDay,
   startOfMonth,
   endOfMonth,
   subtractMonths,
@@ -41,8 +43,8 @@ export function getPresetRange(
     case 'yesterday': {
       const yesterday = subtractDays(today, 1, calendarSystem)
       return {
-        from: yesterday,
-        to: yesterday
+        from: startOfDay(yesterday),
+        to: endOfDay(yesterday)
       }
     }
 

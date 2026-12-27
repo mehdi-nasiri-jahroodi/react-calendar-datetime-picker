@@ -35,7 +35,7 @@ import {
   detectTimeFormatFromDateFormat
 } from '../utils/formatting'
 import { getToday } from '../utils/date-conversion'
-import { isSameMonth } from '../utils/date-comparison'
+import { getDaysInRange, isSameMonth } from '../utils/date-comparison'
 import {
   getPresetRangesFromConfig,
   isPresetRangeActive
@@ -189,18 +189,35 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     return null
   }
 
-  // Validation function for keyboard navigation
-  const isDateSelectableForNav = React.useCallback(
+  // A week is always selected as a whole, so one disabled day disables it
+  const isDaySelectable = React.useCallback(
     (day: Day): boolean => {
-      return isDateSelectable(day, {
-        minDate,
-        maxDate,
-        disabledDates,
-        isDateDisabled,
-        calendarSystem
-      })
+      const isSelectable = (date: Day) =>
+        isDateSelectable(date, {
+          minDate,
+          maxDate,
+          disabledDates,
+          isDateDisabled,
+          calendarSystem
+        })
+
+      if (!isSelectable(day)) return false
+      if (type !== 'week') return true
+
+      const { from, to } = getWeekBounds(day, calendarSystem, weekStart)
+      return getDaysInRange({ from, to }, calendarSystem).every(
+        ({ year, month, day }) => isSelectable({ year, month, day })
+      )
     },
-    [minDate, maxDate, disabledDates, isDateDisabled, calendarSystem]
+    [
+      minDate,
+      maxDate,
+      disabledDates,
+      isDateDisabled,
+      calendarSystem,
+      type,
+      weekStart
+    ]
   )
 
   // Focus management
@@ -227,7 +244,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
         day: Math.min(focusedDate.day, 31) // Will be validated by isDateSelectable
       }
       // Only update if the date is selectable
-      if (isDateSelectableForNav(newFocusedDate)) {
+      if (isDaySelectable(newFocusedDate)) {
         syncFocusedDate(newFocusedDate)
       } else {
         // Try first day of month
@@ -236,7 +253,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
           month: displayMonth.month,
           day: 1
         }
-        if (isDateSelectableForNav(firstDay)) {
+        if (isDaySelectable(firstDay)) {
           syncFocusedDate(firstDay)
         }
       }
@@ -246,7 +263,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     displayMonth.month,
     focusedDate,
     isMonthVisible,
-    isDateSelectableForNav,
+    isDaySelectable,
     syncFocusedDate
   ]) // Only when month/year changes
 
@@ -289,7 +306,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     onGoToToday: handleGoToToday,
     onMonthNavigate: navigateMonthByKeyboard,
     isMonthVisible,
-    isDateSelectable: isDateSelectableForNav
+    isDateSelectable: isDaySelectable
   })
 
   // Only one grid can be reached with Tab: the one with the focused day
@@ -416,13 +433,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                     )
                     const isStart = isRangeStart(day, selectedValue, type)
                     const isEnd = isRangeEnd(day, selectedValue, type)
-                    const isSelectable = isDateSelectable(day, {
-                      minDate,
-                      maxDate,
-                      disabledDates,
-                      isDateDisabled,
-                      calendarSystem
-                    })
+                    const isSelectable = isDaySelectable(day)
 
                     // Calculate if this day is a weekend
                     const weekendConfig = getWeekendConfig(
@@ -681,9 +692,8 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                     }
                     type='button'
                     disabled={
-                      !isDateSelectableForNav(preset.range.from) ||
-                      (!!preset.range.to &&
-                        !isDateSelectableForNav(preset.range.to))
+                      !isDaySelectable(preset.range.from) ||
+                      (!!preset.range.to && !isDaySelectable(preset.range.to))
                     }
                     onClick={() => {
                       if (onPresetRangeSelect) {
