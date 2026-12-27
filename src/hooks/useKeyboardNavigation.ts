@@ -298,7 +298,9 @@ export const useKeyboardNavigation = (
         case 'Enter':
         case ' ':
         case 'Spacebar': // For older browsers
-          onDateSelect(focusedDateRef.current)
+          if (!isDateSelectable || isDateSelectable(focusedDateRef.current)) {
+            onDateSelect(focusedDateRef.current)
+          }
           handled = true
           break
 
@@ -343,6 +345,7 @@ export const useKeyboardNavigation = (
       handleHomeEnd,
       handlePageUpDown,
       onDateSelect,
+      isDateSelectable,
       onGoToToday,
       onMonthNavigate
     ]

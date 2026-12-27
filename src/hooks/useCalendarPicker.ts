@@ -150,9 +150,8 @@ export function useCalendarPicker(
     initValue: validatedInitValue,
     calendarSystem: calendarSystem,
     type,
-    onChange: (normalizedValue, jsDateValue, formattedString) => {
-      // Pass all three parameters
-      onChange?.(normalizedValue, jsDateValue, formattedString)
+    onChange,
+    onDaySelect: (normalizedValue) => {
       // Auto-close modal after selection if enabled
       if (autoClose && onClose) {
         if (type === 'single' || type === 'week') {

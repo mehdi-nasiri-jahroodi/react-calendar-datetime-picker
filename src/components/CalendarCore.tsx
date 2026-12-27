@@ -3,7 +3,7 @@
  * Shared calendar logic used by both DtPicker and DtCalendar
  */
 
-import React from 'react'
+import React, { useState } from 'react'
 import type {
   Day,
   Range,
@@ -84,6 +84,8 @@ export interface CalendarCoreProps {
   onPresetRangeSelect?: (range: Range) => void
   /** Number of months to display side by side */
   numberOfMonths?: 1 | 2 | 3
+  /** Move the focus to the current day when the calendar appears */
+  autoFocus?: boolean
 }
 
 export const CalendarCore: React.FC<CalendarCoreProps> = (props) => {
@@ -114,8 +116,16 @@ export const CalendarCore: React.FC<CalendarCoreProps> = (props) => {
     onMonthNavigate,
     onGoToToday,
     onPresetRangeSelect,
-    numberOfMonths = 1
+    numberOfMonths = 1,
+    autoFocus = false
   } = props
+
+  // Coming back from the month or year view removes the button the user
+  // clicked, so the focus has to move to the days
+  const [hasChangedView, setHasChangedView] = useState(false)
+  if (currentView !== 'calendar' && !hasChangedView) {
+    setHasChangedView(true)
+  }
 
   // Detect time format from dateFormat if not provided
   const effectiveTimeFormat =
@@ -141,6 +151,7 @@ export const CalendarCore: React.FC<CalendarCoreProps> = (props) => {
         constraints={constraints}
         customization={customization}
         numberOfMonths={numberOfMonths}
+        autoFocus={autoFocus || hasChangedView}
         onDateSelect={onDateSelect}
         onTimeChange={onTimeChange}
         onMonthNavigate={onMonthNavigate}

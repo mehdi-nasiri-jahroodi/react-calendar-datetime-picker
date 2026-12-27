@@ -9,16 +9,22 @@
 @use './components/year-view';
 @use './components/picker';
 
-// Base styles
-* {
+// Base styles, only for the library's own elements
+.react-calendar-datetime-picker,
+.calendar-picker,
+.calendar-picker-modal,
+.calendar-picker-input-wrapper,
+.calendar-picker-input-wrapper *,
+.calendar-core,
+.calendar-core * {
   box-sizing: border-box;
 }
 
 // Library root class
 .react-calendar-datetime-picker {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
+    'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   font-size: 14px;
   line-height: 1.5;
   color: var(--calendar-text);
@@ -31,6 +37,12 @@
 .react-calendar-datetime-picker[dir='rtl'] * {
   // Use system fonts that support Persian/Farsi
   // Fallback to common Persian fonts if available
-  font-family: 'Vazir', 'Tahoma', 'Arial', 'Segoe UI', -apple-system,
-    BlinkMacSystemFont, sans-serif;
+  font-family:
+    'Vazir',
+    'Tahoma',
+    'Arial',
+    'Segoe UI',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
 }

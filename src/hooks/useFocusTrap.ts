@@ -57,6 +57,8 @@ export const useFocusTrap = (options: UseFocusTrapOptions) => {
       if (focusableElements.length > 0) {
         // Small delay to ensure DOM is ready
         setTimeout(() => {
+          // The content can already have focused something better
+          if (container.contains(document.activeElement)) return
           focusableElements[0].focus({ preventScroll: true })
         }, 10)
       }
@@ -98,7 +100,9 @@ export const useFocusTrap = (options: UseFocusTrapOptions) => {
 
       // Restore focus to previously focused element
       if (restoreFocus && previouslyFocusedElement) {
-        previouslyFocusedElement.focus()
+        // Scrolling here would move the page under the pointer, and the click
+        // that closed the modal would miss its target
+        previouslyFocusedElement.focus({ preventScroll: true })
       }
     }
   }, [containerRef, enabled, autoFocus, restoreFocus])

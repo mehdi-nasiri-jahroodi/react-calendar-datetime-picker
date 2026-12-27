@@ -11,13 +11,19 @@ export interface UseFocusManagementOptions {
   initialDate: Day
   /** Currently selected date */
   selectedDate?: Day | null
+  /** Move the browser focus to the focused date on mount */
+  autoFocus?: boolean
 }
 
 export interface UseFocusManagementReturn {
   /** Currently focused date */
   focusedDate: Day
-  /** Set the focused date */
+  /** Set the focused date and move the browser focus to it */
   setFocusedDate: (date: Day) => void
+  /** Set the focused date without taking the browser focus */
+  syncFocusedDate: (date: Day) => void
+  /** Move the browser focus the next time the focused date changes */
+  requestFocus: () => void
   /** Reset focus to selected date or initial date */
   resetFocus: () => void
   /** Get ref callback for a date cell */
@@ -32,11 +38,27 @@ export interface UseFocusManagementReturn {
 export const useFocusManagement = (
   options: UseFocusManagementOptions
 ): UseFocusManagementReturn => {
-  const { initialDate, selectedDate } = options
+  const { initialDate, selectedDate, autoFocus = false } = options
 
   // Use selected date as initial focus if available
-  const [focusedDate, setFocusedDate] = useState<Day>(
+  const [focusedDate, syncFocusedDate] = useState<Day>(
     selectedDate || initialDate
+  )
+
+  // Only take the browser focus when the user asked for it, so a calendar on a
+  // page doesn't take it away from other elements
+  const focusRequestedRef = useRef(autoFocus)
+
+  const requestFocus = useCallback(() => {
+    focusRequestedRef.current = true
+  }, [])
+
+  const setFocusedDate = useCallback(
+    (date: Day) => {
+      requestFocus()
+      syncFocusedDate(date)
+    },
+    [requestFocus]
   )
 
   // Store refs to all date cells
@@ -85,7 +107,7 @@ export const useFocusManagement = (
     const newFocus = selectedDate || initialDate
     setFocusedDate(newFocus)
     focusDate(newFocus)
-  }, [selectedDate, initialDate, focusDate])
+  }, [selectedDate, initialDate, focusDate, setFocusedDate])
 
   /**
    * Update focused date when selected date changes
@@ -93,20 +115,23 @@ export const useFocusManagement = (
   useEffect(() => {
     if (selectedDate) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setFocusedDate(selectedDate)
+      syncFocusedDate(selectedDate)
     }
   }, [selectedDate])
 
   /**
-   * Focus the focused date cell when it changes
+   * Focus the focused date cell when it changes, if requested
    */
   useEffect(() => {
+    if (!focusRequestedRef.current) return
+
     const key = getDateKey(focusedDate)
     const element = cellRefs.current.get(key)
 
     if (element) {
       // Use a small delay to ensure DOM is ready after re-renders
       const timeoutId = setTimeout(() => {
+        focusRequestedRef.current = false
         element.focus({ preventScroll: true })
       }, 0)
 
@@ -117,6 +142,8 @@ export const useFocusManagement = (
   return {
     focusedDate,
     setFocusedDate,
+    syncFocusedDate,
+    requestFocus,
     resetFocus,
     getCellRef,
     focusDate

@@ -12,7 +12,8 @@ import {
   useCalendarState,
   useCalendarSetup,
   useCalendarCallbacks,
-  useCalendarErrorHandling
+  useCalendarErrorHandling,
+  useStableInitValue
 } from '../hooks'
 import {
   normalizeInitValueWithErrors,
@@ -58,7 +59,7 @@ export type DtCalendarProps =
 
 const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
   const {
-    initValue,
+    initValue: initValueInput,
     onChange,
     onCalenderChange,
     type = 'single',
@@ -84,6 +85,8 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
     locale,
     yearListStyle = 'grid'
   } = props
+
+  const initValue = useStableInitValue(initValueInput, withTime)
 
   // Detect time format from dateFormat string
   const timeFormat = detectTimeFormatFromDateFormat(props.dateFormat)

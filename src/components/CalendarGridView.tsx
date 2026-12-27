@@ -99,6 +99,8 @@ export interface CalendarGridViewProps {
   onPresetRangeSelect?: (range: Range) => void
   /** Number of months to display side by side */
   numberOfMonths?: 1 | 2 | 3
+  /** Move the focus to the current day on mount */
+  autoFocus?: boolean
 }
 
 const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
@@ -125,7 +127,8 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     onViewChange,
     onGoToToday,
     onPresetRangeSelect,
-    numberOfMonths = 1
+    numberOfMonths = 1,
+    autoFocus = false
   } = props
 
   // Detect time format from dateFormat if not provided
@@ -193,9 +196,16 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
   )
 
   // Focus management
-  const { focusedDate, setFocusedDate, getCellRef } = useFocusManagement({
+  const {
+    focusedDate,
+    setFocusedDate,
+    syncFocusedDate,
+    requestFocus,
+    getCellRef
+  } = useFocusManagement({
     initialDate: displayMonth,
-    selectedDate: getSelectedDate()
+    selectedDate: getSelectedDate(),
+    autoFocus
   })
 
   // Sync focused date when displayMonth changes (e.g., after month navigation)
@@ -213,7 +223,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
       }
       // Only update if the date is selectable
       if (isDateSelectableForNav(newFocusedDate)) {
-        setFocusedDate(newFocusedDate)
+        syncFocusedDate(newFocusedDate)
       } else {
         // Try first day of month
         const firstDay: Day = {
@@ -222,7 +232,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
           day: 1
         }
         if (isDateSelectableForNav(firstDay)) {
-          setFocusedDate(firstDay)
+          syncFocusedDate(firstDay)
         }
       }
     }
@@ -231,7 +241,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     displayMonth.month,
     focusedDate,
     isDateSelectableForNav,
-    setFocusedDate
+    syncFocusedDate
   ]) // Only when month/year changes
 
   // Wrapper for onGoToToday that also updates focused date
@@ -251,6 +261,15 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     [onDateSelect]
   )
 
+  // Changing the month replaces the focused day, so focus the new one
+  const navigateMonthByKeyboard = React.useCallback(
+    (direction: 'prev' | 'next') => {
+      requestFocus()
+      onMonthNavigate(direction)
+    },
+    [requestFocus, onMonthNavigate]
+  )
+
   // Keyboard navigation
   useKeyboardNavigation({
     focusedDate,
@@ -261,7 +280,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     onFocusedDateChange: setFocusedDate,
     onDateSelect: selectDay,
     onGoToToday: handleGoToToday,
-    onMonthNavigate,
+    onMonthNavigate: navigateMonthByKeyboard,
     isDateSelectable: isDateSelectableForNav
   })
 
@@ -623,7 +642,8 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
               {getPresetRangesFromConfig(
                 presetRanges,
                 calendarSystem,
-                translations.presetRanges
+                translations.presetRanges,
+                maxDate
               ).map((preset, index) => {
                 const currentRange = selectedValue as Range | null
                 const isActive = isPresetRangeActive(
@@ -639,6 +659,11 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                         : preset.value
                     }
                     type='button'
+                    disabled={
+                      !isDateSelectableForNav(preset.range.from) ||
+                      (!!preset.range.to &&
+                        !isDateSelectableForNav(preset.range.to))
+                    }
                     onClick={() => {
                       if (onPresetRangeSelect) {
                         onPresetRangeSelect(preset.range)
@@ -695,6 +720,7 @@ export const CalendarGridView = React.memo(
       prevProps.todayBtn === nextProps.todayBtn &&
       prevProps.enlargeSelectedDay === nextProps.enlargeSelectedDay &&
       prevProps.numberOfMonths === nextProps.numberOfMonths &&
+      prevProps.autoFocus === nextProps.autoFocus &&
       prevProps.constraints === nextProps.constraints &&
       prevProps.customization === nextProps.customization &&
       prevProps.presetRanges === nextProps.presetRanges &&

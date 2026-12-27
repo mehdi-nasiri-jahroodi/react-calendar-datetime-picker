@@ -52,6 +52,8 @@ export interface UseCalendarStateOptions {
     jsDateValue: Date | RangeDate | Date[] | null,
     formattedString: string | null
   ) => void
+  /** Callback after onChange, unless only the time changed */
+  onDaySelect?: (value: Day | Range | Multi | null) => void
   /** Callback when calendar value changes (requires initValue) */
   onCalenderChange?: (
     normalizedValue: Day | Range | Multi | null,
@@ -78,6 +80,7 @@ export function useCalendarState(options: UseCalendarStateOptions) {
     numberOfMonths = 1,
     weekStart,
     onChange,
+    onDaySelect,
     onCalenderChange,
     dateFormat,
     locale,
@@ -108,6 +111,7 @@ export function useCalendarState(options: UseCalendarStateOptions) {
   const emittedValueRef = useRef<Day | Range | Multi | null | undefined>(
     undefined
   )
+  const isTimeChangeRef = useRef(false)
 
   // Reducer wrapper that includes context
   // Note: Reducers are called by React when dispatch is invoked (from event handlers),
@@ -119,6 +123,7 @@ export function useCalendarState(options: UseCalendarStateOptions) {
     // This is safe: reducers run outside render phase when dispatch is called
     if (result.emittedValue !== undefined) {
       emittedValueRef.current = result.emittedValue
+      isTimeChangeRef.current = action.type === 'UPDATE_TIME'
     }
 
     return result.state
@@ -181,10 +186,15 @@ export function useCalendarState(options: UseCalendarStateOptions) {
       if (onCalenderChange && initValue !== undefined) {
         onCalenderChange(normalizedValue, jsDateValue, formattedString)
       }
+
+      if (!isTimeChangeRef.current) {
+        onDaySelect?.(normalizedValue)
+      }
     }
   }, [
     state.selectedValue,
     onChange,
+    onDaySelect,
     onCalenderChange,
     initValue,
     type,

@@ -15,7 +15,8 @@ import {
   useCalendarSetup,
   useCalendarCallbacks,
   useModalState,
-  useCalendarErrorHandling
+  useCalendarErrorHandling,
+  useStableInitValue
 } from '../hooks'
 import { normalizeCalendarSystem } from '../utils/date-conversion'
 import { normalizeConstraintsProps } from '../utils/constraints'
@@ -53,8 +54,8 @@ interface DtPickerPropsBase extends SharedCalendarProps {
    */
   inputClass?: string
   /**
-   * Auto-close calendar after selection
-   * @default true
+   * Auto-close calendar after a day is selected. Changing the time never closes it.
+   * @default true, or false with withTime so the time can be set
    */
   autoClose?: boolean
   /**
@@ -92,7 +93,7 @@ export type DtPickerProps =
 
 const DtPickerInner: React.FC<DtPickerProps> = (props) => {
   const {
-    initValue,
+    initValue: initValueInput,
     onChange,
     type = 'single',
     withTime = false,
@@ -110,7 +111,7 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     triggerElement,
     triggerClass,
     calenderModalClass,
-    autoClose = true,
+    autoClose = !withTime,
     inputId,
     dateFormat,
     numberOfMonths = 1,
@@ -127,6 +128,8 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     onGoToToday,
     onError
   } = props
+
+  const initValue = useStableInitValue(initValueInput, withTime)
 
   // 🎯 Use consolidated calendar setup hook
   const {
@@ -313,8 +316,9 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
             position: 'fixed',
             top: modalPosition ? `${modalPosition.top}px` : '-9999px',
             left: modalPosition ? `${modalPosition.left}px` : '-9999px',
-            zIndex: 1000,
-            visibility: modalPosition ? 'visible' : 'hidden'
+            // Off screen until positioned. Not hidden, because browsers can't
+            // focus hidden elements.
+            zIndex: 1000
           }}
         >
           <CalendarCore
@@ -335,6 +339,7 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
             constraints={constraints}
             customization={customization}
             numberOfMonths={numberOfMonths}
+            autoFocus
             yearListStyle={yearListStyle}
             onDateSelect={handleDateSelect}
             onTimeChange={actions.updateTime}
