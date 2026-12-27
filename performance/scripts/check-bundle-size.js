@@ -12,9 +12,30 @@ const { execSync } = require('child_process')
 // Bundle size limits (in bytes) - using gzip sizes for meaningful limits
 const LIMITS = {
   'dist/index.mjs': 25 * 1024, // 25 kB gzip
-  'dist/index.cjs': 20 * 1024, // 20 kB gzip
+  'dist/index.cjs': 25 * 1024, // 25 kB gzip
   'dist/style.css': 5 * 1024 // 5 kB gzip
 }
+
+/**
+ * Get an entry file and all chunks it imports. The entry itself only exports
+ * the chunks, so its own size says nothing.
+ */
+function getBundleFiles(entry, files = new Set()) {
+  if (files.has(entry)) return files
+  files.add(entry)
+
+  if (/\.[cm]?js$/.test(entry)) {
+    const code = fs.readFileSync(entry, 'utf8')
+    const imports =
+      /(?:from|import|require)\s*\(?\s*["'`](\.{1,2}\/[^"'`]+)["'`]/g
+    for (const [, file] of code.matchAll(imports)) {
+      getBundleFiles(path.resolve(path.dirname(entry), file), files)
+    }
+  }
+  return files
+}
+
+const sum = (sizes) => sizes.reduce((total, size) => total + size, 0)
 
 function getGzipSize(filePath) {
   try {
@@ -47,12 +68,14 @@ function checkBundleSize() {
 
     if (!fs.existsSync(fullPath)) {
       console.error(`❌ File not found: ${filePath}`)
+      process.exitCode = 1
       return
     }
 
-    const stats = fs.statSync(fullPath)
-    const rawSize = stats.size
-    const gzipSize = getGzipSize(fullPath)
+    const files = [...getBundleFiles(fullPath)]
+    const rawSize = sum(files.map((file) => fs.statSync(file).size))
+    const gzipSizes = files.map(getGzipSize)
+    const gzipSize = gzipSizes.includes(null) ? null : sum(gzipSizes)
 
     // Use gzip size for the primary check (what matters for web delivery)
     const primarySize = gzipSize || rawSize
@@ -68,7 +91,9 @@ function checkBundleSize() {
       exceeded
     })
 
-    console.log(`${status} ${filePath}`)
+    console.log(
+      `${status} ${filePath}${files.length > 1 ? ` + ${files.length - 1} chunks` : ''}`
+    )
     if (gzipSize !== null) {
       console.log(
         `   Gzipped: ${formatBytes(gzipSize)} (limit: ${formatBytes(limit)})`
@@ -86,13 +111,6 @@ function checkBundleSize() {
   const total = results.length
 
   console.log(`📊 Bundle Size Summary: ${total - failed}/${total} passed`)
-
-  if (failed > 0) {
-    console.log('\n❌ Bundle size limits exceeded!')
-    process.exit(1)
-  } else {
-    console.log('\n✅ All bundle sizes within limits!')
-  }
 
   // Store results for CI
   const bundleMetrics = {}
@@ -118,6 +136,14 @@ function checkBundleSize() {
   console.log(
     '💾 Bundle metrics saved to performance/results/bundle-metrics.json'
   )
+
+  // Fail last, so the report also has the sizes when a limit is exceeded
+  if (failed > 0) {
+    console.log('\n❌ Bundle size limits exceeded!')
+    process.exit(1)
+  } else {
+    console.log('\n✅ All bundle sizes within limits!')
+  }
 }
 
 if (require.main === module) {

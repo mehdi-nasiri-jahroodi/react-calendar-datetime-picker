@@ -144,6 +144,10 @@ jobs:
           REPORT: ${{ steps.performance-report.outputs.report }}
           COMPARISON: ${{ steps.performance-report.outputs.comparison }}
 
+      # The first run only collects the sizes. Fail here, after the comment.
+      - name: Check Bundle Size Limits
+        run: node performance/scripts/check-bundle-size.js
+
       - name: Upload Artifacts
         if: always()
         uses: actions/upload-artifact@v4
