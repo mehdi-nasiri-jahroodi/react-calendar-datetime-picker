@@ -1,68 +1,32 @@
-import { useState } from 'react'
-import { DtPicker, DtCalendar, Day } from 'react-calendar-datetime-picker'
-// Import the library styles
+import { DtCalendar, DtPicker } from 'react-calendar-datetime-picker'
 import 'react-calendar-datetime-picker/style.css'
 import './App.css'
 
+// Wednesday, December 30, 2026
+const day = { year: 1405, month: 10, day: 9 }
+
+const locales = [undefined, 'fa', 'en', 'de', 'es', 'fr', 'ko'] as const
+
 function App() {
-  const [pickerDate, setPickerDate] = useState<Day | null>(null)
-  const [calendarDate, setCalendarDate] = useState<Day | null>(null)
-
   return (
-    <div className='app'>
-      <header className='app-header'>
-        <h1>React Calendar DateTime Picker</h1>
-        <p>Examples and Playground</p>
-      </header>
-
-      <main className='app-main'>
-        {/* DtPicker Example */}
-        <section className='example-section'>
-          <h2>DtPicker Example</h2>
-          <p className='description'>
-            DtPicker is a date picker component with an input field that opens a
-            calendar modal when clicked.
-          </p>
-          <div className='picker-container'>
-            <DtPicker
-              initValue={pickerDate}
-              onChange={setPickerDate}
-              placeholder='Select a date'
-              calendarSystem='jalali'
-              clearBtn
-              todayBtn
-            />
-          </div>
-          {pickerDate && (
-            <div className='result-display'>
-              <strong>Selected Date:</strong>{' '}
-              {JSON.stringify(pickerDate, null, 2)}
-            </div>
-          )}
-        </section>
-        {/* DtCalendar Example */}
-        <section className='example-section'>
-          <h2>DtCalendar Example</h2>
-          <p className='description'>
-            DtCalendar is a standalone calendar component without an input
-            field.
-          </p>
-          <div className='calendar-container'>
+    <main className='app-main' style={{ padding: 24 }}>
+      <h1>Jalali calendar in every locale</h1>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
+        {locales.map((locale) => (
+          <section key={locale ?? 'default'} style={{ width: 308 }}>
+            <h2>{locale ?? 'No locale (fa)'}</h2>
+            <DtPicker calendarSystem='jalali' locale={locale} initValue={day} />
+            <div style={{ height: 12 }} />
             <DtCalendar
-              initValue={calendarDate}
-              onChange={setCalendarDate}
+              calendarSystem='jalali'
+              locale={locale}
+              initValue={day}
               todayBtn
             />
-          </div>
-          {calendarDate && (
-            <div className='result-display'>
-              <strong>Selected Date:</strong>{' '}
-              {JSON.stringify(calendarDate, null, 2)}
-            </div>
-          )}
-        </section>
-      </main>
-    </div>
+          </section>
+        ))}
+      </div>
+    </main>
   )
 }
 
