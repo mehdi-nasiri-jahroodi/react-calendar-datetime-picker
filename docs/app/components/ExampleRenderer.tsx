@@ -588,8 +588,12 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
                         // Check if date is within valid range
                         const dateStr = String(errorInitValue)
                         // Parse date string (e.g., '2024-06-15') to Date object
-                        // Date strings in YYYY-MM-DD format are parsed as UTC midnight
-                        const date = new Date(dateStr)
+                        // Add a time so it is read as local midnight, like the calendar does
+                        const date = new Date(
+                          /^\d{4}-\d{2}-\d{2}$/.test(dateStr)
+                            ? `${dateStr}T00:00`
+                            : dateStr
+                        )
 
                         // Get current month constraints
                         const now = new Date()
@@ -836,7 +840,7 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
                 const onChangeCode = showFullOutput
                   ? `      onChange={(normalizedValue, jsDate, formattedString) => {
         setDate(normalizedValue)
-        // jsDate: JavaScript Date (always Gregorian)
+        // jsDate: JavaScript Date (always Gregorian, local time)
         // formattedString: Formatted string based on dateFormat
         console.log('Normalized:', normalizedValue)
         console.log('JS Date:', jsDate)
@@ -931,7 +935,7 @@ ${propsCode ? propsCode + '\n' : ''}${onChangeCode}
                 </div>
                 <div>
                   <p className='text-sm font-semibold text-gray-900 dark:text-white mb-2'>
-                    2️⃣ JavaScript Date (Always Gregorian):
+                    2️⃣ JavaScript Date (Always Gregorian, Local Time):
                   </p>
                   <div className='rounded-lg overflow-hidden border border-border'>
                     <SyntaxHighlighter
@@ -949,22 +953,22 @@ ${propsCode ? propsCode + '\n' : ''}${onChangeCode}
                         ? 'null'
                         : Array.isArray(jsDateValue)
                           ? JSON.stringify(
-                              jsDateValue.map((d) => d.toISOString()),
+                              jsDateValue.map((d) => d.toString()),
                               null,
                               2
                             )
                           : jsDateValue instanceof Date
-                            ? JSON.stringify(jsDateValue.toISOString(), null, 2)
+                            ? JSON.stringify(jsDateValue.toString(), null, 2)
                             : jsDateValue &&
                                 typeof jsDateValue === 'object' &&
                                 'from' in jsDateValue
                               ? JSON.stringify(
                                   {
                                     from: jsDateValue.from
-                                      ? jsDateValue.from.toISOString()
+                                      ? jsDateValue.from.toString()
                                       : null,
                                     to: jsDateValue.to
-                                      ? jsDateValue.to.toISOString()
+                                      ? jsDateValue.to.toString()
                                       : null
                                   },
                                   null,

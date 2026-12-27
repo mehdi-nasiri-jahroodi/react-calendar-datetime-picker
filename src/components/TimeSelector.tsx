@@ -109,7 +109,7 @@ const TimeSelectorInner: React.FC<TimeSelectorProps> = (props) => {
           value={displayHour}
           onChange={handleHourChange}
           disabled={disabled}
-          aria-label='Hour'
+          aria-label={translations.labels.hour}
         >
           {hourOptions.map((hour) => (
             <option key={hour} value={hour}>
@@ -126,7 +126,7 @@ const TimeSelectorInner: React.FC<TimeSelectorProps> = (props) => {
           value={currentMinute}
           onChange={handleMinuteChange}
           disabled={disabled}
-          aria-label='Minute'
+          aria-label={translations.labels.minute}
         >
           {minuteOptions.map((minute) => (
             <option key={minute} value={minute}>
@@ -142,7 +142,7 @@ const TimeSelectorInner: React.FC<TimeSelectorProps> = (props) => {
             value={isPM ? 'PM' : 'AM'}
             onChange={handleAMPMChange}
             disabled={disabled}
-            aria-label='AM/PM'
+            aria-label={translations.labels.amPm}
           >
             <option value='AM'>{translations.labels.am}</option>
             <option value='PM'>{translations.labels.pm}</option>

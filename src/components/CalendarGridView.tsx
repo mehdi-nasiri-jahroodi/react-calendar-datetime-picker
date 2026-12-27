@@ -239,6 +239,13 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     setFocusedDate(today)
   }, [onGoToToday, calendarSystem, setFocusedDate])
 
+  // Picking a day never sets a time. Drop the 00:00 that date math leaves on
+  // focused days and week bounds, so the selected time can be kept.
+  const selectDay = React.useCallback(
+    ({ year, month, day }: Day) => onDateSelect({ year, month, day }),
+    [onDateSelect]
+  )
+
   // Keyboard navigation
   useKeyboardNavigation({
     focusedDate,
@@ -247,7 +254,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     containerRef: gridElementRef,
     enabled: true,
     onFocusedDateChange: setFocusedDate,
-    onDateSelect,
+    onDateSelect: selectDay,
     onGoToToday: handleGoToToday,
     onMonthNavigate,
     isDateSelectable: isDateSelectableForNav
@@ -434,9 +441,9 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                             weekStart
                           )
                           // Select the first day of the week (the week selection logic will handle the rest)
-                          onDateSelect(weekBounds.from)
+                          selectDay(weekBounds.from)
                         } else {
-                          onDateSelect(day)
+                          selectDay(day)
                         }
                       }
                     }
@@ -476,7 +483,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                         disabled={!isSelectable}
                         className={classNames}
                         aria-label={fullAriaLabel}
-                        aria-selected={isSelected}
+                        aria-selected={isSelected || isStart}
                         aria-disabled={!isSelectable}
                         aria-current={calendarDay.isToday ? 'date' : undefined}
                         tabIndex={isFocused ? 0 : -1}

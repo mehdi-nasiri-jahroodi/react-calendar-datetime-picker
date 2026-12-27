@@ -163,7 +163,11 @@ export const DtCalendar: React.FC<DtCalendarProps> = (props) => {
   // Only runs when initValue prop actually changes (not on every render)
   useEffect(() => {
     // Only convert if initValue prop changed from previous value (including initial mount)
-    const initValueChanged = prevInitValueRef.current !== initValue
+    // Compare content: a value created during render is a new object every time
+    const initValueChanged = !areValuesEqual(
+      prevInitValueRef.current,
+      initValue
+    )
 
     if (initValueChanged && validatedInitValue && onChange) {
       // Only convert if the format differs (string/Date vs Day object)
@@ -226,11 +230,13 @@ export const DtCalendar: React.FC<DtCalendarProps> = (props) => {
     initValue: validatedInitValue,
     calendarSystem: normalizedCalendarSystem,
     type,
-    onChange: onChange as (
-      normalizedValue: Day | Range | Multi | null,
-      jsDateValue: Date | RangeDate | Date[] | null,
-      formattedString: string | null
-    ) => void,
+    onChange: onChange as
+      | ((
+          normalizedValue: Day | Range | Multi | null,
+          jsDateValue: Date | RangeDate | Date[] | null,
+          formattedString: string | null
+        ) => void)
+      | undefined,
     onCalenderChange: onCalenderChange as (
       normalizedValue: Day | Range | Multi | null,
       jsDateValue: Date | RangeDate | Date[] | null,

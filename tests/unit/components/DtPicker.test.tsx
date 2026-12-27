@@ -114,7 +114,9 @@ vi.mock('@/hooks', async (importOriginal) => {
           timeFrom: 'From',
           timeTo: 'To',
           am: 'AM',
-          pm: 'PM'
+          pm: 'PM',
+          selectDate: 'Select date',
+          openCalendar: 'Open calendar'
         },
         presetRanges: {
           yesterday: 'Yesterday',

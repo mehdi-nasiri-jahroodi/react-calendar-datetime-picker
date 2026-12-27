@@ -44,7 +44,7 @@ interface DtPickerPropsBase extends SharedCalendarProps {
   isDisabled?: boolean
   /**
    * Placeholder text
-   * @default 'Select date'
+   * @default 'Select date', translated to the locale
    */
   placeholder?: string
   /**
@@ -119,7 +119,7 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
     presetRanges,
     isDisabled = false,
     constraints: constraintsInput,
-    placeholder = 'Select date',
+    placeholder,
     inputClass,
     triggerElement,
     triggerClass,
@@ -196,11 +196,13 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
   // Use calendar picker hook for shared calendar logic
   const { state, actions, displayValue } = useCalendarPicker(
     initValue,
-    onChange as (
-      normalizedValue: Day | Range | Multi | null,
-      jsDateValue: Date | RangeDate | Date[] | null,
-      formattedString: string | null
-    ) => void,
+    onChange as
+      | ((
+          normalizedValue: Day | Range | Multi | null,
+          jsDateValue: Date | RangeDate | Date[] | null,
+          formattedString: string | null
+        ) => void)
+      | undefined,
     type,
     normalizedCalendarSystem,
     withTime,
@@ -285,7 +287,7 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
       <DtPickerTrigger
         triggerElement={triggerElement}
         displayValue={displayValue}
-        placeholder={placeholder}
+        placeholder={placeholder ?? translations.labels.selectDate ?? ''}
         isDisabled={isDisabled}
         isOpen={isOpen}
         clearBtn={clearBtn}
@@ -299,6 +301,8 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
         inputClass={inputClass}
         triggerClass={triggerClass}
         translationsClear={translations.labels.clear}
+        translationsOpen={translations.labels.openCalendar}
+        translationsSelectDate={translations.labels.selectDate}
         customization={customization}
       />
 
@@ -310,12 +314,12 @@ export const DtPicker: React.FC<DtPickerProps> = (props) => {
           aria-modal='true'
           aria-label={
             type === 'range'
-              ? 'Select date range'
+              ? translations.labels.selectDateRange
               : type === 'multi'
-                ? 'Select multiple dates'
+                ? translations.labels.selectMultipleDates
                 : type === 'week'
-                  ? 'Select week'
-                  : 'Select date'
+                  ? translations.labels.selectWeek
+                  : translations.labels.selectDate
           }
           data-theme={dark ? 'dark' : undefined}
           style={{

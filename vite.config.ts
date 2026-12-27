@@ -39,16 +39,25 @@ export default defineConfig({
       fileName: (format) => (format === 'es' ? 'index.mjs' : 'index.cjs')
     },
     rollupOptions: {
-      // 1. OPTIMIZATION: Don't bundle dependencies!
+      // 1. OPTIMIZATION: Don't bundle peer dependencies!
       // Users will install these via their package manager.
-      external: ['react', 'react-dom', 'react/jsx-runtime', 'jalaali-js'],
+      // jalaali-js is bundled on purpose: it is CommonJS, so leaving it external
+      // breaks named imports when Node loads the ESM build.
+      external: ['react', 'react-dom', 'react/jsx-runtime'],
       output: {
         globals: {
           react: 'React',
           'react-dom': 'ReactDOM',
-          'react/jsx-runtime': 'react/jsx-runtime',
-          'jalaali-js': 'Jalaali' // Global variable name for UMD/CDN builds
+          'react/jsx-runtime': 'react/jsx-runtime'
         },
+        // Next.js needs 'use client' on components that use hooks. They get their
+        // own file, because marking everything would stop server code from calling
+        // the date utilities.
+        manualChunks: (id) => {
+          if (/[\\/]src[\\/](components|hooks)[\\/]/.test(id)) return 'client'
+          if (/[\\/]src[\\/]utils[\\/]|jalaali-js/.test(id)) return 'utils'
+        },
+        banner: (chunk) => (chunk.name === 'client' ? "'use client';" : ''),
         // 2. OPTIMIZATION: Keep CSS name predictable
         assetFileNames: (assetInfo) => {
           if (assetInfo.name && assetInfo.name.endsWith('.css')) {
@@ -63,6 +72,7 @@ export default defineConfig({
     terserOptions: {
       compress: {
         defaults: true,
+        directives: false, // Keeps 'use client'
         drop_console: true // Removes console.log
       }
     },

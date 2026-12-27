@@ -53,27 +53,43 @@ else
 fi
 
 
-# 6. RUN PERFORMANCE TESTS (Use script from PR)
-echo "Running performance tests..."
-mkdir -p performance/results/
+# 6. RUN PERFORMANCE TESTS
+# Both sides run the tests of the PR, otherwise a changed test looks like a
+# changed component. The runs alternate, so a slow moment of the runner does not
+# hit only one side.
+ROUNDS=3
+SCRIPTS="$GITHUB_WORKSPACE/performance/scripts"
+RESULTS="$GITHUB_WORKSPACE/performance/results"
+RUNS="$(mktemp -d)"
 
-# CRITICAL: Use the extraction script path from GITHUB_WORKSPACE (the PR branch)
-if node "$GITHUB_WORKSPACE/performance/scripts/extract-performance-metrics.js"; then
-  if [ -f "performance/results/performance-metrics.json" ]; then
-    echo "✅ Baseline metrics generated. Copying to workspace..."
-    mkdir -p "$GITHUB_WORKSPACE/performance/results/"
-    cp performance/results/performance-metrics.json "$GITHUB_WORKSPACE/performance/results/performance-metrics-main.json"
-    
-    echo "baseline_available=true" >> $GITHUB_OUTPUT
-    echo "✅ Baseline performance metrics saved successfully"
-  else
-    echo "⚠️ Performance metrics file not generated."
-    echo "baseline_available=false" >> $GITHUB_OUTPUT
+rm -rf performance/tests
+mkdir -p performance/results "$RESULTS"
+cp -R "$GITHUB_WORKSPACE/performance/tests" performance/tests
+
+BASELINE_OK=true
+for ROUND in $(seq "$ROUNDS"); do
+  echo "Round $ROUND of $ROUNDS: main"
+  if ! node "$SCRIPTS/extract-performance-metrics.js"; then
+    BASELINE_OK=false
+    break
   fi
+  cp performance/results/performance-metrics.json "$RUNS/main-$ROUND.json"
+
+  echo "Round $ROUND of $ROUNDS: current branch"
+  (cd "$GITHUB_WORKSPACE" && node "$SCRIPTS/extract-performance-metrics.js")
+  cp "$RESULTS/performance-metrics.json" "$RUNS/current-$ROUND.json"
+done
+
+if [ "$BASELINE_OK" = true ]; then
+  node "$SCRIPTS/merge-metrics.js" "$RESULTS/performance-metrics-main.json" "$RUNS"/main-*.json
+  node "$SCRIPTS/merge-metrics.js" "$RESULTS/performance-metrics.json" "$RUNS"/current-*.json
+  echo "baseline_available=true" >> $GITHUB_OUTPUT
+  echo "✅ Baseline performance metrics saved successfully"
 else
   echo "⚠️ Failed to run performance tests on main branch."
   echo "baseline_available=false" >> $GITHUB_OUTPUT
 fi
+rm -rf "$RUNS"
 
 # 7. CLEANUP
 cd "$GITHUB_WORKSPACE"

@@ -20,12 +20,12 @@ export type CalendarListStyle = 'grid' | 'list'
 /**
  * Initial value input types - accepts various formats that will be normalized
  * For 'single': accepts a single date in any format
- * For 'range': accepts a range object or a single date
+ * For 'range': accepts a range object (`to` is null while only the start is picked)
  * For 'multi': accepts an array of dates in any format
  */
 export type InitValueInput =
   | DateInput
-  | { from: DateInput; to: DateInput }
+  | { from: DateInput; to: DateInput | null }
   | DateInput[]
   | null
 
@@ -99,6 +99,23 @@ export interface CalendarTranslations {
     am: string
     /** PM indicator */
     pm: string
+    // Optional, so existing custom translations stay valid
+    /** Default input placeholder and label, and single date dialog label */
+    selectDate?: string
+    /** Date range dialog label (accessibility only) - DtPicker only */
+    selectDateRange?: string
+    /** Multiple dates dialog label (accessibility only) - DtPicker only */
+    selectMultipleDates?: string
+    /** Week dialog label (accessibility only) - DtPicker only */
+    selectWeek?: string
+    /** Calendar icon button label (accessibility only) - DtPicker only */
+    openCalendar?: string
+    /** Hour selector label (accessibility only) */
+    hour?: string
+    /** Minute selector label (accessibility only) */
+    minute?: string
+    /** AM/PM selector label (accessibility only) */
+    amPm?: string
   }
   /** Preset range labels */
   presetRanges: {
@@ -471,7 +488,7 @@ export interface CalendarSelectionSingle {
    * @param jsDateValue - Native JavaScript Date object (always Gregorian)
    * @param formattedString - Formatted string based on dateFormat prop
    */
-  onChange(
+  onChange?(
     normalizedValue: Day | null,
     jsDateValue?: Date | null,
     formattedString?: string | null
@@ -486,7 +503,7 @@ export interface CalendarSelectionRange {
    * @param jsDateValue - Range of JavaScript Date objects (always Gregorian)
    * @param formattedString - Formatted range string (e.g., "From X to Y")
    */
-  onChange(
+  onChange?(
     normalizedValue: Range | null,
     jsDateValue?: RangeDate | null,
     formattedString?: string | null
@@ -501,7 +518,7 @@ export interface CalendarSelectionMulti {
    * @param jsDateValue - Array of JavaScript Date objects (always Gregorian)
    * @param formattedString - Formatted string (e.g., "3 dates selected")
    */
-  onChange(
+  onChange?(
     normalizedValue: Multi | null,
     jsDateValue?: Date[] | null,
     formattedString?: string | null
@@ -516,7 +533,7 @@ export interface CalendarSelectionWeek {
    * @param jsDateValue - Range of JavaScript Date objects (always Gregorian)
    * @param formattedString - Formatted range string (e.g., "From X to Y")
    */
-  onChange(
+  onChange?(
     normalizedValue: Range | null,
     jsDateValue: RangeDate | null,
     formattedString: string | null

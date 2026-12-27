@@ -38,7 +38,7 @@ export const sharedProps: Prop[] = [
   {
     name: 'onChange',
     type: '(date: unknown) => void',
-    default: 'Required',
+    default: 'undefined',
     description:
       'Callback function called when the final date value changes. Receives the calculated value based on type: Day for single, Range for range/week, or Multi (Day[]) for multi. Fires AFTER onDateSelect. Use this to update your application state with the final selected value.'
   },
@@ -204,7 +204,7 @@ export const dtPickerOnlyProps: Prop[] = [
     name: 'placeholder',
     type: 'string',
     default: "'Select date'",
-    description: 'Placeholder text'
+    description: 'Placeholder text. The default is translated to the locale'
   },
   {
     name: 'inputClass',
@@ -275,7 +275,7 @@ export const types: Type[] = [
     name: 'InitValueInput',
     definition: `type InitValueInput =
   | DateInput
-  | { from: DateInput; to: DateInput }
+  | { from: DateInput; to: DateInput | null }
   | DateInput[]
   | null`
   },

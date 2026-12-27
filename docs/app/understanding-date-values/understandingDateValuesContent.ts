@@ -23,7 +23,7 @@ export const understandingDateValuesContent = {
 // onChange callback signature (v2.x):
 onChange: (
   normalizedValue: Day | Range | Multi | null,  // Internal Day object
-  jsDate: Date | RangeDate | Date[] | null,      // JavaScript Date (always Gregorian)
+  jsDate: Date | RangeDate | Date[] | null,      // JavaScript Date (always Gregorian, local time)
   formattedString: string | null                 // Formatted string
 ) => void`
   },
@@ -54,11 +54,11 @@ function App() {
 
 // After selecting December 2, 2025:
 // normalizedValue = { year: 2025, month: 12, day: 2 }
-// jsDate = Date(2025-12-02)  // Always Gregorian, even for Jalali calendar
+// jsDate = Date(2025-12-02)  // 00:00 local time, always Gregorian, even for Jalali calendar
 // formattedString = "2025/12/02"  // Based on dateFormat prop`,
     important: {
       title: 'Important:',
-      content: `The \`onChange\` callback now provides three parameters: (1) the internal \`Day\` object maintaining calendar system integrity, (2) a JavaScript \`Date\` object always in Gregorian calendar (useful for API calls), and (3) a pre-formatted string ready for display. This gives you maximum flexibility to choose which format to use based on your needs.`
+      content: `The \`onChange\` callback now provides three parameters: (1) the internal \`Day\` object maintaining calendar system integrity, (2) a JavaScript \`Date\` object always in Gregorian calendar and in the user's local time, and (3) a pre-formatted string ready for display. This gives you maximum flexibility to choose which format to use based on your needs. To send only the date to an API, build it from the \`Day\` object (convert Jalali days with \`jalaliToGregorian\` first). Do not use \`jsDate.toISOString()\` for this: it converts to UTC, which can be a different day.`
     }
   },
 
@@ -72,8 +72,8 @@ function App() {
 }
 
 interface RangeDate {
-  from: Date | null  // JavaScript Date (always Gregorian)
-  to: Date | null    // JavaScript Date (always Gregorian)
+  from: Date | null  // JavaScript Date (always Gregorian, local time)
+  to: Date | null    // JavaScript Date (always Gregorian, local time)
 }
 
 // Example onChange callback:
@@ -157,7 +157,7 @@ onChange={(normalizedValue, jsDate, formattedString) => {
     // formattedString = "1402/03/11"                      // Jalali format
     
     // Use normalizedValue for internal logic (maintains calendar system)
-    // Use jsDate for API calls (always Gregorian)
+    // Use jsDate for date calculations (always Gregorian, local time)
     // Use formattedString for display (respects locale and format)
   }}
 />`,

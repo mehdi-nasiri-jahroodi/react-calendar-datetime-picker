@@ -204,7 +204,7 @@ npm run performance:compare
 
 1. Performance can vary between runs due to CI environment
 2. Tests use median of 3 runs for stability
-3. Check if regression threshold (15%) is appropriate
+3. Check if regression limits in `performance/scripts/thresholds.js` are appropriate
 4. Review performance artifacts for detailed metrics
 
 ### Coverage not uploading

@@ -56,22 +56,17 @@ export function isDayObject(value: unknown): value is Day {
   )
 }
 
-export function isRangeObject(value: unknown): value is Range {
+/**
+ * Check for a range in any supported date format. `to` is null while only the
+ * start is picked.
+ */
+function isRangeInput(value: unknown): value is { from: unknown; to: unknown } {
   return (
     typeof value === 'object' &&
     value !== null &&
     'from' in value &&
     'to' in value &&
-    isDayObject((value as Range).from) &&
-    isDayObject((value as Range).to)
-  )
-}
-
-export function isMultiArray(value: unknown): value is Multi {
-  return (
-    Array.isArray(value) &&
-    value.length > 0 &&
-    value.every((item) => isDayObject(item))
+    !!value.from
   )
 }
 
@@ -118,7 +113,7 @@ export function areValuesEqual(v1: unknown, v2: unknown): boolean {
   }
 
   // Check Range equality
-  if (isRangeObject(v1) && isRangeObject(v2)) {
+  if (isRangeInput(v1) && isRangeInput(v2)) {
     return areValuesEqual(v1.from, v2.from) && areValuesEqual(v1.to, v2.to)
   }
 
@@ -221,6 +216,23 @@ export function areNormalizedValuesEqual(
 }
 
 /**
+ * Parse a date string. JavaScript reads ISO strings without a time, such as
+ * "2024-12-25", as UTC midnight, which is the previous day west of UTC. Read
+ * them as local midnight instead.
+ */
+function parseLocalDate(value: string): Date {
+  const date = new Date(value)
+  if (/^\d{4}(-\d{2}){0,2}$/.test(value)) {
+    return new Date(
+      date.getUTCFullYear(),
+      date.getUTCMonth(),
+      date.getUTCDate()
+    )
+  }
+  return date
+}
+
+/**
  * Normalize a single day object
  * Ensures all required fields are present and valid
  * Supports: Day objects, Date objects, date strings, and timestamps (numbers)
@@ -301,7 +313,7 @@ function normalizeDayWithErrors(
   // Handle strings (date strings like "2024/12/25", "2024-12-25", ISO strings, etc.)
   if (typeof day === 'string') {
     // First try to parse as Date (handles ISO strings like "2024-12-25T00:00:00Z")
-    const dateFromString = new Date(day)
+    const dateFromString = parseLocalDate(day)
     if (!isNaN(dateFromString.getTime())) {
       return { value: dateToDay(dateFromString, calendarSystem), error: null }
     }
@@ -362,7 +374,7 @@ export function normalizeInitValueWithErrors(
 
   // Handle range
   if (type === 'range') {
-    if (isRangeObject(value)) {
+    if (isRangeInput(value)) {
       const fromResult = normalizeDayWithErrors(
         value.from,
         calendarSystem,
@@ -377,7 +389,8 @@ export function normalizeInitValueWithErrors(
       if (fromResult.error) errors.push(fromResult.error)
       if (toResult.error) errors.push(toResult.error)
 
-      if (fromResult.value && toResult.value) {
+      // `to` is null while only the start of a range is picked
+      if (fromResult.value && !toResult.error) {
         return { value: { from: fromResult.value, to: toResult.value }, errors }
       }
     } else {
@@ -398,7 +411,7 @@ export function normalizeInitValueWithErrors(
   // Handle week (similar to range but always calculates week bounds)
   if (type === 'week') {
     // Week can accept a single date (which will be converted to week bounds) or a week object
-    if (isRangeObject(value)) {
+    if (isRangeInput(value) && value.to) {
       const fromResult = normalizeDayWithErrors(
         value.from,
         calendarSystem,
@@ -439,9 +452,9 @@ export function normalizeInitValueWithErrors(
 
   // Handle multi
   if (type === 'multi') {
-    if (isMultiArray(value)) {
+    if (Array.isArray(value)) {
       const normalized: Day[] = []
-      value.forEach((day, index) => {
+      value.forEach((day: unknown, index) => {
         const result = normalizeDayWithErrors(
           day,
           calendarSystem,
@@ -453,6 +466,7 @@ export function normalizeInitValueWithErrors(
           normalized.push(result.value)
         }
       })
+      // Empty after the last selected day is removed
       return { value: normalized.length > 0 ? normalized : null, errors }
     } else {
       const error: CalendarError = {
@@ -496,7 +510,7 @@ export function extractMonthFromValue(
     return { year: value.year, month: value.month, day: 1 }
   }
 
-  if (isRangeObject(value)) {
+  if ('from' in value) {
     return { year: value.from.year, month: value.from.month, day: 1 }
   }
 

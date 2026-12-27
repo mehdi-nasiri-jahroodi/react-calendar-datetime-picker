@@ -89,7 +89,7 @@ export interface ReducerResult {
 
 **Responsibilities**:
 
-- Adds system time if `withTime` is enabled
+- Keeps the time of the previous selection if `withTime` is enabled, or adds the system time if there is none
 - Updates `selectedValue` with the selected day
 - Resolves display month based on selection
 - Returns emitted value for callbacks
@@ -125,6 +125,7 @@ export interface ReducerResult {
 - Manages range state (from/to)
 - Handles range completion logic
 - Swaps from/to if end date is before start date
+- Keeps the start and end times of the previous range when `withTime` is enabled (`pendingEndTime` holds the end time until the end day is picked)
 - Updates display month appropriately
 
 **Key Logic**:
@@ -242,6 +243,8 @@ if (isStartDate) {
 
 **Functions**:
 
+- `resolveTime(day, withTime, previous): Day` - Keep the previous time if the day has none, or fall back to the system time
+- `getTime(day): TimeOfDay | null` - Get only the hour and minute of a day
 - `addSystemTimeIfNeeded(day: Day, withTime: boolean): Day` - Add current system time if time is missing
 - `addSystemTimeToRange(range, withTime): Range` - Add system time to both from and to
 

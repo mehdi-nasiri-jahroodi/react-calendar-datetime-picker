@@ -28,11 +28,13 @@ import { isValidNormalizedValue } from '../utils/validation'
  */
 export function useCalendarPicker(
   initValue: InitValueInput | undefined,
-  onChange: (
-    normalizedValue: Day | Range | Multi | null,
-    jsDateValue: Date | RangeDate | Date[] | null,
-    formattedString: string | null
-  ) => void,
+  onChange:
+    | ((
+        normalizedValue: Day | Range | Multi | null,
+        jsDateValue: Date | RangeDate | Date[] | null,
+        formattedString: string | null
+      ) => void)
+    | undefined,
   type: CalendarType,
   calendarSystem: CalendarLocale,
   withTime: boolean,
@@ -148,7 +150,7 @@ export function useCalendarPicker(
     type,
     onChange: (normalizedValue, jsDateValue, formattedString) => {
       // Pass all three parameters
-      onChange(normalizedValue, jsDateValue, formattedString)
+      onChange?.(normalizedValue, jsDateValue, formattedString)
       // Auto-close modal after selection if enabled
       if (autoClose && onClose) {
         if (type === 'single' || type === 'week') {

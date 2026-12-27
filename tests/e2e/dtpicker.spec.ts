@@ -350,7 +350,8 @@ test.describe('DtPicker Component', () => {
       const calendarModal = page.locator('[role="dialog"]').first()
       await expect(calendarModal).toBeVisible()
       await expect(calendarModal).toHaveAttribute('aria-modal', 'true')
-      await expect(calendarModal).toHaveAttribute('aria-label', /Select date/i)
+      // The basic picker uses the Jalali calendar, so its label is Persian
+      await expect(calendarModal).toHaveAttribute('aria-label', 'انتخاب تاریخ')
 
       // Calendar grid should have proper role
       const calendarGrid = page.locator('[role="grid"]').first()

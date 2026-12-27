@@ -43,6 +43,14 @@ export const TranslationCustomizationContent: React.FC = () => {
     timeTo?: string
     am?: string
     pm?: string
+    selectDate?: string
+    selectDateRange?: string
+    selectMultipleDates?: string
+    selectWeek?: string
+    openCalendar?: string
+    hour?: string
+    minute?: string
+    amPm?: string
   }
   presetRanges: {
     yesterday: string
@@ -279,6 +287,98 @@ customization?: {
               </td>
               <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
                 PM indicator
+              </td>
+            </tr>
+            <tr>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2 font-mono text-sm'>
+                labels.selectDate
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                string
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                Default input placeholder and label, and single date dialog
+                label
+              </td>
+            </tr>
+            <tr>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2 font-mono text-sm'>
+                labels.selectDateRange
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                string
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                Date range dialog aria-label (accessibility only) - DtPicker
+                only
+              </td>
+            </tr>
+            <tr>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2 font-mono text-sm'>
+                labels.selectMultipleDates
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                string
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                Multiple dates dialog aria-label (accessibility only) - DtPicker
+                only
+              </td>
+            </tr>
+            <tr>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2 font-mono text-sm'>
+                labels.selectWeek
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                string
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                Week dialog aria-label (accessibility only) - DtPicker only
+              </td>
+            </tr>
+            <tr>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2 font-mono text-sm'>
+                labels.openCalendar
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                string
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                Calendar icon button aria-label (accessibility only) - DtPicker
+                only
+              </td>
+            </tr>
+            <tr>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2 font-mono text-sm'>
+                labels.hour
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                string
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                Hour selector aria-label (accessibility only)
+              </td>
+            </tr>
+            <tr>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2 font-mono text-sm'>
+                labels.minute
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                string
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                Minute selector aria-label (accessibility only)
+              </td>
+            </tr>
+            <tr>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2 font-mono text-sm'>
+                labels.amPm
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                string
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                AM/PM selector aria-label (accessibility only)
               </td>
             </tr>
             <tr>

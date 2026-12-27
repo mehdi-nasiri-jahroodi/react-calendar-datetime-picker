@@ -239,6 +239,16 @@ customization?: {
     am: string
     /** PM indicator */
     pm: string
+    /** Default input placeholder and label, and dialog labels */
+    selectDate?: string
+    selectDateRange?: string
+    selectMultipleDates?: string
+    selectWeek?: string
+    /** Labels for screen readers */
+    openCalendar?: string
+    hour?: string
+    minute?: string
+    amPm?: string
   }
 
   /** Preset range labels */
