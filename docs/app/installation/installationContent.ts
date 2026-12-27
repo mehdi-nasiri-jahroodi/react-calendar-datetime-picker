@@ -22,7 +22,7 @@ export const installationContent = {
     title: 'Import Styles',
     description:
       'Import the CSS file to ensure the calendar displays correctly. You can import it in your main entry file or component:',
-    code: "import 'react-calendar-datetime-picker/dist/style.css'",
+    code: "import 'react-calendar-datetime-picker/style.css'",
     note: {
       title: 'Note:',
       content:

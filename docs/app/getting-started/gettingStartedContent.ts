@@ -16,7 +16,7 @@ export const gettingStartedContent = {
       code: `import React, { useState } from 'react'
 import { DtPicker } from 'react-calendar-datetime-picker'
 import type { Day } from 'react-calendar-datetime-picker'
-import 'react-calendar-datetime-picker/dist/style.css'
+import 'react-calendar-datetime-picker/style.css'
 
 function App() {
   const [date, setDate] = useState<Day | null>(null)
@@ -37,7 +37,7 @@ function App() {
       code: `import React, { useState } from 'react'
 import { DtCalendar } from 'react-calendar-datetime-picker'
 import type { Day } from 'react-calendar-datetime-picker'
-import 'react-calendar-datetime-picker/dist/style.css'
+import 'react-calendar-datetime-picker/style.css'
 
 function App() {
   const [date, setDate] = useState<Day | null>(null)

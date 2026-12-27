@@ -170,7 +170,7 @@ export const sharedProps: Prop[] = [
     type: '(errors: CalendarError[]) => void',
     default: 'undefined',
     description:
-      'Callback function called when normalization or constraint errors occur. Receives an array of error objects describing what failed (e.g., invalid initValue, invalid constraints).'
+      'Callback function called when normalization or constraint errors occur. Receives an array of error objects describing what failed (e.g., invalid initValue, invalid constraints). An initValue that the constraints do not allow is not shown and is reported with type "validation". This includes a week with a disabled day.'
   }
 ]
 
