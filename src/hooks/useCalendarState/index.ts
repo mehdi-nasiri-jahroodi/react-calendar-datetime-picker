@@ -36,6 +36,8 @@ import { createActions } from './actions'
 export interface UseCalendarStateOptions {
   /** Initial value - should be normalized (Day | Range | Multi | null) */
   initValue?: Day | Range | Multi | null
+  /** Month in the server HTML while hydrating, such as "2026-12" */
+  serverMonth?: string | null
   /** Calendar system */
   calendarSystem: CalendarLocale
   /** Calendar selection type */
@@ -71,11 +73,24 @@ export interface UseCalendarStateOptions {
 }
 
 /**
+ * Get today, moved to the month the server rendered while hydrating
+ */
+function getInitialMonth(
+  serverMonth: string | null | undefined,
+  calendarSystem: CalendarLocale
+): Day {
+  const today = getToday(calendarSystem)
+  const [year, month] = (serverMonth ?? '').split('-').map(Number)
+  return year && month ? { ...today, year, month } : today
+}
+
+/**
  * useCalendarState Hook
  */
 export function useCalendarState(options: UseCalendarStateOptions) {
   const {
     initValue,
+    serverMonth,
     calendarSystem,
     type,
     withTime = false,
@@ -96,7 +111,8 @@ export function useCalendarState(options: UseCalendarStateOptions) {
   // Initial state
   const initialState: CalendarState = {
     selectedValue: initValue || null,
-    displayMonth: monthFromInitValue || getToday(calendarSystem),
+    displayMonth:
+      monthFromInitValue || getInitialMonth(serverMonth, calendarSystem),
     currentView: 'calendar'
   }
 
@@ -137,6 +153,14 @@ export function useCalendarState(options: UseCalendarStateOptions) {
   // not during render. Writing to refs in reducers is safe and a common pattern.
   // eslint-disable-next-line
   const [state, dispatch] = useReducer(reducer, initialState)
+
+  // The server can render in another month. Show the current one after hydration.
+  const isServerMonthRef = useRef(!!serverMonth && !monthFromInitValue)
+  useEffect(() => {
+    if (!isServerMonthRef.current) return
+    isServerMonthRef.current = false
+    dispatch({ type: 'SET_DISPLAY_MONTH', payload: getToday(calendarSystem) })
+  }, [calendarSystem])
 
   // Track previous initValue to detect changes
   const prevInitValueRef = useRef(initValue)

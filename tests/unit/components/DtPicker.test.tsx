@@ -78,6 +78,8 @@ vi.mock('@/hooks', async (importOriginal) => {
         clearSelection: vi.fn()
       },
       constraints: {},
+      constraintsErrors: [],
+      initValueErrors: [],
       // Simple mock logic for display value
       displayValue: initValue ? '2023/01/15' : ''
     }),

@@ -278,6 +278,26 @@ export function getYearRange(
 }
 
 /**
+ * Get the day to focus after moving to another month: the closest selectable
+ * day in that month. Without one it is the day itself, so the keyboard can still
+ * leave the month.
+ * @param target - The month, and the preferred day. It can be past the end.
+ */
+export function getFocusableDay(
+  { year, month, day }: Day,
+  calendarSystem: CalendarLocale,
+  isSelectable: (day: Day) => boolean = () => true
+): Day {
+  const daysInMonth = getDaysInMonth(year, month, calendarSystem)
+  const preferred = Math.min(day, daysInMonth)
+
+  const closest = Array.from({ length: daysInMonth }, (_, i) => i + 1)
+    .sort((a, b) => Math.abs(a - preferred) - Math.abs(b - preferred))
+    .find((day) => isSelectable({ year, month, day }))
+  return { year, month, day: closest ?? preferred }
+}
+
+/**
  * Get a list of months (1-12) for month selection view
  */
 export function getMonths(): number[] {

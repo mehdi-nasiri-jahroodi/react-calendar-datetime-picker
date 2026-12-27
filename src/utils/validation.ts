@@ -5,6 +5,7 @@
 import type { Day, Range, Multi, CalendarLocale, CalendarType } from '../types'
 import type { ValidationResult } from '../types/calendar'
 import { jalaliToGregorian } from './date-conversion'
+import { getDaysInRange } from './date-comparison'
 import { isDayObject } from './normalize'
 
 /**
@@ -227,7 +228,13 @@ export function isValidNormalizedValue(
     return (value as Multi).every((day: Day) => isDateSelectable(day, options))
   }
 
-  // For week type or unknown types, return true (let other validation handle it)
+  // A week is always selected as a whole, so one disabled day disables it
+  if (type === 'week' && 'from' in value) {
+    return getDaysInRange(value as Range, options.calendarSystem).every(
+      ({ year, month, day }) => isDateSelectable({ year, month, day }, options)
+    )
+  }
+
   return true
 }
 

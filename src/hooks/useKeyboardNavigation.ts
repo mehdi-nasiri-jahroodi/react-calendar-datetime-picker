@@ -6,6 +6,7 @@
 import { useEffect, useCallback, useRef, RefObject } from 'react'
 import type { Day, CalendarLocale, CalendarType } from '../types'
 import { dateToDay } from '../utils/date-conversion'
+import { getFocusableDay } from '../utils/calendar-grid'
 import { toGregorian, jalaaliMonthLength } from 'jalaali-js'
 
 export interface UseKeyboardNavigationOptions {
@@ -196,7 +197,7 @@ export const useKeyboardNavigation = (
         onMonthNavigate(direction)
       }
 
-      // Keep the same day if possible, or adjust to last day of month
+      // Keep the same day if possible, or the closest one
       const current = focusedDateRef.current
       const monthDelta = key === 'PageUp' ? -1 : 1
 
@@ -211,20 +212,15 @@ export const useKeyboardNavigation = (
         newYear++
       }
 
-      // Calculate last day of new month
-      let lastDayOfNewMonth: number
-      if (calendarSystem === 'jalali') {
-        lastDayOfNewMonth = jalaaliMonthLength(newYear, newMonth)
-      } else {
-        lastDayOfNewMonth = new Date(newYear, newMonth, 0).getDate()
-      }
-
-      const newDay = Math.min(current.day, lastDayOfNewMonth)
-      const newDate: Day = { year: newYear, month: newMonth, day: newDay }
-
-      navigateToDate(newDate)
+      onFocusedDateChange(
+        getFocusableDay(
+          { year: newYear, month: newMonth, day: current.day },
+          calendarSystem,
+          isDateSelectable
+        )
+      )
     },
-    [calendarSystem, onMonthNavigate, navigateToDate]
+    [calendarSystem, onMonthNavigate, onFocusedDateChange, isDateSelectable]
   )
 
   /**

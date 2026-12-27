@@ -147,7 +147,11 @@ export const useFocusManagement = (
       // Use a small delay to ensure DOM is ready after re-renders
       const timeoutId = setTimeout(() => {
         focusRequestedRef.current = false
-        element.focus({ preventScroll: true })
+        // Disabled days can't be focused. Their grid also handles the keyboard.
+        const target = element.disabled
+          ? element.closest<HTMLElement>('[role="grid"]')
+          : element
+        target?.focus({ preventScroll: true })
       }, 0)
 
       return () => clearTimeout(timeoutId)

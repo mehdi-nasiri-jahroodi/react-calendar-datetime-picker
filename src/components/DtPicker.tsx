@@ -19,8 +19,6 @@ import {
   useStableInitValue
 } from '../hooks'
 import { normalizeCalendarSystem } from '../utils/date-conversion'
-import { normalizeConstraintsProps } from '../utils/constraints'
-import { normalizeInitValueWithErrors } from '../utils/normalize'
 import { detectTimeFormatFromDateFormat } from '../utils/formatting'
 
 interface DtPickerPropsBase extends SharedCalendarProps {
@@ -160,42 +158,18 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
   const inputRef = useMemo(() => React.createRef<HTMLInputElement>(), [])
   const triggerRef = useMemo(() => React.createRef<HTMLElement>(), [])
 
-  // Normalize constraints props with error tracking
-  const constraintsResult = useMemo(
-    () =>
-      normalizeConstraintsProps(
-        constraintsInput,
-        normalizedCalendarSystem,
-        type
-      ),
-    [constraintsInput, normalizedCalendarSystem, type]
-  )
-  const { constraints, errors: constraintsErrors } = constraintsResult
-
-  // Normalize initValue upfront for proper initial state with error tracking
-  const initValueResult = useMemo(
-    () =>
-      normalizeInitValueWithErrors(
-        initValue,
-        normalizedCalendarSystem,
-        type,
-        'initValue',
-        effectiveWeekStart,
-        dateFormat
-      ),
-    [initValue, normalizedCalendarSystem, type, effectiveWeekStart, dateFormat]
-  )
-  // Extract only errors - value is normalized by useCalendarPicker internally
-  const initValueErrors = initValueResult.errors
-
-  // 🎯 Use error handling hook
-  useCalendarErrorHandling(constraintsErrors, initValueErrors, onError)
-
   // Detect time format from dateFormat string
   const timeFormat = detectTimeFormatFromDateFormat(dateFormat)
 
   // Use calendar picker hook for shared calendar logic
-  const { state, actions, displayValue } = useCalendarPicker(
+  const {
+    state,
+    actions,
+    constraints,
+    constraintsErrors,
+    initValueErrors,
+    displayValue
+  } = useCalendarPicker(
     initValue,
     onChange as
       | ((
@@ -217,6 +191,9 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     effectiveWeekStart,
     markUserSelection
   )
+
+  // 🎯 Use error handling hook
+  useCalendarErrorHandling(constraintsErrors, initValueErrors, onError)
 
   // 🎯 Use consolidated calendar callbacks hook
   const {

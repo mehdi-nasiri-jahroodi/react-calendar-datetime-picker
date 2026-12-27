@@ -195,6 +195,7 @@ describe('today in a page from the server', () => {
     vi.restoreAllMocks()
   })
 
+  const onRecoverableError = vi.fn()
   const openLater = async (builtAt: Date, openedAt: Date) => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(builtAt)
@@ -203,7 +204,7 @@ describe('today in a page from the server', () => {
     vi.setSystemTime(openedAt)
     await act(async () => {
       root = hydrateRoot(container, <DtCalendar />, {
-        onRecoverableError: () => {}
+        onRecoverableError
       })
     })
     return [...container.querySelectorAll('.calendar-day-today')]
@@ -225,7 +226,11 @@ describe('today in a page from the server', () => {
   })
 
   it('is right when the page is opened in another month', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const today = await openLater(new Date(2026, 11, 10), new Date(2027, 0, 5))
     expect(today).toEqual([cell(5, 1, 2027)])
+    expect(cell(5, 1, 2027)).toHaveAttribute('tabindex', '0')
+    expect(onRecoverableError).not.toHaveBeenCalled()
+    expect(error).not.toHaveBeenCalled()
   })
 })

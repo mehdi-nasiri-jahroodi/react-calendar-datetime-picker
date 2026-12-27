@@ -12,15 +12,11 @@ import type {
   CalendarConstraintsInput,
   CalendarTranslations
 } from '../types/calendar'
-import {
-  normalizeInitValueWithErrors,
-  areValuesEqual
-} from '../utils/normalize'
-import { normalizeConstraintsProps } from '../utils/constraints'
+import { areValuesEqual } from '../utils/normalize'
 import { formatDateForInput, formatValueToString } from '../utils/formatting'
 import { convertToJsDate } from '../utils/date-conversion'
 import { useCalendarState } from './useCalendarState'
-import { isValidNormalizedValue } from '../utils/validation'
+import { useValidInitValue } from './useValidInitValue'
 
 /**
  * Hook that encapsulates calendar logic shared between DtPicker and DtCalendar
@@ -48,45 +44,19 @@ export function useCalendarPicker(
   weekStart?: number,
   onUserChange?: () => void
 ) {
-  // Normalize constraints props
-  const constraintsResult = useMemo(
-    () => normalizeConstraintsProps(constraintsInput, calendarSystem, type),
-    [constraintsInput, calendarSystem, type]
-  )
-  const { constraints } = constraintsResult
-
-  // Normalize initValue
-  const initValueResult = useMemo(
-    () =>
-      normalizeInitValueWithErrors(
-        initValue,
-        calendarSystem,
-        type,
-        'initValue',
-        weekStart,
-        dateFormat
-      ),
-    [initValue, calendarSystem, type, weekStart, dateFormat]
-  )
-  const { value: normalizedInitValue } = initValueResult
-
-  // Validate normalizedInitValue against constraints
-  // If initValue is outside the allowed range, reject it (set to null)
-  const validatedInitValue = useMemo(() => {
-    if (!normalizedInitValue || !constraints) {
-      return normalizedInitValue
-    }
-
-    const isValid = isValidNormalizedValue(normalizedInitValue, type, {
-      minDate: constraints.minDate,
-      maxDate: constraints.maxDate,
-      disabledDates: constraints.disabledDates,
-      isDateDisabled: constraints.isDateDisabled,
-      calendarSystem
-    })
-
-    return isValid ? normalizedInitValue : null
-  }, [normalizedInitValue, constraints, type, calendarSystem])
+  const {
+    value: validatedInitValue,
+    constraints,
+    constraintsErrors,
+    initValueErrors
+  } = useValidInitValue({
+    initValue,
+    constraints: constraintsInput,
+    calendarSystem,
+    type,
+    weekStart,
+    dateFormat
+  })
 
   // Track previous initValue to only convert when it actually changes from props
   const prevInitValueRef = useRef<InitValueInput | undefined>(undefined)
@@ -137,7 +107,6 @@ export function useCalendarPicker(
     prevInitValueRef.current = initValue
   }, [
     initValue,
-    normalizedInitValue,
     validatedInitValue,
     onChange,
     type,
@@ -205,6 +174,8 @@ export function useCalendarPicker(
     state,
     actions,
     constraints,
+    constraintsErrors,
+    initValueErrors,
     displayValue
   }
 }

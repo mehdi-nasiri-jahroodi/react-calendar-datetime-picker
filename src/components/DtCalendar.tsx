@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useMemo } from 'react'
+import React, { useEffect, useId, useRef } from 'react'
 import type { Day, Range, Multi, InitValueInput, RangeDate } from '../types'
 import type {
   CalendarSelectionSingle,
@@ -13,13 +13,11 @@ import {
   useCalendarSetup,
   useCalendarCallbacks,
   useCalendarErrorHandling,
-  useStableInitValue
+  useStableInitValue,
+  useValidInitValue,
+  useServerMonth
 } from '../hooks'
-import {
-  normalizeInitValueWithErrors,
-  areValuesEqual
-} from '../utils/normalize'
-import { normalizeConstraintsProps } from '../utils/constraints'
+import { areValuesEqual } from '../utils/normalize'
 import {
   convertToJsDate,
   normalizeCalendarSystem
@@ -29,7 +27,6 @@ import {
   detectTimeFormatFromDateFormat
 } from '../utils/formatting'
 import { getNumberSystem } from '../utils/translations'
-import { isValidNormalizedValue } from '../utils/validation'
 
 interface DtCalendarPropsBase extends SharedCalendarProps {
   /**
@@ -102,57 +99,19 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
     effectiveWeekStart
   } = useCalendarSetup(calendarSystem, locale, weekStart, customization)
 
-  // Normalize constraints props with error tracking
-  const constraintsResult = useMemo(
-    () =>
-      normalizeConstraintsProps(
-        constraintsInput,
-        normalizedCalendarSystem,
-        type
-      ),
-    [constraintsInput, normalizedCalendarSystem, type]
-  )
-  const { constraints, errors: constraintsErrors } = constraintsResult
-
-  // Normalize initValue upfront for proper initial state with error tracking
-  const initValueResult = useMemo(
-    () =>
-      normalizeInitValueWithErrors(
-        initValue,
-        normalizedCalendarSystem,
-        type,
-        'initValue',
-        effectiveWeekStart,
-        props.dateFormat
-      ),
-    [
-      initValue,
-      normalizedCalendarSystem,
-      type,
-      effectiveWeekStart,
-      props.dateFormat
-    ]
-  )
-  const { value: normalizedInitValue, errors: initValueErrors } =
-    initValueResult
-
-  // Validate normalizedInitValue against constraints
-  // If initValue is outside the allowed range, reject it (set to null)
-  const validatedInitValue = useMemo(() => {
-    if (!normalizedInitValue || !constraints) {
-      return normalizedInitValue
-    }
-
-    const isValid = isValidNormalizedValue(normalizedInitValue, type, {
-      minDate: constraints.minDate,
-      maxDate: constraints.maxDate,
-      disabledDates: constraints.disabledDates,
-      isDateDisabled: constraints.isDateDisabled,
-      calendarSystem: normalizedCalendarSystem
-    })
-
-    return isValid ? normalizedInitValue : null
-  }, [normalizedInitValue, constraints, type, normalizedCalendarSystem])
+  const {
+    value: validatedInitValue,
+    constraints,
+    constraintsErrors,
+    initValueErrors
+  } = useValidInitValue({
+    initValue,
+    constraints: constraintsInput,
+    calendarSystem: normalizedCalendarSystem,
+    type,
+    weekStart: effectiveWeekStart,
+    dateFormat: props.dateFormat
+  })
 
   // 🎯 Use error handling hook
   useCalendarErrorHandling(constraintsErrors, initValueErrors, onError)
@@ -216,7 +175,6 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
     prevInitValueRef.current = initValue
   }, [
     initValue,
-    normalizedInitValue,
     validatedInitValue,
     onChange,
     type,
@@ -227,9 +185,13 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
     props.dateFormat
   ])
 
+  const id = useId()
+  const serverMonth = useServerMonth(id)
+
   // Use calendar state hook
   const { state, actions } = useCalendarState({
     initValue: validatedInitValue,
+    serverMonth,
     calendarSystem: normalizedCalendarSystem,
     type,
     onChange: onChange as
@@ -275,6 +237,8 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
 
   return (
     <div
+      id={id}
+      data-month={`${state.displayMonth.year}-${state.displayMonth.month}`}
       className={`react-calendar-datetime-picker ${calenderModalClass || ''}`}
       data-theme={dark ? 'dark' : undefined}
     >

@@ -21,7 +21,8 @@ import type {
 import {
   generateCalendarGrid,
   getWeekBounds,
-  getMonthsToDisplay
+  getMonthsToDisplay,
+  getFocusableDay
 } from '../utils/calendar-grid'
 import { isDateSelectable } from '../utils/validation'
 import {
@@ -263,32 +264,20 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     }
     // If focused date is not in a displayed month, adjust it
     if (!isMonthVisible(focusedDate)) {
-      // Keep the same day if possible, otherwise use first day of month
-      const newFocusedDate: Day = {
-        year: displayMonth.year,
-        month: displayMonth.month,
-        day: Math.min(focusedDate.day, 31) // Will be validated by isDateSelectable
-      }
-      // Only update if the date is selectable
-      if (isDaySelectable(newFocusedDate)) {
-        syncFocusedDate(newFocusedDate)
-      } else {
-        // Try first day of month
-        const firstDay: Day = {
-          year: displayMonth.year,
-          month: displayMonth.month,
-          day: 1
-        }
-        if (isDaySelectable(firstDay)) {
-          syncFocusedDate(firstDay)
-        }
-      }
+      syncFocusedDate(
+        getFocusableDay(
+          { ...displayMonth, day: focusedDate.day },
+          calendarSystem,
+          isDaySelectable
+        )
+      )
     }
   }, [
     displayMonth,
     focusedDate,
     isMonthVisible,
     isDaySelectable,
+    calendarSystem,
     syncFocusedDate
   ]) // Only when month/year changes
 
