@@ -41,8 +41,6 @@ export default defineConfig({
     rollupOptions: {
       // 1. OPTIMIZATION: Don't bundle peer dependencies!
       // Users will install these via their package manager.
-      // jalaali-js is bundled on purpose: it is CommonJS, so leaving it external
-      // breaks named imports when Node loads the ESM build.
       external: ['react', 'react-dom', 'react/jsx-runtime'],
       output: {
         globals: {
@@ -55,7 +53,7 @@ export default defineConfig({
         // the date utilities.
         manualChunks: (id) => {
           if (/[\\/]src[\\/](components|hooks)[\\/]/.test(id)) return 'client'
-          if (/[\\/]src[\\/]utils[\\/]|jalaali-js/.test(id)) return 'utils'
+          if (/[\\/]src[\\/]utils[\\/]/.test(id)) return 'utils'
         },
         banner: (chunk) => (chunk.name === 'client' ? "'use client';" : ''),
         // 2. OPTIMIZATION: Keep CSS name predictable

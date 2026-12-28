@@ -7,7 +7,8 @@ import { useEffect, useCallback, useRef, RefObject } from 'react'
 import type { Day, CalendarLocale, CalendarType } from '../types'
 import { dateToDay } from '../utils/date-conversion'
 import { getFocusableDay } from '../utils/calendar-grid'
-import { toGregorian, jalaaliMonthLength } from 'jalaali-js'
+import { toGregorian } from '../utils/jalali'
+import { getDaysInMonth } from '../utils/validation'
 
 export interface UseKeyboardNavigationOptions {
   /** Currently focused date */
@@ -53,8 +54,8 @@ const addDays = (
   // Convert to Gregorian for calculation
   let date: Date
   if (calendarSystem === 'jalali') {
-    const greg = toGregorian(day.year, day.month, day.day)
-    date = new Date(greg.gy, greg.gm - 1, greg.gd)
+    const gregorian = toGregorian(day)
+    date = new Date(gregorian.year, gregorian.month - 1, gregorian.day)
   } else {
     date = new Date(day.year, day.month - 1, day.day)
   }
@@ -172,12 +173,9 @@ export const useKeyboardNavigation = (
         newDate = { ...current, day: 1 }
       } else {
         // Go to last day of current month
-        if (calendarSystem === 'jalali') {
-          const lastDay = jalaaliMonthLength(current.year, current.month)
-          newDate = { ...current, day: lastDay }
-        } else {
-          const lastDay = new Date(current.year, current.month, 0).getDate()
-          newDate = { ...current, day: lastDay }
+        newDate = {
+          ...current,
+          day: getDaysInMonth(current.year, current.month, calendarSystem)
         }
       }
 

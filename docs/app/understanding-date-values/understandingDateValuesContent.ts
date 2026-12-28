@@ -117,7 +117,7 @@ function App() {
     {
       id: 'jalali',
       title: 'Jalali calendar',
-      text: '`value` and `formattedString` are Jalali. `jsDate` is the same day in the Gregorian calendar.',
+      text: '`value` and `formattedString` are Jalali. `jsDate` is the same day in the Gregorian calendar. Jalali dates are tested against the official calendar rule for 1800 to 2100. Dates far outside these years can differ by a day.',
       code: `import { DtPicker } from 'react-calendar-datetime-picker'
 
 function App() {

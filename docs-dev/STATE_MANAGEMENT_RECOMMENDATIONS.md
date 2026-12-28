@@ -198,17 +198,14 @@ useEffect(() => {
 
 ```typescript
 // utils/date-conversion.ts
-import { toJalaali, toGregorian } from 'jalaali-js'
+import { toGregorian, toJalali } from './jalali'
 
 /**
  * Convert Gregorian Day to Jalali Day
  */
 export function gregorianToJalali(day: Day): Day {
-  const jDate = toJalaali(day.year, day.month, day.day)
   return {
-    year: jDate.jy,
-    month: jDate.jm,
-    day: jDate.jd,
+    ...toJalali(day),
     hour: day.hour,
     minute: day.minute
   }
@@ -218,11 +215,8 @@ export function gregorianToJalali(day: Day): Day {
  * Convert Jalali Day to Gregorian Day
  */
 export function jalaliToGregorian(day: Day): Day {
-  const gDate = toGregorian(day.year, day.month, day.day)
   return {
-    year: gDate.gy,
-    month: gDate.gm,
-    day: gDate.gd,
+    ...toGregorian(day),
     hour: day.hour,
     minute: day.minute
   }
