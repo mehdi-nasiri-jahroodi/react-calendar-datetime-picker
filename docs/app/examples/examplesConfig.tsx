@@ -1,4 +1,4 @@
-import type { Day } from 'react-calendar-datetime-picker'
+import type { CalendarTranslations, Day } from 'react-calendar-datetime-picker'
 import React from 'react'
 import {
   isBefore,
@@ -12,6 +12,77 @@ import {
 } from 'react-calendar-datetime-picker'
 import { WheelTimePicker } from 'react-calendar-datetime-picker/addons'
 import { de, fr } from 'react-calendar-datetime-picker/locales'
+
+// A language that is not in the library
+const dari: CalendarTranslations = {
+  months: [
+    'جنوری',
+    'فبروری',
+    'مارچ',
+    'اپریل',
+    'می',
+    'جون',
+    'جولای',
+    'اگست',
+    'سپتمبر',
+    'اکتوبر',
+    'نومبر',
+    'دسمبر'
+  ],
+  jalaliMonths: [
+    'حمل',
+    'ثور',
+    'جوزا',
+    'سرطان',
+    'اسد',
+    'سنبله',
+    'میزان',
+    'عقرب',
+    'قوس',
+    'جدی',
+    'دلو',
+    'حوت'
+  ],
+  weekdays: ['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش'],
+  direction: 'rtl',
+  numbers: 'persian',
+  labels: {
+    today: 'امروز',
+    clear: 'پاک کردن',
+    ok: 'تأیید',
+    nextMonth: 'بعدی',
+    previousMonth: 'قبلی',
+    selectMonth: 'انتخاب ماه',
+    selectYear: 'انتخاب سال',
+    from: 'از',
+    to: 'تا',
+    timeFrom: 'از',
+    timeTo: 'تا',
+    am: 'ق.ظ',
+    pm: 'ب.ظ',
+    selectDate: 'انتخاب تاریخ',
+    selectDateRange: 'انتخاب بازه تاریخ',
+    selectMultipleDates: 'انتخاب چند تاریخ',
+    selectWeek: 'انتخاب هفته',
+    openCalendar: 'باز کردن تقویم',
+    hour: 'ساعت',
+    minute: 'دقیقه',
+    amPm: 'ق.ظ/ب.ظ'
+  },
+  presetRanges: {
+    yesterday: 'دیروز',
+    last7days: '۷ روز گذشته',
+    last30days: '۳۰ روز گذشته',
+    thisMonth: 'این ماه',
+    lastMonth: 'ماه گذشته'
+  }
+}
+
+/** Show an object as code, with each list on one line */
+const toCode = (value: object) =>
+  JSON.stringify(value, null, 2)
+    .replace(/\[[^\]]*\]/g, (list) => list.replace(/\s+/g, ' '))
+    .replace(/"(\w+)":/g, '$1:')
 
 // Custom Icons
 const ArrowLeftIcon = ({ className }: { className?: string }) => (
@@ -302,6 +373,42 @@ function App() {
   return (
     <DtCalendar
       locale={fr}
+      showWeekend
+      todayBtn
+      initValue={date}
+      onChange={setDate}
+    />
+  )
+}`
+    },
+    YourOwnLanguage: {
+      title: 'Your Own Language',
+      description:
+        'Pass an object with your texts for a language that is not in the library, here Dari. jalaliMonths sets the month names of the Jalali calendar, and months those of the Gregorian calendar',
+      component: 'DtCalendar',
+      props: {
+        calendarSystem: 'jalali',
+        locale: dari,
+        showWeekend: true,
+        todayBtn: true
+      },
+      wrapper: 'calendar-container',
+      customCode: `import { useState } from 'react'
+import { DtCalendar } from 'react-calendar-datetime-picker'
+import type {
+  CalendarTranslations,
+  Day
+} from 'react-calendar-datetime-picker'
+
+const dari: CalendarTranslations = ${toCode(dari)}
+
+function App() {
+  const [date, setDate] = useState<Day | null>(null)
+
+  return (
+    <DtCalendar
+      calendarSystem='jalali'
+      locale={dari}
       showWeekend
       todayBtn
       initValue={date}

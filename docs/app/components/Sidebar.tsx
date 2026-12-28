@@ -214,6 +214,10 @@ const navigation = [
             href: '/internationalization#locale-frenchcalendar'
           },
           {
+            name: 'Your Own Language',
+            href: '/internationalization#locale-yourownlanguage'
+          },
+          {
             name: 'Jalali with English',
             href: '/internationalization#locale-jalaliwithenglishlocale'
           },
