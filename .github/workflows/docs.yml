@@ -1,0 +1,48 @@
+name: Docs
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  check:
+    name: Check Links and Examples
+    runs-on: ubuntu-24.04 # Playwright 1.57 does not support 26.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build library
+        run: pnpm run build
+
+      # The docs use a copy of the library that was made before this build
+      - name: Copy the built library to the docs
+        run: |
+          rm -rf docs/node_modules/react-calendar-datetime-picker/dist
+          cp -R dist docs/node_modules/react-calendar-datetime-picker/
+
+      - name: Build docs
+        run: pnpm run build:docs
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Check docs
+        run: pnpm run check:docs
