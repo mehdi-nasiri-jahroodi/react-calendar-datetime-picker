@@ -462,7 +462,12 @@ function App() {
 import { de, es, fr, ko } from 'react-calendar-datetime-picker/locales'
 
 <DtCalendar locale={de} />`,
-      note: "The number system (Latin vs Persian numerals) is part of the language. Persian (`'fa'`) uses Persian numerals (۰-۹), and the other languages of the library use Latin numerals (0-9). Your own locale object sets them with `numbers: 'persian'` or `numbers: 'latin'`. Define your own object outside of your component, or the calendar does unnecessary work on every render."
+      note: "The number system (Latin vs Persian numerals) is part of the language. Persian (`'fa'`) uses Persian numerals (۰-۹), and the other languages of the library use Latin numerals (0-9). Your own locale object sets them with `numbers: 'persian'` or `numbers: 'latin'`. Define your own object outside of your component, or the calendar does unnecessary work on every render. See the",
+      link: {
+        href: '/internationalization#locale-yourownlanguage',
+        text: 'complete example'
+      },
+      linkSuffix: 'of your own language.'
     },
     {
       id: 'calendarliststyle',

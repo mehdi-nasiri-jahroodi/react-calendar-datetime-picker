@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import '../../../src/styles/index.scss'
 import { examples } from '../examples/examplesConfig'
 import { ExampleRenderer } from '../components/ExampleRenderer'
@@ -97,13 +98,35 @@ import { de } from 'react-calendar-datetime-picker/locales'
           <p className='text-gray-700 dark:text-gray-300 mb-4'>
             English and Persian are built in. German, Spanish, French and Korean
             are in <code>react-calendar-datetime-picker/locales</code>. You only
-            download the languages you import. For another language, pass your
-            own object with all texts of <code>CalendarTranslations</code>. Add{' '}
-            <code>jalaliMonths</code> for the Jalali calendar, or its month
-            names are in Latin letters, such as Farvardin. Define the object
-            outside of your component, or the calendar does unnecessary work on
-            every render.
+            download the languages you import.
           </p>
+          <p className='text-gray-700 dark:text-gray-300 mb-2'>
+            For another language, pass your own object with all texts of{' '}
+            <Link
+              href='#translation-customization'
+              className='text-accent-light hover:text-accent-light-hover'
+            >
+              <code>CalendarTranslations</code>
+            </Link>
+            . See the{' '}
+            <Link
+              href='#locale-yourownlanguage'
+              className='text-accent-light hover:text-accent-light-hover'
+            >
+              complete example
+            </Link>
+            .
+          </p>
+          <ul className='list-disc list-inside text-gray-700 dark:text-gray-300 space-y-1 mb-4'>
+            <li>
+              Add <code>jalaliMonths</code> for the Jalali calendar, or its
+              month names are in Latin letters, such as Farvardin.
+            </li>
+            <li>
+              Define the object outside of your component, or the calendar does
+              unnecessary work on every render.
+            </li>
+          </ul>
 
           <div className='grid grid-cols-1 md:grid-cols-2 gap-4 mb-6'>
             <div className='bg-bg-tertiary rounded-lg p-4'>
