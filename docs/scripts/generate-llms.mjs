@@ -29,7 +29,7 @@ Important:
 - Import the styles once: \`import 'react-calendar-datetime-picker/style.css'\`. The path \`/dist/style.css\` is from version 1.
 - \`DtPicker\` is an input that opens a calendar. \`DtCalendar\` is only the calendar. Both are named exports.
 - \`calendarSystem\` sets the calendar and \`locale\` sets the language. \`calendarSystem="jalali"\` is in Persian by default; add \`locale="en"\` for English. \`locale="fa"\` alone does not change the calendar.
-- Only \`'en'\` and \`'fa'\` are strings. Import other languages: \`import { de } from 'react-calendar-datetime-picker/locales/de'\`, then \`locale={de}\`. Also \`es\`, \`fr\` and \`ko\`.
+- Only \`'en'\` and \`'fa'\` are strings. Import other languages: \`import { de } from 'react-calendar-datetime-picker/locales'\`, then \`locale={de}\`. Also \`es\`, \`fr\` and \`ko\`.
 - The prop \`local\` is from version 1. Use \`calendarSystem\`.
 - \`minDate\`, \`maxDate\` and \`disabledDates\` are not props. Use \`constraints={{ minDate, maxDate, disabledDates }}\`.
 - Dates are objects such as \`{ year: 2025, month: 12, day: 2 }\`. Months go from 1 to 12, not from 0 to 11.

@@ -220,7 +220,7 @@ export function getTranslations(
     warnedLocales.add(locale)
     // With globalThis, because the build removes calls that start with console
     globalThis.console.warn(
-      `[react-calendar-datetime-picker] locale="${locale}" is not built in. Import the language and pass it: import { de } from 'react-calendar-datetime-picker/locales/de', then locale={de}`
+      `[react-calendar-datetime-picker] locale="${locale}" is not built in. Import the language and pass it: import { de } from 'react-calendar-datetime-picker/locales', then locale={de}`
     )
   }
   return enTranslations

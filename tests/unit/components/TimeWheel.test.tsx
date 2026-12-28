@@ -3,7 +3,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import { TimeSelector } from '@/components/TimeSelector'
 import { DtCalendar } from '@/components/DtCalendar'
 import { DtPicker } from '@/components/DtPicker'
-import { WheelTimePicker } from '@/wheel'
+import { WheelTimePicker } from '@/addons'
 import { enTranslations, faTranslations } from '@/utils/translations'
 import type { Day } from '@/types'
 

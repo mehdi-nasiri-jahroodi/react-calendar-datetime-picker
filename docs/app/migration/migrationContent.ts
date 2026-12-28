@@ -173,7 +173,7 @@ import 'react-calendar-datetime-picker/style.css'`,
     title: 'From 2.0.0',
     intro: 'These changes come with the first release after 2.0.0.',
     changes: [
-      'German, Spanish, French and Korean have their own import. Instead of `locale="de"`, use `locale={de}` with `import { de } from "react-calendar-datetime-picker/locales/de"`. English and Persian do not change.',
+      'German, Spanish, French and Korean are not built in anymore. Instead of `locale="de"`, use `locale={de}` with `import { de } from "react-calendar-datetime-picker/locales"`. English and Persian do not change.',
       '`convertToJalali` and `convertToGregorian` are removed. Use `gregorianToJalali` and `jalaliToGregorian`, which do exactly the same.',
       '`convertToFa` and `convertToEn` are removed. Use `dayToString(gregorianToJalali(date))` and `dayToString(jalaliToGregorian(date))`. `dayToString` also takes the divider, such as `"-"`.',
       'The JavaScript dates in `onChange` are in local time. If you read them with `toISOString()` or `getUTCDate()`, use the `Day` object or `getDate()` instead.',

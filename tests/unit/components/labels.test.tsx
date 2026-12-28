@@ -4,10 +4,7 @@ import { render, fireEvent, screen } from '@testing-library/react'
 import { DtCalendar } from '@/components/DtCalendar'
 import { DtPicker } from '@/components/DtPicker'
 import { getTranslations } from '@/utils/translations'
-import { de } from '@/locales/de'
-import { es } from '@/locales/es'
-import { fr } from '@/locales/fr'
-import { ko } from '@/locales/ko'
+import { de, es, fr, ko } from '@/locales'
 
 type PickerProps = ComponentProps<typeof DtPicker>
 

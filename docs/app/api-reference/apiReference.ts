@@ -62,7 +62,7 @@ export const sharedProps: Prop[] = [
     type: 'ComponentType<TimePickerProps>',
     default: 'undefined',
     description:
-      'A component that selects the time, instead of the dropdowns. For scrolling wheels, use WheelTimePicker from react-calendar-datetime-picker/wheel. Needs withTime.'
+      'A component that selects the time, instead of the dropdowns. For scrolling wheels, use WheelTimePicker from react-calendar-datetime-picker/addons. Needs withTime.'
   },
   {
     name: 'calendarSystem',
@@ -76,7 +76,7 @@ export const sharedProps: Prop[] = [
     type: 'CalendarUILocale',
     default: "'en' ('fa' for Jalali)",
     description:
-      'Language of the calendar: "en", "fa", or an imported language, such as de from react-calendar-datetime-picker/locales/de. It also sets the text direction and the numerals. It does not change the calendar system.'
+      'Language of the calendar: "en", "fa", or an imported language, such as de from react-calendar-datetime-picker/locales. It also sets the text direction and the numerals. It does not change the calendar system.'
   },
   {
     name: 'weekStart',

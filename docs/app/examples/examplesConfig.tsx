@@ -10,9 +10,8 @@ import {
   getToday,
   dayToString
 } from 'react-calendar-datetime-picker'
-import { WheelTimePicker } from 'react-calendar-datetime-picker/wheel'
-import { de } from 'react-calendar-datetime-picker/locales/de'
-import { fr } from 'react-calendar-datetime-picker/locales/fr'
+import { WheelTimePicker } from 'react-calendar-datetime-picker/addons'
+import { de, fr } from 'react-calendar-datetime-picker/locales'
 
 // Custom Icons
 const ArrowLeftIcon = ({ className }: { className?: string }) => (
@@ -294,7 +293,7 @@ function App() {
       wrapper: 'calendar-container',
       customCode: `import { useState } from 'react'
 import { DtCalendar } from 'react-calendar-datetime-picker'
-import { fr } from 'react-calendar-datetime-picker/locales/fr'
+import { fr } from 'react-calendar-datetime-picker/locales'
 import type { Day } from 'react-calendar-datetime-picker'
 
 function App() {
@@ -885,7 +884,7 @@ function App() {
       wrapper: 'calendar-container',
       customCode: `import { useState } from 'react'
 import { DtCalendar } from 'react-calendar-datetime-picker'
-import { de } from 'react-calendar-datetime-picker/locales/de'
+import { de } from 'react-calendar-datetime-picker/locales'
 import type { Day } from 'react-calendar-datetime-picker'
 
 function App() {
@@ -1297,7 +1296,7 @@ function App() {
       },
       customCode: `import { useState } from 'react'
 import { DtCalendar } from 'react-calendar-datetime-picker'
-import { WheelTimePicker } from 'react-calendar-datetime-picker/wheel'
+import { WheelTimePicker } from 'react-calendar-datetime-picker/addons'
 import type { Day } from 'react-calendar-datetime-picker'
 
 function App() {

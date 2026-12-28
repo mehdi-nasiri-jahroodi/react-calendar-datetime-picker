@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { DtCalendar, DtPicker } from '../../../src'
-import { ko } from '@/locales/ko'
+import { ko } from '@/locales'
 
 // Esfand 1435, the month of a screenshot of time.ir. It starts on 19 February
 // 2057 and ends on 19 March

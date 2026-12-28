@@ -2,10 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { act, render, fireEvent, screen } from '@testing-library/react'
 import { DtPicker, DtCalendar } from '../../../src'
 import type { CalendarTranslations } from '../../../src'
-import { de } from '@/locales/de'
-import { es } from '@/locales/es'
-import { fr } from '@/locales/fr'
-import { ko } from '@/locales/ko'
+import { de, es, fr, ko } from '@/locales'
 
 const wait = () =>
   act(() => new Promise<void>((resolve) => setTimeout(resolve, 30)))

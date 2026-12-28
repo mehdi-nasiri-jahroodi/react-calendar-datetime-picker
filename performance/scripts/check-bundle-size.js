@@ -13,8 +13,10 @@ const { execSync } = require('child_process')
 const LIMITS = {
   'dist/index.mjs': 23 * 1024, // 23 kB gzip
   'dist/index.cjs': 23 * 1024, // 23 kB gzip
-  'dist/wheel.mjs': 4 * 1024, // 4 kB gzip
-  'dist/wheel.cjs': 4 * 1024, // 4 kB gzip
+  'dist/addons.mjs': 4 * 1024, // 4 kB gzip
+  'dist/addons.cjs': 4 * 1024, // 4 kB gzip
+  'dist/locales.mjs': 2 * 1024, // 2 kB gzip, for all languages together
+  'dist/locales.cjs': 2 * 1024, // 2 kB gzip
   'dist/style.css': 5 * 1024 // 5 kB gzip
 }
 

@@ -49,7 +49,7 @@ function App() {
 English and Persian are built in. German, Spanish, French and Korean have their own import:
 
 ```tsx
-import { de } from 'react-calendar-datetime-picker/locales/de'
+import { de } from 'react-calendar-datetime-picker/locales'
 ;<DtPicker locale={de} onChange={setDate} />
 ```
 

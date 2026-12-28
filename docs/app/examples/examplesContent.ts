@@ -52,7 +52,7 @@ dateFormat?: string`
       {
         title: 'Props:',
         content: `• withTime - When set to \`true\`, enables time selection. The selected \`Day\` object will include \`hour\` and \`minute\` properties.
-• timePicker - A component that selects the time, instead of the dropdowns. \`WheelTimePicker\` shows wheels to scroll, drag or click. It has its own import, \`react-calendar-datetime-picker/wheel\`, so only apps that use it download it.
+• timePicker - A component that selects the time, instead of the dropdowns. \`WheelTimePicker\` shows wheels to scroll, drag or click. It has its own import, \`react-calendar-datetime-picker/addons\`, so only apps that use it download it.
 • dateFormat - Custom format string that supports time tokens:
   • \`HH\` - 24-hour format (00-23)
   • \`hh\` - 12-hour format (01-12) with \`A\` (AM/PM) or \`a\` (am/pm)

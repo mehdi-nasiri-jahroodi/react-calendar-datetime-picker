@@ -458,11 +458,8 @@ function App() {
 // 'en' - English (Latin numerals, LTR)
 // 'fa' - Persian (Persian numerals, RTL)
 
-// With their own import (Latin numerals, LTR):
-import { de } from 'react-calendar-datetime-picker/locales/de' // German
-import { es } from 'react-calendar-datetime-picker/locales/es' // Spanish
-import { fr } from 'react-calendar-datetime-picker/locales/fr' // French
-import { ko } from 'react-calendar-datetime-picker/locales/ko' // Korean
+// To import: German, Spanish, French and Korean (Latin numerals, LTR)
+import { de, es, fr, ko } from 'react-calendar-datetime-picker/locales'
 
 <DtCalendar locale={de} />`,
       note: "The number system (Latin vs Persian numerals) is automatically determined from the locale. Persian (`'fa'`) locale uses Persian numerals (۰-۹), while all other locales use Latin numerals (0-9)."
@@ -500,7 +497,7 @@ interface TimeColumn {
   onChange: (value: number) => void
 }`,
       exampleTitle: 'Example Usage',
-      exampleCode: `import { WheelTimePicker } from 'react-calendar-datetime-picker/wheel'
+      exampleCode: `import { WheelTimePicker } from 'react-calendar-datetime-picker/addons'
 
 // Dropdowns (default)
 <DtCalendar withTime onChange={setDate} />

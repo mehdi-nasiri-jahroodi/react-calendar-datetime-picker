@@ -83,7 +83,7 @@ export default function Internationalization() {
               code={`type CalendarUILocale = 'en' | 'fa' | CalendarTranslations
 
 // 'en' and 'fa' are built in. Import other languages:
-import { de } from 'react-calendar-datetime-picker/locales/de'
+import { de } from 'react-calendar-datetime-picker/locales'
 
 <DtCalendar locale={de} />`}
             />
@@ -96,11 +96,9 @@ import { de } from 'react-calendar-datetime-picker/locales/de'
           </h3>
           <p className='text-gray-700 dark:text-gray-300 mb-4'>
             English and Persian are built in. German, Spanish, French and Korean
-            have their own import, <code>locales/de</code>,{' '}
-            <code>locales/es</code>, <code>locales/fr</code> and{' '}
-            <code>locales/ko</code>, so you only download the languages you use.
-            For another language, pass your own object with all texts of{' '}
-            <code>CalendarTranslations</code>.
+            are in <code>react-calendar-datetime-picker/locales</code>. You only
+            download the languages you import. For another language, pass your
+            own object with all texts of <code>CalendarTranslations</code>.
           </p>
 
           <div className='grid grid-cols-1 md:grid-cols-2 gap-4 mb-6'>

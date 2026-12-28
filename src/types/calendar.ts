@@ -66,7 +66,7 @@ export type CalendarSystem = 'gregorian' | 'jalali' | 'ge' | 'ja'
 
 /**
  * Language of the calendar: 'en' or 'fa', which are built in, or a language
- * from react-calendar-datetime-picker/locales, such as locales/de
+ * from react-calendar-datetime-picker/locales, such as de
  */
 export type CalendarUILocale = 'en' | 'fa' | CalendarTranslations
 
@@ -333,7 +333,7 @@ export interface SharedCalendarProps {
   withTime?: boolean
   /**
    * Component that selects the time, instead of the dropdowns. For scrolling
-   * wheels, use WheelTimePicker from react-calendar-datetime-picker/wheel
+   * wheels, use WheelTimePicker from react-calendar-datetime-picker/addons
    */
   timePicker?: React.ComponentType<TimePickerProps>
   /**
@@ -345,7 +345,7 @@ export interface SharedCalendarProps {
   /**
    * Language of the calendar. It also sets the text direction and numerals.
    * 'en' and 'fa' are built in. Import other languages, for example
-   * `import { de } from 'react-calendar-datetime-picker/locales/de'`
+   * `import { de } from 'react-calendar-datetime-picker/locales'`
    * @default 'en', or 'fa' for the Jalali calendar
    */
   locale?: CalendarUILocale

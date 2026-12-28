@@ -38,7 +38,7 @@ export const internationalizationContent = {
       `type CalendarUILocale = 'en' | 'fa' | CalendarTranslations
 
 // 'en' and 'fa' are built in. Import other languages:
-import { de } from 'react-calendar-datetime-picker/locales/de'
+import { de } from 'react-calendar-datetime-picker/locales'
 
 <DtCalendar locale={de} />`
     ]

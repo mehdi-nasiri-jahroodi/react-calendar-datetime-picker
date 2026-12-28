@@ -56,7 +56,7 @@ function App() {
       { code: 'calendarSystem="jalali"', text: 'Use the Jalali calendar.' },
       {
         code: 'locale={de}',
-        text: 'Show the texts in German. Import it first: `import { de } from "react-calendar-datetime-picker/locales/de"`.'
+        text: 'Show the texts in German. Import it first: `import { de } from "react-calendar-datetime-picker/locales"`.'
       },
       { code: 'dark', text: 'Use the dark theme.' }
     ]

@@ -8,10 +8,12 @@ import {
   gregorianPersianMonths,
   jalaliEnglishMonths
 } from '@/utils/translations'
-import { de as deTranslations } from '@/locales/de'
-import { es as esTranslations } from '@/locales/es'
-import { fr as frTranslations } from '@/locales/fr'
-import { ko as koTranslations } from '@/locales/ko'
+import {
+  de as deTranslations,
+  es as esTranslations,
+  fr as frTranslations,
+  ko as koTranslations
+} from '@/locales'
 import type { CalendarTranslations, CalendarUILocale } from '@/types'
 
 describe('translations utils', () => {

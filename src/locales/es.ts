@@ -1,7 +1,4 @@
-/**
- * react-calendar-datetime-picker/locales/es
- * Spanish texts for the locale prop
- */
+/** Spanish texts for the locale prop */
 
 import type { CalendarTranslations } from '../types/calendar'
 

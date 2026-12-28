@@ -1,7 +1,4 @@
-/**
- * react-calendar-datetime-picker/locales/ko
- * Korean texts for the locale prop
- */
+/** Korean texts for the locale prop */
 
 import type { CalendarTranslations } from '../types/calendar'
 
