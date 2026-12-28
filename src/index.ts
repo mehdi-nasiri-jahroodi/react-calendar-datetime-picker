@@ -31,7 +31,15 @@ export type {
   CalendarConstraintsInput,
   CalendarError,
   NormalizationResult,
-  CalendarCustomization
+  CalendarCustomization,
+  CalendarClasses,
+  CalendarIcons,
+  CalendarLabels,
+  CalendarTranslations,
+  CalendarTranslationsInput,
+  CalendarUILocale,
+  RangeDate,
+  ValidationResult
 } from './types'
 export type {
   PresetRangeType,
@@ -61,6 +69,9 @@ export {
   isAfter,
   isBetween,
   isSameDay,
+  isSameMonth,
+  isSameYear,
+  isLeapYear,
   addDays,
   subtractDays,
   addMonths,
@@ -77,5 +88,8 @@ export {
   startOfMonth,
   endOfMonth,
   startOfYear,
-  endOfYear
+  endOfYear,
+  getStartOfWeek,
+  getEndOfWeek,
+  getDaysInRange
 } from './utils'

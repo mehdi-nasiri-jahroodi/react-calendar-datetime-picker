@@ -79,15 +79,27 @@ export function useCalendarSetup(
   // Merge with custom translations from customization
   // Pass calendarSystem to ensure month names come from calendar system
   const translations = useMemo(() => {
-    return mergeTranslations(
+    const merged = mergeTranslations(
       defaultTranslations,
       customization?.translations,
       effectiveLocale,
       normalizedCalendarSystem
     )
+    const { nextMonth, previousMonth } = customization?.labels ?? {}
+
+    // customization.labels is a short way to set these two labels
+    return {
+      ...merged,
+      labels: {
+        ...merged.labels,
+        ...(nextMonth && { nextMonth }),
+        ...(previousMonth && { previousMonth })
+      }
+    }
   }, [
     defaultTranslations,
     customization?.translations,
+    customization?.labels,
     effectiveLocale,
     normalizedCalendarSystem
   ])
