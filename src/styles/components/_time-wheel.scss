@@ -1,0 +1,95 @@
+// Wheel Time Picker Styles
+// The heights are set by wheel-motion.ts, which needs them to place the items
+
+.time-wheel {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 0 8px;
+  // Hours come before minutes in every language
+  direction: ltr;
+}
+
+.time-wheel-bar {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  border-radius: 8px;
+  // Same color as the selected days of a range
+  background: var(--calendar-selected-range);
+}
+
+.time-wheel-column {
+  position: relative;
+  width: 56px;
+  height: 100%;
+  overflow: hidden;
+  // The wheel handles touches itself
+  touch-action: none;
+  border-radius: 8px;
+  color: var(--calendar-text);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--calendar-border-focus);
+  }
+
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    // Swiping over it scrolls the page
+    touch-action: auto;
+  }
+}
+
+.time-wheel-face {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin: auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  pointer-events: none;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.time-wheel-face-selected {
+  font-weight: 600;
+}
+
+.time-wheel-ampm {
+  font-size: 17px;
+}
+
+// Range mode - two wheels next to each other
+.calendar-time-selector-range .time-wheel {
+  padding: 0 2px;
+
+  .time-wheel-column {
+    width: 40px;
+    font-size: 17px;
+  }
+
+  .time-wheel-ampm {
+    font-size: 14px;
+  }
+}

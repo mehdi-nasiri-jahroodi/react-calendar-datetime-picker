@@ -25,6 +25,7 @@ export type {
   CalendarSystem,
   CalendarType,
   CalendarListStyle,
+  TimePickerStyle,
   DateInput,
   InitValueInput,
   CalendarConstraints,

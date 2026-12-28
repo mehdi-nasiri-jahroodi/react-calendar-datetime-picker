@@ -57,7 +57,8 @@ export const cssVariables: CSSVariable[] = [
     name: '--calendar-selected-range',
     lightTheme: '#a0f5ad',
     darkTheme: '#14532d',
-    description: 'Selected date range background',
+    description:
+      'Background of a selected range, and of the selected time on wheels',
     category: 'primary'
   },
   {

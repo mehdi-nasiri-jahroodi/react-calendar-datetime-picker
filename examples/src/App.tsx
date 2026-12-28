@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { DtPicker } from 'react-calendar-datetime-picker'
+import { DtCalendar, DtPicker } from 'react-calendar-datetime-picker'
 import 'react-calendar-datetime-picker/style.css'
 import './App.css'
 
@@ -62,6 +62,47 @@ function App() {
 
   return (
     <main className='app-main'>
+      <Example
+        title='0. Wheel time picker'
+        steps='Scroll, drag, click or use the arrow keys on the wheels. From left to right: 12 hours, 24 hours, a dark range, and Persian. The input below opens a popup.'
+      >
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
+          <DtCalendar
+            withTime
+            timePickerStyle='wheel'
+            dateFormat='YYYY/MM/DD hh:mm A'
+            initValue={{ year: 2026, month: 12, day: 9, hour: 12, minute: 0 }}
+          />
+          <DtCalendar
+            withTime
+            timePickerStyle='wheel'
+            initValue={{ year: 2026, month: 12, day: 9, hour: 14, minute: 37 }}
+          />
+          <DtCalendar
+            dark
+            type='range'
+            withTime
+            timePickerStyle='wheel'
+            dateFormat='YYYY/MM/DD hh:mm A'
+            initValue={{
+              from: { year: 2026, month: 12, day: 9, hour: 9, minute: 30 },
+              to: { year: 2026, month: 12, day: 9, hour: 17, minute: 0 }
+            }}
+          />
+          <DtCalendar
+            withTime
+            timePickerStyle='wheel'
+            calendarSystem='jalali'
+            locale='fa'
+            dateFormat='YYYY/MM/DD hh:mm A'
+            initValue={{ year: 1405, month: 9, day: 18, hour: 9, minute: 5 }}
+          />
+        </div>
+        <div style={{ marginTop: 24 }}>
+          <DtPicker withTime showTimeInput timePickerStyle='wheel' />
+        </div>
+      </Example>
+
       <Example
         title='1. Picker inside a transformed element'
         steps='Click the input. Expected: the calendar opens directly below it. Before: it opened too far to the right and too low, because the box has a CSS transform, like many modal dialogs.'

@@ -17,6 +17,9 @@ export type DateInput = Day | Date | string | number
  */
 export type CalendarListStyle = 'grid' | 'list'
 
+/** How the time is picked: dropdowns or scrolling wheels */
+export type TimePickerStyle = 'select' | 'wheel'
+
 /**
  * Initial value input types - accepts various formats that will be normalized
  * For 'single': accepts a single date in any format
@@ -320,6 +323,11 @@ export interface SharedCalendarProps {
    * @default false
    */
   withTime?: boolean
+  /**
+   * How the time is picked: 'select' (dropdowns) or 'wheel' (scrolling wheels)
+   * @default 'select'
+   */
+  timePickerStyle?: TimePickerStyle
   /**
    * Calendar system: 'gregorian' (Gregorian) or 'jalali' (Jalali)
    * Also accepts shorthand aliases: 'ge' for 'gregorian', 'ja' for 'jalali'

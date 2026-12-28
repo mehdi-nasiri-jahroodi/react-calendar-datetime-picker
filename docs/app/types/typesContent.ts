@@ -474,6 +474,20 @@ function App() {
 // List layout - years displayed in a vertical list
 <DtCalendar yearListStyle="list" onChange={setDate} />`,
       note: "The `yearListStyle` prop accepts this type. The default value is `'grid'`, which displays years in a grid layout. Use `'list'` for a vertical list layout."
+    },
+    {
+      id: 'timepickerstyle',
+      title: 'TimePickerStyle',
+      description:
+        'The `TimePickerStyle` type determines how the user selects the time: with dropdowns or with scrolling wheels.',
+      interfaceCode: `type TimePickerStyle = 'select' | 'wheel'`,
+      exampleTitle: 'Example Usage',
+      exampleCode: `// Dropdowns (default)
+<DtCalendar withTime onChange={setDate} />
+
+// Wheels
+<DtCalendar withTime timePickerStyle="wheel" onChange={setDate} />`,
+      note: "The `timePickerStyle` prop accepts this type. The default value is `'select'`. It has no effect without `withTime`."
     }
   ] as TypeSection[],
   typeSafety: {
