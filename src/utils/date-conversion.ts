@@ -2,13 +2,13 @@
  * Date conversion utilities for Gregorian and Jalali calendars
  */
 
-import { toJalaali, toGregorian } from 'jalaali-js'
 import type { Day, Range, Multi } from '../types'
 import type {
   CalendarLocale,
   CalendarSystem,
   RangeDate
 } from '../types/calendar'
+import { toGregorian, toJalali } from './jalali'
 import { isValidDay } from './validation'
 
 /**
@@ -22,11 +22,8 @@ export function gregorianToJalali(day: Day): Day {
       throw new Error(`Invalid Gregorian date: ${JSON.stringify(day)}`)
     }
 
-    const jDate = toJalaali(day.year, day.month, day.day)
     return {
-      year: jDate.jy,
-      month: jDate.jm,
-      day: jDate.jd,
+      ...toJalali(day),
       hour: day.hour,
       minute: day.minute
     }
@@ -49,11 +46,8 @@ export function jalaliToGregorian(day: Day): Day {
       throw new Error(`Invalid Jalali date: ${JSON.stringify(day)}`)
     }
 
-    const gDate = toGregorian(day.year, day.month, day.day)
     return {
-      year: gDate.gy,
-      month: gDate.gm,
-      day: gDate.gd,
+      ...toGregorian(day),
       hour: day.hour,
       minute: day.minute
     }

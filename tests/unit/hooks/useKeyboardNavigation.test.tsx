@@ -158,6 +158,42 @@ describe('useKeyboardNavigation', () => {
     )
   })
 
+  it.each([
+    ['End', { year: 1403, month: 12, day: 5 }, { month: 12, day: 30 }], // Leap year
+    ['End', { year: 1404, month: 12, day: 5 }, { month: 12, day: 29 }],
+    ['End', { year: 1404, month: 6, day: 5 }, { month: 6, day: 31 }],
+    ['End', { year: 1404, month: 7, day: 5 }, { month: 7, day: 30 }],
+    [
+      'ArrowRight',
+      { year: 1403, month: 12, day: 30 },
+      { year: 1404, month: 1, day: 1 }
+    ],
+    [
+      'ArrowRight',
+      { year: 1404, month: 12, day: 29 },
+      { year: 1405, month: 1, day: 1 }
+    ],
+    [
+      'ArrowLeft',
+      { year: 1404, month: 1, day: 1 },
+      { year: 1403, month: 12, day: 30 }
+    ]
+  ])('handles %s in the Jalali calendar from %o', (key, from, expected) => {
+    renderHook(() =>
+      useKeyboardNavigation(
+        getHookProps({ calendarSystem: 'jalali', focusedDate: from })
+      )
+    )
+
+    containerRef.current?.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true })
+    )
+
+    expect(onFocusedDateChange).toHaveBeenCalledWith(
+      expect.objectContaining(expected)
+    )
+  })
+
   it('handles PageUp (prev month)', () => {
     renderHook(() => useKeyboardNavigation(getHookProps()))
 
