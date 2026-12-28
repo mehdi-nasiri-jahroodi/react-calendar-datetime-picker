@@ -17,8 +17,26 @@ export type DateInput = Day | Date | string | number
  */
 export type CalendarListStyle = 'grid' | 'list'
 
-/** How the time is picked: dropdowns or scrolling wheels */
-export type TimePickerStyle = 'select' | 'wheel'
+/** One part of the time: the hour, the minute, or AM and PM */
+export interface TimeColumn {
+  name: 'hour' | 'minute' | 'ampm'
+  /** Accessible name, in the language of the calendar */
+  label: string
+  options: { value: number; label: string }[]
+  /** The selected option. For AM and PM: 0 or 1 */
+  value: number
+  onChange: (value: number) => void
+}
+
+/** Props of the component in the timePicker prop, such as WheelTimePicker */
+export interface TimePickerProps {
+  /** Hour and minute, and AM/PM in the 12-hour format */
+  columns: TimeColumn[]
+  /** Which time of a range or week this is */
+  label?: string
+  /** No date is selected yet */
+  disabled: boolean
+}
 
 /**
  * Initial value input types - accepts various formats that will be normalized
@@ -324,10 +342,10 @@ export interface SharedCalendarProps {
    */
   withTime?: boolean
   /**
-   * How the time is picked: 'select' (dropdowns) or 'wheel' (scrolling wheels)
-   * @default 'select'
+   * Component that selects the time, instead of the dropdowns. For scrolling
+   * wheels, use WheelTimePicker from react-calendar-datetime-picker/wheel
    */
-  timePickerStyle?: TimePickerStyle
+  timePicker?: React.ComponentType<TimePickerProps>
   /**
    * Calendar system: 'gregorian' (Gregorian) or 'jalali' (Jalali)
    * Also accepts shorthand aliases: 'ge' for 'gregorian', 'ja' for 'jalali'

@@ -45,14 +45,14 @@ Without \`locale\`, the Jalali calendar is in Persian and the Gregorian calendar
       'The calendar component supports time selection through the `withTime` prop. When enabled, users can select both date and time. The time format is determined by the `dateFormat` prop using time tokens: `HH` for 24-hour format or `hh` with `A`/`a` for 12-hour format.',
     typeDefinitions: [
       `withTime?: boolean
-timePickerStyle?: 'select' | 'wheel'
+timePicker?: ComponentType<TimePickerProps>
 dateFormat?: string`
     ],
     details: [
       {
         title: 'Props:',
         content: `• withTime - When set to \`true\`, enables time selection. The selected \`Day\` object will include \`hour\` and \`minute\` properties.
-• timePickerStyle - \`'select'\` shows dropdowns (default), \`'wheel'\` shows wheels to scroll, drag or click.
+• timePicker - A component that selects the time, instead of the dropdowns. \`WheelTimePicker\` shows wheels to scroll, drag or click. It has its own import, \`react-calendar-datetime-picker/wheel\`, so only apps that use it download it.
 • dateFormat - Custom format string that supports time tokens:
   • \`HH\` - 24-hour format (00-23)
   • \`hh\` - 12-hour format (01-12) with \`A\` (AM/PM) or \`a\` (am/pm)

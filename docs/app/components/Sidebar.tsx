@@ -165,7 +165,7 @@ const navigation = [
           { name: 'PresetRangesConfig', href: '/types#presetrangesconfig' },
           { name: 'Locale', href: '/types#locale' },
           { name: 'CalendarListStyle', href: '/types#calendarliststyle' },
-          { name: 'TimePickerStyle', href: '/types#timepickerstyle' }
+          { name: 'TimePickerProps', href: '/types#timepickerprops' }
         ]
       }
     ]

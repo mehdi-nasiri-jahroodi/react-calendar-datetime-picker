@@ -96,7 +96,7 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     onChange,
     type = 'single',
     withTime = false,
-    timePickerStyle,
+    timePicker,
     showTimeInput = false,
     calendarSystem = 'gregorian',
     showWeekend = false,
@@ -332,7 +332,7 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
             withTime={withTime}
             dateFormat={dateFormat}
             timeFormat={timeFormat}
-            timePickerStyle={timePickerStyle}
+            timePicker={timePicker}
             showWeekend={showWeekend}
             weekStart={effectiveWeekStart}
             todayBtn={todayBtn}

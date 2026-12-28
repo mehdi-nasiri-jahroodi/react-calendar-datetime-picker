@@ -11,9 +11,10 @@ const { execSync } = require('child_process')
 
 // Bundle size limits (in bytes) - using gzip sizes for meaningful limits
 const LIMITS = {
-  // Back to 25 kB or less when the wheel time picker has its own import: #49
-  'dist/index.mjs': 27 * 1024, // 27 kB gzip
-  'dist/index.cjs': 27 * 1024, // 27 kB gzip
+  'dist/index.mjs': 25 * 1024, // 25 kB gzip
+  'dist/index.cjs': 25 * 1024, // 25 kB gzip
+  'dist/wheel.mjs': 4 * 1024, // 4 kB gzip
+  'dist/wheel.cjs': 4 * 1024, // 4 kB gzip
   'dist/style.css': 5 * 1024 // 5 kB gzip
 }
 

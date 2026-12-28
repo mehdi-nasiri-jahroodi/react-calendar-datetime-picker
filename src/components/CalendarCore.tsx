@@ -18,7 +18,7 @@ import type {
   CalendarConstraints,
   CalendarCustomization,
   PresetRangesConfig,
-  TimePickerStyle
+  TimePickerProps
 } from '../types/calendar'
 import { CalendarGridView } from './CalendarGridView'
 import { MonthView } from './MonthView'
@@ -46,8 +46,8 @@ export interface CalendarCoreProps {
   dateFormat?: string
   /** Time format: '12' for 12-hour format, '24' for 24-hour format (detected from dateFormat if not provided) */
   timeFormat?: '12' | '24'
-  /** How the time is picked: dropdowns or scrolling wheels */
-  timePickerStyle?: TimePickerStyle
+  /** Selects the time, instead of the dropdowns */
+  timePicker?: React.ComponentType<TimePickerProps>
   /** Show weekend highlighting */
   showWeekend?: boolean
   /** First day of the week (0 = Sunday, 6 = Saturday) */
@@ -105,7 +105,7 @@ export const CalendarCore: React.FC<CalendarCoreProps> = (props) => {
     withTime = false,
     dateFormat,
     timeFormat,
-    timePickerStyle,
+    timePicker,
     showWeekend = false,
     weekStart,
     todayBtn = false,
@@ -151,7 +151,7 @@ export const CalendarCore: React.FC<CalendarCoreProps> = (props) => {
         withTime={withTime}
         dateFormat={dateFormat}
         timeFormat={effectiveTimeFormat}
-        timePickerStyle={timePickerStyle}
+        timePicker={timePicker}
         showWeekend={showWeekend}
         weekStart={weekStart}
         todayBtn={todayBtn}

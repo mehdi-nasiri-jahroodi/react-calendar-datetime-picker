@@ -61,7 +61,7 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
     onCalenderChange,
     type = 'single',
     withTime = false,
-    timePickerStyle,
+    timePicker,
     calendarSystem = 'gregorian',
     showWeekend = false,
     weekStart,
@@ -255,7 +255,7 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
         withTime={withTime}
         dateFormat={props.dateFormat}
         timeFormat={timeFormat}
-        timePickerStyle={timePickerStyle}
+        timePicker={timePicker}
         showWeekend={showWeekend}
         weekStart={effectiveWeekStart}
         todayBtn={todayBtn}

@@ -10,6 +10,7 @@ import {
   getToday,
   dayToString
 } from 'react-calendar-datetime-picker'
+import { WheelTimePicker } from 'react-calendar-datetime-picker/wheel'
 
 // Custom Icons
 const ArrowLeftIcon = ({ className }: { className?: string }) => (
@@ -1251,10 +1252,28 @@ function App() {
       component: 'DtCalendar',
       props: {
         withTime: true,
-        timePickerStyle: 'wheel',
+        timePicker: WheelTimePicker,
         dateFormat: 'YYYY-MM-DD hh:mm A',
         initValue: new Date(2024, 11, 25, 14, 30)
       },
+      customCode: `import { useState } from 'react'
+import { DtCalendar } from 'react-calendar-datetime-picker'
+import { WheelTimePicker } from 'react-calendar-datetime-picker/wheel'
+import type { Day } from 'react-calendar-datetime-picker'
+
+function App() {
+  const [date, setDate] = useState<Day | null>(null)
+
+  return (
+    <DtCalendar
+      withTime
+      timePicker={WheelTimePicker}
+      dateFormat='YYYY-MM-DD hh:mm A'
+      initValue={date}
+      onChange={setDate}
+    />
+  )
+}`,
       wrapper: 'calendar-container'
     },
     WeekPickerWithTime: {

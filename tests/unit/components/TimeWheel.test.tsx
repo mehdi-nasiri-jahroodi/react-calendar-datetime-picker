@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import { TimeSelector } from '@/components/TimeSelector'
 import { DtCalendar } from '@/components/DtCalendar'
 import { DtPicker } from '@/components/DtPicker'
+import { WheelTimePicker } from '@/wheel'
 import { enTranslations, faTranslations } from '@/utils/translations'
 import type { Day } from '@/types'
 
@@ -44,7 +45,7 @@ describe('Wheel time picker', () => {
       <TimeSelector
         day={day}
         timeFormat='12'
-        timePickerStyle='wheel'
+        timePicker={WheelTimePicker}
         translations={enTranslations}
         onTimeChange={onTimeChange}
         {...props}
@@ -128,6 +129,25 @@ describe('Wheel time picker', () => {
     expect(onTimeChange).not.toHaveBeenCalled()
   })
 
+  it('shows dropdowns without a time picker', () => {
+    setup({ timePicker: undefined })
+    expect(screen.getAllByRole('combobox')).toHaveLength(3)
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument()
+  })
+
+  it('accepts another time picker', () => {
+    const onTimeChange = setup({
+      timeFormat: '24',
+      timePicker: ({ columns }) => (
+        <button onClick={() => columns[1].onChange(45)}>
+          {columns.map(({ value }) => value).join(':')}
+        </button>
+      )
+    })
+    fireEvent.click(screen.getByText('12:0'))
+    expect(onTimeChange).toHaveBeenCalledWith(12, 45)
+  })
+
   it('uses Persian numerals', () => {
     setup({ translations: faTranslations })
     expect(centerText(screen.getByLabelText(faTranslations.labels.hour!))).toBe(
@@ -141,7 +161,7 @@ describe('Wheel time picker', () => {
       <DtCalendar
         type='range'
         withTime
-        timePickerStyle='wheel'
+        timePicker={WheelTimePicker}
         onChange={onChange}
         initValue={{ from: { ...day, hour: 10 }, to: { ...day, hour: 11 } }}
       />
@@ -170,7 +190,7 @@ describe('Wheel time picker', () => {
     const onTimeChange = vi.fn()
     const props = {
       timeFormat: '24' as const,
-      timePickerStyle: 'wheel' as const,
+      timePicker: WheelTimePicker,
       translations: enTranslations,
       onTimeChange,
       day
@@ -193,7 +213,7 @@ describe('Wheel time picker', () => {
         <DtPicker
           withTime
           clearBtn
-          timePickerStyle='wheel'
+          timePicker={WheelTimePicker}
           initValue={day}
           onChange={onChange}
         />

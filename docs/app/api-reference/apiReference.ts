@@ -58,11 +58,11 @@ export const sharedProps: Prop[] = [
       'Lets the user select a time too. The Day object then has hour and minute.'
   },
   {
-    name: 'timePickerStyle',
-    type: 'TimePickerStyle',
-    default: "'select'",
+    name: 'timePicker',
+    type: 'ComponentType<TimePickerProps>',
+    default: 'undefined',
     description:
-      "How the time is selected: with dropdowns ('select') or with scrolling wheels ('wheel'). Needs withTime."
+      'A component that selects the time, instead of the dropdowns. For scrolling wheels, use WheelTimePicker from react-calendar-datetime-picker/wheel. Needs withTime.'
   },
   {
     name: 'calendarSystem',
@@ -216,7 +216,7 @@ export const sharedProps: Prop[] = [
 // How the shared props are grouped on the API Reference page
 export const sharedPropGroups = [
   { title: 'Value', props: ['initValue', 'onChange', 'type'] },
-  { title: 'Time', props: ['withTime', 'timePickerStyle'] },
+  { title: 'Time', props: ['withTime', 'timePicker'] },
   {
     title: 'Calendar and language',
     props: ['calendarSystem', 'locale', 'weekStart', 'dateFormat']
@@ -441,8 +441,20 @@ export const types: Type[] = [
     definition: "type CalendarListStyle = 'grid' | 'list'"
   },
   {
-    name: 'TimePickerStyle',
-    definition: "type TimePickerStyle = 'select' | 'wheel'"
+    name: 'TimePickerProps',
+    definition: `interface TimePickerProps {
+  columns: TimeColumn[] // hour, minute and, with 12 hours, AM/PM
+  label?: string
+  disabled: boolean
+}
+
+interface TimeColumn {
+  name: 'hour' | 'minute' | 'ampm'
+  label: string
+  options: { value: number; label: string }[]
+  value: number
+  onChange: (value: number) => void
+}`
   }
 ]
 

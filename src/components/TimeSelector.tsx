@@ -5,10 +5,8 @@
 
 import React from 'react'
 import type { Day, CalendarTranslations } from '../types'
-import type { TimePickerStyle } from '../types/calendar'
+import type { TimeColumn, TimePickerProps } from '../types/calendar'
 import { toPersianNumeral } from '../utils/formatting'
-import { WHEEL_HEIGHT, WHEEL_ITEM_HEIGHT } from '../utils/wheel-motion'
-import { WheelColumn } from './WheelColumn'
 
 // 🟢 Pre-computed static arrays to avoid recreation on every render
 const HOUR_OPTIONS_24 = Array.from({ length: 24 }, (_, i) => i)
@@ -20,8 +18,8 @@ export interface TimeSelectorProps {
   day: Day | null
   /** Time format: '12' for 12-hour format, '24' for 24-hour format */
   timeFormat: '12' | '24'
-  /** How the time is picked: dropdowns or scrolling wheels */
-  timePickerStyle?: TimePickerStyle
+  /** Selects the time, instead of the dropdowns */
+  timePicker?: React.ComponentType<TimePickerProps>
   /** Translation object */
   translations: CalendarTranslations
   /** Label for the time selector */
@@ -36,7 +34,7 @@ const TimeSelectorInner: React.FC<TimeSelectorProps> = (props) => {
   const {
     day,
     timeFormat,
-    timePickerStyle = 'select',
+    timePicker: TimePicker,
     translations,
     label,
     disabled = false,
@@ -100,55 +98,43 @@ const TimeSelectorInner: React.FC<TimeSelectorProps> = (props) => {
     return translations.numbers === 'persian' ? toPersianNumeral(str) : str
   }
 
-  if (timePickerStyle === 'wheel') {
+  if (TimePicker) {
     const toOption = (num: number) => ({ value: num, label: formatNumber(num) })
+    const columns: TimeColumn[] = [
+      {
+        name: 'hour',
+        label: translations.labels.hour ?? '',
+        options: hourOptions.map(toOption),
+        value: displayHour,
+        onChange: handleHourChange
+      },
+      {
+        name: 'minute',
+        label: translations.labels.minute ?? '',
+        options: minuteOptions.map(toOption),
+        value: currentMinute,
+        onChange: handleMinuteChange
+      }
+    ]
+    if (!is24Hour) {
+      columns.push({
+        name: 'ampm',
+        label: translations.labels.amPm ?? '',
+        options: [
+          { value: 0, label: translations.labels.am ?? 'AM' },
+          { value: 1, label: translations.labels.pm ?? 'PM' }
+        ],
+        value: isPM ? 1 : 0,
+        onChange: (half) => handleAMPMChange(half === 1)
+      })
+    }
+
     return (
       <div
         className={`time-selector ${disabled ? 'time-selector-disabled' : ''}`}
       >
         {label && <span className='time-selector-label'>{label}</span>}
-        <div
-          className='time-wheel'
-          role={label ? 'group' : undefined}
-          aria-label={label}
-          style={{ height: WHEEL_HEIGHT }}
-        >
-          <div
-            className='time-wheel-bar'
-            style={{ height: WHEEL_ITEM_HEIGHT }}
-          />
-          <WheelColumn
-            className='time-wheel-hour'
-            options={hourOptions.map(toOption)}
-            value={displayHour}
-            label={translations.labels.hour ?? ''}
-            loop
-            disabled={disabled}
-            onChange={handleHourChange}
-          />
-          <WheelColumn
-            className='time-wheel-minute'
-            options={minuteOptions.map(toOption)}
-            value={currentMinute}
-            label={translations.labels.minute ?? ''}
-            loop
-            disabled={disabled}
-            onChange={handleMinuteChange}
-          />
-          {!is24Hour && (
-            <WheelColumn
-              className='time-wheel-ampm'
-              options={[
-                { value: 0, label: translations.labels.am ?? 'AM' },
-                { value: 1, label: translations.labels.pm ?? 'PM' }
-              ]}
-              value={isPM ? 1 : 0}
-              label={translations.labels.amPm ?? ''}
-              disabled={disabled}
-              onChange={(half) => handleAMPMChange(half === 1)}
-            />
-          )}
-        </div>
+        <TimePicker columns={columns} label={label} disabled={disabled} />
       </div>
     )
   }
@@ -218,7 +204,7 @@ export const TimeSelector = React.memo(
     return (
       prevProps.day === nextProps.day &&
       prevProps.timeFormat === nextProps.timeFormat &&
-      prevProps.timePickerStyle === nextProps.timePickerStyle &&
+      prevProps.timePicker === nextProps.timePicker &&
       prevProps.translations === nextProps.translations &&
       prevProps.label === nextProps.label &&
       prevProps.disabled === nextProps.disabled &&

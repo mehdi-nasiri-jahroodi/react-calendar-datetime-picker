@@ -17,7 +17,7 @@ import type {
   CalendarConstraints,
   CalendarCustomization,
   PresetRangesConfig,
-  TimePickerStyle
+  TimePickerProps
 } from '../types/calendar'
 import {
   generateCalendarGrid,
@@ -74,8 +74,8 @@ export interface CalendarGridViewProps {
   dateFormat?: string
   /** Time format: '12' for 12-hour format, '24' for 24-hour format (detected from dateFormat if not provided) */
   timeFormat?: '12' | '24'
-  /** How the time is picked: dropdowns or scrolling wheels */
-  timePickerStyle?: TimePickerStyle
+  /** Selects the time, instead of the dropdowns */
+  timePicker?: React.ComponentType<TimePickerProps>
   /** Show weekend highlighting */
   showWeekend?: boolean
   /** First day of the week (0 = Sunday, 6 = Saturday) */
@@ -126,7 +126,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     withTime = false,
     dateFormat,
     timeFormat,
-    timePickerStyle,
+    timePicker,
     showWeekend = false,
     weekStart,
     todayBtn = false,
@@ -633,7 +633,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                 <TimeSelector
                   day={selectedValue as Day | null}
                   timeFormat={effectiveTimeFormat}
-                  timePickerStyle={timePickerStyle}
+                  timePicker={timePicker}
                   translations={translations}
                   disabled={!selectedValue}
                   onTimeChange={(hour, minute) => {
@@ -648,7 +648,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                   <TimeSelector
                     day={(selectedValue as Range | null)?.from || null}
                     timeFormat={effectiveTimeFormat}
-                    timePickerStyle={timePickerStyle}
+                    timePicker={timePicker}
                     translations={translations}
                     label={translations.labels.timeFrom}
                     disabled={!(selectedValue as Range | null)?.from}
@@ -662,7 +662,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                   <TimeSelector
                     day={(selectedValue as Range | null)?.to || null}
                     timeFormat={effectiveTimeFormat}
-                    timePickerStyle={timePickerStyle}
+                    timePicker={timePicker}
                     translations={translations}
                     label={translations.labels.timeTo}
                     disabled={!(selectedValue as Range | null)?.to}
@@ -679,7 +679,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                   <TimeSelector
                     day={(selectedValue as Week | null)?.from || null}
                     timeFormat={effectiveTimeFormat}
-                    timePickerStyle={timePickerStyle}
+                    timePicker={timePicker}
                     translations={translations}
                     label={translations.labels.timeFrom}
                     disabled={!(selectedValue as Week | null)?.from}
@@ -693,7 +693,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                   <TimeSelector
                     day={(selectedValue as Week | null)?.to || null}
                     timeFormat={effectiveTimeFormat}
-                    timePickerStyle={timePickerStyle}
+                    timePicker={timePicker}
                     translations={translations}
                     label={translations.labels.timeTo}
                     disabled={!(selectedValue as Week | null)?.to}
@@ -787,7 +787,7 @@ export const CalendarGridView = React.memo(
       prevProps.withTime === nextProps.withTime &&
       prevProps.dateFormat === nextProps.dateFormat &&
       prevProps.timeFormat === nextProps.timeFormat &&
-      prevProps.timePickerStyle === nextProps.timePickerStyle &&
+      prevProps.timePicker === nextProps.timePicker &&
       prevProps.showWeekend === nextProps.showWeekend &&
       prevProps.weekStart === nextProps.weekStart &&
       prevProps.todayBtn === nextProps.todayBtn &&

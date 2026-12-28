@@ -476,18 +476,32 @@ function App() {
       note: "The `yearListStyle` prop accepts this type. The default value is `'grid'`, which displays years in a grid layout. Use `'list'` for a vertical list layout."
     },
     {
-      id: 'timepickerstyle',
-      title: 'TimePickerStyle',
+      id: 'timepickerprops',
+      title: 'TimePickerProps',
       description:
-        'The `TimePickerStyle` type determines how the user selects the time: with dropdowns or with scrolling wheels.',
-      interfaceCode: `type TimePickerStyle = 'select' | 'wheel'`,
+        'The props of the component in the `timePicker` prop. `WheelTimePicker` uses them, and you can write your own time picker with them.',
+      interfaceCode: `interface TimePickerProps {
+  columns: TimeColumn[]  // Hour, minute and, with 12 hours, AM/PM
+  label?: string         // Which time of a range or week this is
+  disabled: boolean      // No date is selected yet
+}
+
+interface TimeColumn {
+  name: 'hour' | 'minute' | 'ampm'
+  label: string          // Accessible name, in the language of the calendar
+  options: { value: number; label: string }[]
+  value: number          // The selected option. For AM and PM: 0 or 1
+  onChange: (value: number) => void
+}`,
       exampleTitle: 'Example Usage',
-      exampleCode: `// Dropdowns (default)
+      exampleCode: `import { WheelTimePicker } from 'react-calendar-datetime-picker/wheel'
+
+// Dropdowns (default)
 <DtCalendar withTime onChange={setDate} />
 
 // Wheels
-<DtCalendar withTime timePickerStyle="wheel" onChange={setDate} />`,
-      note: "The `timePickerStyle` prop accepts this type. The default value is `'select'`. It has no effect without `withTime`."
+<DtCalendar withTime timePicker={WheelTimePicker} onChange={setDate} />`,
+      note: 'The `timePicker` prop has no effect without `withTime`. Define your own time picker outside of your component, or it starts again on every render.'
     }
   ] as TypeSection[],
   typeSafety: {

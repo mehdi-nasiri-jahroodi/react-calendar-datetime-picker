@@ -17,9 +17,21 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
     },
+    "./wheel": {
+      "types": "./dist/wheel.d.ts",
+      "import": "./dist/wheel.mjs",
+      "require": "./dist/wheel.cjs"
+    },
     "./style.css": {
       "import": "./dist/style.css",
       "require": "./dist/style.css"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "wheel": [
+        "./dist/wheel.d.ts"
+      ]
     }
   },
   "sideEffects": [
