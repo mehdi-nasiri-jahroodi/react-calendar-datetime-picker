@@ -11,6 +11,8 @@ import {
   dayToString
 } from 'react-calendar-datetime-picker'
 import { WheelTimePicker } from 'react-calendar-datetime-picker/wheel'
+import { de } from 'react-calendar-datetime-picker/locales/de'
+import { fr } from 'react-calendar-datetime-picker/locales/fr'
 
 // Custom Icons
 const ArrowLeftIcon = ({ className }: { className?: string }) => (
@@ -282,14 +284,32 @@ function App() {
     FrenchCalendar: {
       title: 'French Calendar',
       description:
-        'Calendar with French locale (fr) - displays French month and weekday names',
+        'Calendar in French. The language has its own import, so only apps that use it download it',
       component: 'DtCalendar',
       props: {
-        locale: 'fr',
+        locale: fr,
         showWeekend: true,
         todayBtn: true
       },
-      wrapper: 'calendar-container'
+      wrapper: 'calendar-container',
+      customCode: `import { useState } from 'react'
+import { DtCalendar } from 'react-calendar-datetime-picker'
+import { fr } from 'react-calendar-datetime-picker/locales/fr'
+import type { Day } from 'react-calendar-datetime-picker'
+
+function App() {
+  const [date, setDate] = useState<Day | null>(null)
+
+  return (
+    <DtCalendar
+      locale={fr}
+      showWeekend
+      todayBtn
+      initValue={date}
+      onChange={setDate}
+    />
+  )
+}`
     },
     JalaliWithEnglishLocale: {
       title: 'Jalali Calendar with English Locale',
@@ -857,12 +877,31 @@ function App() {
         'German calendar with week starting on Monday (common German convention)',
       component: 'DtCalendar',
       props: {
-        locale: 'de',
+        locale: de,
         weekStart: 1,
         showWeekend: true,
         todayBtn: true
       },
-      wrapper: 'calendar-container'
+      wrapper: 'calendar-container',
+      customCode: `import { useState } from 'react'
+import { DtCalendar } from 'react-calendar-datetime-picker'
+import { de } from 'react-calendar-datetime-picker/locales/de'
+import type { Day } from 'react-calendar-datetime-picker'
+
+function App() {
+  const [date, setDate] = useState<Day | null>(null)
+
+  return (
+    <DtCalendar
+      locale={de}
+      weekStart={1}
+      showWeekend
+      todayBtn
+      initValue={date}
+      onChange={setDate}
+    />
+  )
+}`
     },
     JalaliCalendarSaturdayStart: {
       title: 'Jalali Calendar - Saturday Start',

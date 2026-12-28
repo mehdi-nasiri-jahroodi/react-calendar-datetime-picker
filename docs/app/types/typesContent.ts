@@ -451,14 +451,20 @@ function App() {
       id: 'locale',
       title: 'Locale',
       description:
-        'The `locale` prop specifies the user interface language and text direction for the calendar. It accepts one of the following string values. Each locale determines both the language of labels and the number system (Latin vs Persian numerals).',
-      interfaceCode: `// Accepted values for the locale prop:
+        'The `locale` prop specifies the user interface language and text direction for the calendar. English and Persian are built in, and other languages have their own import. Each locale determines both the language of labels and the number system (Latin vs Persian numerals).',
+      interfaceCode: `type CalendarUILocale = 'en' | 'fa' | CalendarTranslations
+
+// Built in:
 // 'en' - English (Latin numerals, LTR)
 // 'fa' - Persian (Persian numerals, RTL)
-// 'de' - German (Latin numerals, LTR)
-// 'es' - Spanish (Latin numerals, LTR)
-// 'fr' - French (Latin numerals, LTR)
-// 'ko' - Korean (Latin numerals, LTR)`,
+
+// With their own import (Latin numerals, LTR):
+import { de } from 'react-calendar-datetime-picker/locales/de' // German
+import { es } from 'react-calendar-datetime-picker/locales/es' // Spanish
+import { fr } from 'react-calendar-datetime-picker/locales/fr' // French
+import { ko } from 'react-calendar-datetime-picker/locales/ko' // Korean
+
+<DtCalendar locale={de} />`,
       note: "The number system (Latin vs Persian numerals) is automatically determined from the locale. Persian (`'fa'`) locale uses Persian numerals (۰-۹), while all other locales use Latin numerals (0-9)."
     },
     {

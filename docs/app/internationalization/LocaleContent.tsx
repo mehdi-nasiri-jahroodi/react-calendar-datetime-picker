@@ -59,7 +59,7 @@ export const LocaleContent: React.FC = () => {
       </div>
       <div className='mt-6'>
         <TypeDefinition
-          definition={`type CalendarUILocale = 'en' | 'fa' | 'de' | 'es' | 'fr' | 'ko'`}
+          definition={`type CalendarUILocale = 'en' | 'fa' | CalendarTranslations`}
         />
       </div>
     </div>

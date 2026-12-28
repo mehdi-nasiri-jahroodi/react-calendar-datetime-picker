@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import { act, render, fireEvent, screen } from '@testing-library/react'
-import { DtPicker } from '../../../src'
+import { DtPicker, DtCalendar } from '../../../src'
+import type { CalendarTranslations } from '../../../src'
+import { de } from '@/locales/de'
+import { es } from '@/locales/es'
+import { fr } from '@/locales/fr'
+import { ko } from '@/locales/ko'
 
 const wait = () =>
   act(() => new Promise<void>((resolve) => setTimeout(resolve, 30)))
@@ -13,12 +18,12 @@ describe('Jalali calendar in every locale', () => {
     [undefined, 'rtl', 'ش', 'چ', 'دی', '۱۴۰۵', 'امروز'],
     ['fa', 'rtl', 'ش', 'چ', 'دی', '۱۴۰۵', 'امروز'],
     ['en', 'ltr', 'Sa', 'We', 'Dey', '1405', 'Today'],
-    ['de', 'ltr', 'Sa', 'Mi', 'Dey', '1405', 'Heute'],
-    ['es', 'ltr', 'Sá', 'Mi', 'Dey', '1405', 'Hoy'],
-    ['fr', 'ltr', 'Sa', 'Me', 'Dey', '1405', "Aujourd'hui"],
-    ['ko', 'ltr', '토', '수', 'Dey', '1405', '오늘']
+    [de, 'ltr', 'Sa', 'Mi', 'Dey', '1405', 'Heute'],
+    [es, 'ltr', 'Sá', 'Mi', 'Dey', '1405', 'Hoy'],
+    [fr, 'ltr', 'Sa', 'Me', 'Dey', '1405', "Aujourd'hui"],
+    [ko, 'ltr', '토', '수', 'Dey', '1405', '오늘']
   ] as const)(
-    'locale %s',
+    'locale %#',
     async (locale, dir, saturday, wednesday, month, year, today) => {
       render(
         <DtPicker
@@ -62,4 +67,23 @@ describe('Jalali calendar in every locale', () => {
       )
     }
   )
+})
+
+describe('a language of the app itself', () => {
+  const nl = {
+    ...de,
+    weekdays: ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'],
+    labels: { ...de.labels, today: 'Vandaag', hour: undefined }
+  } satisfies CalendarTranslations
+  delete nl.labels.hour
+
+  it('is shown, with English for missing labels', () => {
+    render(<DtCalendar locale={nl} todayBtn withTime />)
+    expect(screen.getByText('Vandaag')).toBeInTheDocument()
+    expect(screen.getByText('wo')).toBeInTheDocument()
+    expect(document.querySelector('.time-selector-hour')).toHaveAttribute(
+      'aria-label',
+      'Hour'
+    )
+  })
 })

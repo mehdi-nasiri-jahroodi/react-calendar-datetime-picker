@@ -46,6 +46,13 @@ function App() {
 <DtPicker calendarSystem='jalali' locale='en' onChange={setDate} />
 ```
 
+English and Persian are built in. German, Spanish, French and Korean have their own import:
+
+```tsx
+import { de } from 'react-calendar-datetime-picker/locales/de'
+;<DtPicker locale={de} onChange={setDate} />
+```
+
 ## Learn more
 
 - [Quick Start](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/getting-started/)
