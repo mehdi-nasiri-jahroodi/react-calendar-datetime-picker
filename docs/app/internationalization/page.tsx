@@ -100,7 +100,9 @@ import { de } from 'react-calendar-datetime-picker/locales'
             download the languages you import. For another language, pass your
             own object with all texts of <code>CalendarTranslations</code>. Add{' '}
             <code>jalaliMonths</code> for the Jalali calendar, or its month
-            names are in Latin letters, such as Farvardin.
+            names are in Latin letters, such as Farvardin. Define the object
+            outside of your component, or the calendar does unnecessary work on
+            every render.
           </p>
 
           <div className='grid grid-cols-1 md:grid-cols-2 gap-4 mb-6'>

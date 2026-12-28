@@ -174,6 +174,15 @@ describe('translations utils', () => {
       expect(getTranslations(german)).toEqual(enTranslations)
       expect(warn).toHaveBeenCalledTimes(1)
       expect(warn.mock.calls[0][0]).toContain('locale="de" is not built in')
+      expect(warn.mock.calls[0][0]).toContain('import { de }')
+
+      getTranslations('ko' as unknown as CalendarUILocale)
+      expect(warn.mock.lastCall![0]).toContain('import { ko }')
+      expect(warn.mock.lastCall![0]).toContain('locale={ko}')
+
+      getTranslations('it' as unknown as CalendarUILocale)
+      expect(warn.mock.lastCall![0]).toContain('an object with your own texts')
+      expect(warn.mock.lastCall![0]).not.toContain('import {')
       warn.mockRestore()
     })
 

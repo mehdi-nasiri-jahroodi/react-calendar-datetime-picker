@@ -220,7 +220,11 @@ export function getTranslations(
     warnedLocales.add(locale)
     // With globalThis, because the build removes calls that start with console
     globalThis.console.warn(
-      `[react-calendar-datetime-picker] locale="${locale}" is not built in. Import the language and pass it: import { de } from 'react-calendar-datetime-picker/locales', then locale={de}`
+      `[react-calendar-datetime-picker] locale="${locale}" is not built in. ${
+        /^(de|es|fr|ko)$/.test(locale)
+          ? `Import the language and pass it: import { ${locale} } from 'react-calendar-datetime-picker/locales', then locale={${locale}}`
+          : 'Pass an object with your own texts instead'
+      }`
     )
   }
   return enTranslations
@@ -260,9 +264,8 @@ export function getMonthNamesByCalendarSystem(
     // Other languages use Latin letters, unless they have their own names
     return [...(getTranslations(locale).jalaliMonths ?? jalaliMonths.en)]
   }
-  return [
-    ...(locale === 'fa' ? gregorianMonths.fa : getTranslations(locale).months)
-  ]
+  if (locale === 'fa') return [...gregorianMonths.fa]
+  return [...(getTranslations(locale).months ?? gregorianMonths.en)]
 }
 
 /**
@@ -292,18 +295,22 @@ export function mergeTranslations(
     }
   }
 
+  // A language of the app itself can miss texts, and then English is shown
+  const pick = <Key extends 'weekdays' | 'direction' | 'numbers'>(key: Key) =>
+    customTranslations?.[key] || defaults[key] || enTranslations[key]
+
   return {
     months: customTranslations?.months || defaults.months,
-    weekdays: customTranslations?.weekdays || defaults.weekdays,
-    direction: customTranslations?.direction || defaults.direction,
-    numbers: customTranslations?.numbers || defaults.numbers,
+    weekdays: pick('weekdays'),
+    direction: pick('direction'),
+    numbers: pick('numbers'),
     labels: {
-      // A language of the app itself can miss newer labels
       ...enTranslations.labels,
       ...defaults.labels,
       ...customTranslations?.labels
     },
     presetRanges: {
+      ...enTranslations.presetRanges,
       ...defaults.presetRanges,
       ...customTranslations?.presetRanges
     }

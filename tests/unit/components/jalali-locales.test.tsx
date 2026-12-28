@@ -84,6 +84,34 @@ describe('a language of the app itself', () => {
     )
   })
 
+  // JavaScript users get no error for a missing text
+  it.each([
+    ['presetRanges', { presetRanges: undefined }, 'Yesterday'],
+    [
+      'one preset range',
+      { presetRanges: { last7days: 'Afgelopen 7 dagen' } },
+      'Yesterday'
+    ],
+    ['labels', { labels: undefined }, 'Today'],
+    ['weekdays', { weekdays: undefined }, 'We'],
+    ['months', { months: undefined }, 'October']
+  ])('is shown in English where %s is missing', (_name, missing, text) => {
+    const locale = { ...nl, ...missing } as unknown as CalendarTranslations
+    render(
+      <DtCalendar
+        type='range'
+        locale={locale}
+        todayBtn
+        presetRanges={{ yesterday: true, last7days: true }}
+        initValue={{ from: { year: 2026, month: 10, day: 9 }, to: null }}
+      />
+    )
+    expect(screen.getByText(text)).toBeInTheDocument()
+    document
+      .querySelectorAll('.calendar-footer button')
+      .forEach((button) => expect(button).not.toBeEmptyDOMElement())
+  })
+
   const dari = {
     ...nl,
     jalaliMonths: [
