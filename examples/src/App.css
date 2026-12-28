@@ -73,8 +73,8 @@
   background: #f8f9fa;
   border: 1px solid #e0e0e0;
   border-radius: 6px;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro',
-    monospace;
+  font-family:
+    'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro', monospace;
   font-size: 0.875rem;
   color: #009a17;
   white-space: pre-wrap;
@@ -100,4 +100,19 @@
   .app-header h1 {
     font-size: 2rem;
   }
+}
+
+.check-table {
+  width: 100%;
+  margin: 24px 0;
+  border-collapse: collapse;
+}
+
+.check-table th,
+.check-table td {
+  padding: 8px;
+  border: 1px solid #ccc;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
 }
