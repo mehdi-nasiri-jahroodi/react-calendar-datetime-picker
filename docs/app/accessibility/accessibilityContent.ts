@@ -21,6 +21,12 @@ export const accessibilityContent = {
         { key: 'Ctrl + Left/Right', description: 'Navigate months' },
         { key: 'Home/End', description: 'First/last day of month' },
         { key: 'Escape', description: 'Close calendar' }
+      ],
+      timeWheel: [
+        { key: 'Tab', description: 'Go to the next wheel' },
+        { key: 'Arrow Up/Down', description: 'Next/previous value' },
+        { key: 'Page Up/Down', description: '5 values up/down' },
+        { key: 'Home/End', description: 'First/last value' }
       ]
     }
   },
@@ -36,7 +42,8 @@ export const accessibilityContent = {
 • aria-label on the calendar modal and on each date
 • title on the previous and next buttons
 • aria-selected on date cells
-• aria-disabled on disabled dates`
+• aria-disabled on disabled dates
+• role="spinbutton" with the current value on the wheels of the time picker`
       },
       {
         title: 'Screen Reader Announcements',

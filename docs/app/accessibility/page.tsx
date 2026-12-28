@@ -112,6 +112,13 @@ export default function Accessibility() {
                               .calendarNavigation
                           }
                         />
+                        <KeyboardShortcutsCard
+                          title='Wheel Time Picker'
+                          shortcuts={
+                            accessibilityContent[sectionName].keyboardShortcuts
+                              .timeWheel
+                          }
+                        />
                       </div>
                     </div>
                   </div>

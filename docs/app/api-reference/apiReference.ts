@@ -58,6 +58,13 @@ export const sharedProps: Prop[] = [
       'Lets the user select a time too. The Day object then has hour and minute.'
   },
   {
+    name: 'timePickerStyle',
+    type: 'TimePickerStyle',
+    default: "'select'",
+    description:
+      "How the time is selected: with dropdowns ('select') or with scrolling wheels ('wheel'). Needs withTime."
+  },
+  {
     name: 'calendarSystem',
     type: 'CalendarSystem',
     default: "'gregorian'",
@@ -201,7 +208,8 @@ export const sharedProps: Prop[] = [
 
 // How the shared props are grouped on the API Reference page
 export const sharedPropGroups = [
-  { title: 'Value', props: ['initValue', 'onChange', 'type', 'withTime'] },
+  { title: 'Value', props: ['initValue', 'onChange', 'type'] },
+  { title: 'Time', props: ['withTime', 'timePickerStyle'] },
   {
     title: 'Calendar and language',
     props: ['calendarSystem', 'locale', 'weekStart', 'dateFormat']
@@ -423,6 +431,10 @@ export const types: Type[] = [
   {
     name: 'CalendarListStyle',
     definition: "type CalendarListStyle = 'grid' | 'list'"
+  },
+  {
+    name: 'TimePickerStyle',
+    definition: "type TimePickerStyle = 'select' | 'wheel'"
   }
 ]
 

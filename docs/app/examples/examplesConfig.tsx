@@ -1233,6 +1233,18 @@ function App() {
       },
       wrapper: 'picker-container'
     },
+    WheelTimePicker: {
+      title: 'Wheel Time Picker',
+      description: 'Select the time with scrolling wheels',
+      component: 'DtCalendar',
+      props: {
+        withTime: true,
+        timePickerStyle: 'wheel',
+        dateFormat: 'YYYY-MM-DD hh:mm A',
+        initValue: new Date(2024, 11, 25, 14, 30)
+      },
+      wrapper: 'calendar-container'
+    },
     WeekPickerWithTime: {
       title: 'Week Picker with Time',
       description:

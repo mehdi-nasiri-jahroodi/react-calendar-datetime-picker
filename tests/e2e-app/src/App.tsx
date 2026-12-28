@@ -33,6 +33,10 @@ function App() {
   const [calendarDateGregorian, setCalendarDateGregorian] =
     useState<Day | null>(null)
   const [calendarDateJalali, setCalendarDateJalali] = useState<Day | null>(null)
+  const [wheelRange, setWheelRange] = useState<Range | null>({
+    from: { year: 2026, month: 12, day: 9, hour: 9, minute: 30 },
+    to: { year: 2026, month: 12, day: 10, hour: 17, minute: 0 }
+  })
 
   return (
     <div className='e2e-test-app'>
@@ -261,6 +265,32 @@ function App() {
               </span>
             </div>
           )}
+        </section>
+
+        {/* DtCalendar - Wheel time picker */}
+        <section className='test-section' data-testid='wheel-section'>
+          <h2>Wheel Time Picker</h2>
+          <p className='test-description'>
+            DtCalendar range with the wheel time picker.
+          </p>
+          <div className='test-container'>
+            <DtCalendar
+              type='range'
+              initValue={wheelRange}
+              onChange={setWheelRange}
+              withTime
+              timePickerStyle='wheel'
+              dateFormat='YYYY/MM/DD hh:mm A'
+            />
+          </div>
+          <div className='test-container' data-testid='wheel-picker'>
+            <DtPicker
+              withTime
+              showTimeInput
+              timePickerStyle='wheel'
+              dateFormat='YYYY/MM/DD HH:mm'
+            />
+          </div>
         </section>
       </main>
     </div>

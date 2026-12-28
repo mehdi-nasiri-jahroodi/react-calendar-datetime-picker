@@ -26,6 +26,10 @@ export function timeReducer(
   const { day, hour, minute, target } = action.payload
 
   if (context.type === 'single') {
+    // The date can be cleared before a time wheel reports its last change
+    if (!state.selectedValue) {
+      return null
+    }
     const updatedDay = { ...day, hour, minute }
     return {
       state: {
