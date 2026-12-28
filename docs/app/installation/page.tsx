@@ -1,6 +1,6 @@
 'use client'
 
-import { CodeBlock, Breadcrumb, FeatureList, Note } from '../components'
+import { CodeBlock, Breadcrumb, FeatureList } from '../components'
 import { installationContent } from './installationContent'
 
 export default function Installation() {
@@ -43,13 +43,6 @@ export default function Installation() {
           code={installationContent.importStyles.code}
           className='mb-4'
         />
-
-        <Note>
-          <p className='text-sm text-gray-200'>
-            <strong>{installationContent.importStyles.note.title}</strong>{' '}
-            {installationContent.importStyles.note.content}
-          </p>
-        </Note>
 
         <FeatureList
           title='Next Steps'

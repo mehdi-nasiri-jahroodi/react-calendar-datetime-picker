@@ -18,6 +18,13 @@ export const LocaleContent: React.FC = () => {
         selected language. Each locale also configures the text direction (LTR
         or RTL) and number system (Latin or Persian numerals).
       </p>
+      <p className='text-gray-600 dark:text-gray-400'>
+        The locale is only the language. The calendar is set with{' '}
+        <code className='px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 rounded'>
+          calendarSystem
+        </code>
+        . You can combine them freely, for example a Jalali calendar in English.
+      </p>
       <div className='text-gray-600 dark:text-gray-400'>
         <p className='font-semibold mb-2 text-gray-900 dark:text-gray-100'>
           Supported Locales:
@@ -29,8 +36,8 @@ export const LocaleContent: React.FC = () => {
           </li>
           <li>
             <strong>Persian (fa)</strong> - Persian/Farsi locale with Persian
-            numerals, RTL direction, and Persian month/weekday names. Uses
-            Jalali calendar system.
+            numerals, RTL direction, and Persian month/weekday names. Works with
+            both calendar systems. Use a font that supports Persian.
           </li>
           <li>
             <strong>German (de)</strong> - German locale with Latin numbers, LTR

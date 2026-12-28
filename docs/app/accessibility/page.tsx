@@ -1,19 +1,14 @@
 'use client'
 
 import { useState } from 'react'
-import { DtPicker } from '../../../src/components/DtPicker'
-import type { InitValueInput } from '../../../src/types'
+import { DtPicker } from 'react-calendar-datetime-picker'
+import type { InitValueInput } from 'react-calendar-datetime-picker'
 import '../../../src/styles/index.scss'
 import { accessibilityExamples } from './accessibilityConfig'
 import { accessibilityContent } from './accessibilityContent'
 import { ExampleRenderer } from '../components/ExampleRenderer'
 import { CategoryContentDisplay } from '../components/CategoryContentDisplay'
-import {
-  CodeBlock,
-  InfoBox,
-  SectionHeader,
-  KeyboardShortcutsCard
-} from '../components'
+import { CodeBlock, SectionHeader, KeyboardShortcutsCard } from '../components'
 
 // Helper function to convert string to kebab case for IDs
 const toKebabCase = (str: string) =>
@@ -33,17 +28,9 @@ export default function Accessibility() {
         <h1>Accessibility</h1>
 
         <p>
-          React Calendar DateTime Picker is built with accessibility in mind,
-          following WCAG 2.1 guidelines and providing comprehensive keyboard
-          navigation and screen reader support.
+          React Calendar DateTime Picker is built with accessibility in mind. It
+          works with the keyboard and uses ARIA attributes for screen readers.
         </p>
-
-        <InfoBox>
-          <p className='text-sm text-gray-700 dark:text-gray-200'>
-            <strong>✓ WCAG 2.1 AA Compliant</strong> - Full keyboard navigation,
-            ARIA labels, focus management, and screen reader support.
-          </p>
-        </InfoBox>
       </div>
 
       <div className='space-y-16'>
@@ -378,8 +365,7 @@ export default function Accessibility() {
   --calendar-bg: white;
   --calendar-text: black;
   --calendar-border: black;
-  --calendar-selected: black;
-  --calendar-selected-text: white;
+  --calendar-selected-day: black;
 }`}
               />
             </div>

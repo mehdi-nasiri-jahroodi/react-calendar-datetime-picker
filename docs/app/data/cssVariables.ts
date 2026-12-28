@@ -167,13 +167,6 @@ export const cssVariables: CSSVariable[] = [
     description: 'Other month days text color',
     category: 'text'
   },
-  {
-    name: '--calendar-icon-color',
-    lightTheme: '#c9c9c9',
-    darkTheme: '#9ca3af',
-    description: 'Icon color',
-    category: 'text'
-  },
   // Font sizes
   {
     name: '--calendar-header-text-font-size',
@@ -283,20 +276,6 @@ export const cssVariables: CSSVariable[] = [
     lightTheme: '4px',
     darkTheme: '4px',
     description: 'Small border radius',
-    category: 'border-radius'
-  },
-  {
-    name: '--calendar-radius-md',
-    lightTheme: '8px',
-    darkTheme: '8px',
-    description: 'Medium border radius',
-    category: 'border-radius'
-  },
-  {
-    name: '--calendar-radius-lg',
-    lightTheme: '16px',
-    darkTheme: '16px',
-    description: 'Large border radius',
     category: 'border-radius'
   },
   // Grid cell size

@@ -15,6 +15,22 @@ export interface SearchResult extends SearchItem {
 // Navigation pages
 const navigationPages: SearchItem[] = [
   {
+    id: 'dates-and-onchange',
+    title: 'Dates and onChange',
+    description: 'What onChange gives you for a date, a range and more',
+    href: '/understanding-date-values',
+    category: 'page',
+    tags: ['onchange', 'day', 'date', 'range', 'dateformat', 'jsdate']
+  },
+  {
+    id: 'common-tasks',
+    title: 'Common Tasks',
+    description: 'Forms, reset, Next.js, APIs and Jalali conversion',
+    href: '/common-tasks',
+    category: 'page',
+    tags: ['form', 'reset', 'clear', 'next.js', 'use client', 'api', 'styles']
+  },
+  {
     id: 'getting-started',
     title: 'Getting Started',
     description:
@@ -70,15 +86,15 @@ const navigationPages: SearchItem[] = [
     description: 'Accessibility features and best practices',
     href: '/accessibility',
     category: 'page',
-    tags: ['a11y', 'screen reader', 'keyboard', 'wcag']
+    tags: ['a11y', 'screen reader', 'keyboard']
   },
   {
     id: 'migration',
     title: 'Migration Guide',
-    description: 'How to migrate from version 1.x to 2.x',
+    description: 'What is new in version 2, and how to migrate from version 1',
     href: '/migration',
     category: 'page',
-    tags: ['upgrade', 'breaking changes', 'migration']
+    tags: ['upgrade', 'breaking changes', 'migration', 'new', 'v2']
   },
   {
     id: 'types',
@@ -178,7 +194,7 @@ const apiItems: SearchItem[] = [
       id: `type-${type.name}`,
       title: type.name,
       description: type.definition,
-      href: `/types#${anchorId}`,
+      href: `/api-reference#${anchorId}`,
       category: 'api' as const,
       tags
     }
@@ -217,7 +233,7 @@ const exampleItems: SearchItem[] = [
     id: 'customization-custom-button-trigger',
     title: 'Custom Button Trigger',
     description: 'Calendar modal triggered by a custom styled button',
-    href: '/customization#custombuttontrigger',
+    href: '/customization#custom-trigger-elements-custombuttontrigger',
     category: 'example' as const,
     tags: [
       'trigger',
@@ -233,7 +249,7 @@ const exampleItems: SearchItem[] = [
     title: 'Custom Div with Icon',
     description:
       'Calendar triggered by a beautifully styled div element with icon and gradient',
-    href: '/customization#customdivtrigger',
+    href: '/customization#custom-trigger-elements-customdivtrigger',
     category: 'example' as const,
     tags: [
       'trigger',
@@ -250,7 +266,7 @@ const exampleItems: SearchItem[] = [
     title: 'Custom Styled Input',
     description:
       'Date picker with custom styled input field using inline styles',
-    href: '/customization#customstyledinput',
+    href: '/customization#custom-trigger-elements-customstyledinput',
     category: 'example' as const,
     tags: [
       'input',
@@ -274,7 +290,7 @@ const exampleItems: SearchItem[] = [
     id: 'customization-light-theme',
     title: 'Light Theme',
     description: 'Calendar with light theme (default)',
-    href: '/customization#lighttheme',
+    href: '/customization#themes-lighttheme',
     category: 'example' as const,
     tags: [
       'theme',
@@ -289,7 +305,7 @@ const exampleItems: SearchItem[] = [
     id: 'customization-dark-theme',
     title: 'Dark Theme',
     description: 'Calendar with dark theme enabled using the dark prop',
-    href: '/customization#darktheme',
+    href: '/customization#themes-darktheme',
     category: 'example' as const,
     tags: ['theme', 'dark', 'night', 'styling', 'appearance', 'customization']
   },
@@ -298,7 +314,7 @@ const exampleItems: SearchItem[] = [
     title: 'Blue Example',
     description:
       'Calendar customized with blue color scheme using CSS variables',
-    href: '/customization#blue-example',
+    href: '/customization#css-variables-blueexample',
     category: 'example' as const,
     tags: [
       'css',
@@ -315,7 +331,7 @@ const exampleItems: SearchItem[] = [
     title: 'Brown Example',
     description:
       'Calendar customized with brown color scheme using CSS variables',
-    href: '/customization#brown-example',
+    href: '/customization#css-variables-brownexample',
     category: 'example' as const,
     tags: [
       'css',
@@ -332,7 +348,7 @@ const exampleItems: SearchItem[] = [
     title: 'Smaller Calendar Example',
     description:
       'Demonstrates how to create a smaller, more compact calendar using CSS variables',
-    href: '/customization#smaller-calendar-example',
+    href: '/customization#css-variables-smallercalendarexample',
     category: 'example' as const,
     tags: [
       'css',
@@ -349,7 +365,7 @@ const exampleItems: SearchItem[] = [
     title: 'Larger Calendar Example',
     description:
       'Shows how to create a larger calendar with bigger elements using CSS variables',
-    href: '/customization#larger-calendar-example',
+    href: '/customization#css-variables-largercalendarexample',
     category: 'example' as const,
     tags: [
       'css',
@@ -365,49 +381,15 @@ const exampleItems: SearchItem[] = [
     id: 'customization-custom-arrow-icons',
     title: 'Custom Arrow Icons',
     description: 'Calendar with custom arrow icons for navigation',
-    href: '/customization#customarrowicons',
+    href: '/customization#custom-icons-customicons',
     category: 'example' as const,
     tags: ['icons', 'arrows', 'navigation', 'customization', 'styling']
-  },
-  {
-    id: 'customization-french-localization',
-    title: 'French Month and Weekday Names',
-    description:
-      'Calendar with French month and weekday names - example of localization using customization prop',
-    href: '/customization#custommonthandweekdaynames',
-    category: 'example' as const,
-    tags: [
-      'french',
-      'localization',
-      'i18n',
-      'language',
-      'months',
-      'weekdays',
-      'customization'
-    ]
-  },
-  {
-    id: 'customization-spanish-localization',
-    title: 'Spanish Month and Weekday Names',
-    description:
-      'Calendar with Spanish month and weekday names - example of localization using customization prop',
-    href: '/customization#customnamesspanish',
-    category: 'example' as const,
-    tags: [
-      'spanish',
-      'localization',
-      'i18n',
-      'language',
-      'months',
-      'weekdays',
-      'customization'
-    ]
   },
   {
     id: 'customization-custom-preset-labels',
     title: 'Custom Preset Labels',
     description: 'Date range picker with custom labels for preset date ranges',
-    href: '/customization#preset-ranges',
+    href: '/internationalization#preset-ranges',
     category: 'example' as const,
     tags: ['preset', 'ranges', 'labels', 'customization', 'date', 'range']
   }

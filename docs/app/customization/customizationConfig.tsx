@@ -109,10 +109,11 @@ export const customizationExamples: CustomizationExamplesConfig = {
       },
       wrapper: 'calendar-container',
       customCode: `import { DtPicker } from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
 import React, { useState } from 'react'
 
 function App() {
-  const [date, setDate] = useState(null)
+  const [date, setDate] = useState<Day | null>(null)
 
   return (
     <DtPicker
@@ -185,10 +186,11 @@ function App() {
       },
       wrapper: 'calendar-container',
       customCode: `import { DtPicker } from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
 import React, { useState } from 'react'
 
 function App() {
-  const [date, setDate] = useState(null)
+  const [date, setDate] = useState<Day | null>(null)
 
   return (
     <DtPicker
@@ -239,10 +241,11 @@ function App() {
         calendarSystem: 'gregorian'
       },
       customCode: `import { DtPicker, dayToString } from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
 import React, { useState } from 'react'
 
 function App() {
-  const [date, setDate] = useState(null)
+  const [date, setDate] = useState<Day | null>(null)
 
   return (
     <DtPicker
@@ -287,7 +290,11 @@ function App() {
 import React, { useState, useCallback } from 'react'
 import type { Day } from 'react-calendar-datetime-picker'
 
-function InputWithIconTrigger({ onChange, ...props }) {
+function InputWithIconTrigger({
+  onChange
+}: {
+  onChange?: (date: Day | null) => void
+}) {
   const [selectedDate, setSelectedDate] = useState<Day | null>(null)
   const [inputValue, setInputValue] = useState<string>('')
 
@@ -387,7 +394,7 @@ function InputWithIconTrigger({ onChange, ...props }) {
         title: 'Key Points',
         items: [
           '• <strong>Editable Input:</strong> Users can type dates directly in the input field',
-          '• <strong>Automatic Parsing:</strong> Uses <code><a href="/react-calendar-datetime-picker/utilities/#parseandvalidatedate" class="text-blue-600 dark:text-blue-400 hover:underline">parseAndValidateDate</a></code> to parse and validate date strings in one step',
+          '• <strong>Automatic Parsing:</strong> Uses <code><a href="/react-calendar-datetime-picker/utilities/#parseAndValidateDate" class="text-blue-600 dark:text-blue-400 hover:underline">parseAndValidateDate</a></code> to parse and validate date strings in one step',
           "• <strong>Date Validation:</strong> Validates dates in three steps: 1) Parses the date string format, 2) Checks if the year is within the calendar's year range (Gregorian: 1900 to current year + 30, Jalali: 1300 to current year + 30), 3) Validates the date structure (month and day validity)",
           "• <strong>Year Range Validation:</strong> Dates with years outside the calendar's supported range will return an error with code <code>YEAR_OUT_OF_RANGE</code>",
           '• <strong>Icon Trigger:</strong> Clicking the icon opens the calendar modal',
@@ -407,17 +414,20 @@ function InputWithIconTrigger({ onChange, ...props }) {
       wrapper: 'calendar-container',
       customComponent: ReactHookFormExample,
       customCode: `import { DtPicker, dayToString } from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
 import { useForm, Controller } from 'react-hook-form'
 import React from 'react'
 
+type FormValues = { birthDate: Day | null }
+
 function App() {
-  const { control, handleSubmit } = useForm({
+  const { control, handleSubmit } = useForm<FormValues>({
     defaultValues: {
       birthDate: null
     }
   })
 
-  const onSubmit = (data) => {
+  const onSubmit = (data: FormValues) => {
     console.log('Form data:', data)
   }
 
@@ -497,7 +507,7 @@ function App() {
           📅 Select Date
         </button>
       }
-      onChange={setDate}
+      onChange={(date) => console.log(date)}
     />
   )
 }`
@@ -508,28 +518,40 @@ function App() {
       component: 'DtPicker',
       props: {},
       codeOnly: true,
-      customCode: `// React Hook Form Integration
-import { Controller } from 'react-hook-form'
+      customCode: `import { Controller } from 'react-hook-form'
+import type { Control } from 'react-hook-form'
+import { DtPicker, dayToString } from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
 
-<Controller
-  name="birthDate"
-  control={control}
-  render={({ field }) => (
-    <DtPicker
-      {...field}
-      triggerElement={
-        <input
-          placeholder="Birth date"
-          style={{
-            padding: '8px',
-            border: '1px solid #ccc',
-            borderRadius: '4px'
-          }}
+type FormValues = { birthDate: Day | null }
+
+// Pass the control you get from useForm<FormValues>()
+function BirthDateField({ control }: { control: Control<FormValues> }) {
+  return (
+    <Controller
+      name="birthDate"
+      control={control}
+      render={({ field }) => (
+        <DtPicker
+          initValue={field.value}
+          onChange={(date) => field.onChange(date)}
+          triggerElement={
+            <input
+              readOnly
+              value={field.value ? dayToString(field.value) : ''}
+              placeholder="Birth date"
+              style={{
+                padding: '8px',
+                border: '1px solid #ccc',
+                borderRadius: '4px'
+              }}
+            />
+          }
         />
-      }
+      )}
     />
-  )}
-/>`
+  )
+}`
     }
   },
   Themes: {
@@ -575,22 +597,24 @@ import { Controller } from 'react-hook-form'
         todayBtn: true
       },
       wrapper: 'calendar-container',
-      customCode: `import { DtPicker } from 'react-calendar-datetime-picker'
+      customCode: `import React, { useState } from 'react'
+import { DtPicker } from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
 
 // Custom navigation icons (for both DtCalendar and DtPicker)
-const CustomPrevIcon = ({ className }) => (
+const CustomPrevIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 20 20" fill="currentColor">
     <path d="M10 5L5 10L10 15M15 5L10 10L15 15" />
   </svg>
 )
 
-const CustomNextIcon = ({ className }) => (
+const CustomNextIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 20 20" fill="currentColor">
     <path d="M10 5L15 10L10 15M5 5L10 10L5 15" />
   </svg>
 )
 
-const CustomCalendarIcon = ({ className }) => (
+const CustomCalendarIcon = ({ className }: { className?: string }) => (
   <svg
     className={className}
     width="18"
@@ -609,7 +633,7 @@ const CustomCalendarIcon = ({ className }) => (
 )
 
 function App() {
-  const [date, setDate] = useState(null)
+  const [date, setDate] = useState<Day | null>(null)
   
   return (
     <DtPicker
@@ -641,10 +665,11 @@ function App() {
       },
       wrapper: 'calendar-container',
       customCode: `import { DtCalendar } from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
 import React, { useState } from 'react'
 
 function App() {
-  const [date, setDate] = useState(null)
+  const [date, setDate] = useState<Day | null>(null)
 
   return (
     <DtCalendar
@@ -684,10 +709,11 @@ function App() {
       },
       wrapper: 'calendar-container',
       customCode: `import { DtCalendar } from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
 import React, { useState } from 'react'
 
 function App() {
-  const [date, setDate] = useState(null)
+  const [date, setDate] = useState<Day | null>(null)
 
   return (
     <DtCalendar
@@ -706,7 +732,6 @@ function App() {
   /* Using warmer dark brown tones - visually very distinct from default cool gray (#1f2937) */
   --calendar-bg: #2c1810;
   --calendar-bg-hover: #3d2418;
-  --calendar-bg-selected: #2c1810;
   --calendar-header-bg: #2c1810;
   --calendar-border: #4a2e1f;
 }`
@@ -723,10 +748,11 @@ function App() {
       },
       wrapper: 'calendar-container',
       customCode: `import { DtCalendar } from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
 import React, { useState } from 'react'
 
 function App() {
-  const [date, setDate] = useState(null)
+  const [date, setDate] = useState<Day | null>(null)
 
   return (
     <DtCalendar
@@ -759,10 +785,11 @@ function App() {
       },
       wrapper: 'calendar-container',
       customCode: `import { DtCalendar } from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
 import React, { useState } from 'react'
 
 function App() {
-  const [date, setDate] = useState(null)
+  const [date, setDate] = useState<Day | null>(null)
 
   return (
     <DtCalendar
@@ -795,10 +822,11 @@ function App() {
       },
       wrapper: 'calendar-container',
       customCode: `import { DtCalendar } from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
 import React, { useState } from 'react'
 
 function App() {
-  const [date, setDate] = useState(null)
+  const [date, setDate] = useState<Day | null>(null)
 
   return (
     <DtCalendar
@@ -822,10 +850,11 @@ function App() {
       },
       wrapper: 'calendar-container',
       customCode: `import { DtCalendar } from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
 import React, { useState } from 'react'
 
 function App() {
-  const [date, setDate] = useState(null)
+  const [date, setDate] = useState<Day | null>(null)
 
   return (
     <DtCalendar

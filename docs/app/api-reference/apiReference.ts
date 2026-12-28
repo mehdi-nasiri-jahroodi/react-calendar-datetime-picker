@@ -33,69 +33,89 @@ export const sharedProps: Prop[] = [
     name: 'initValue',
     type: 'InitValueInput',
     default: 'undefined',
-    description: 'Initial value for the calendar/picker'
+    description:
+      'The selected date. Accepts a Day, a Date, a string or a timestamp. Pass a new value to change the selection, or null to clear it.'
   },
   {
     name: 'onChange',
-    type: '(date: unknown) => void',
+    type: '(value: Day | Range | Multi | null, jsDate?: Date | RangeDate | Date[] | null, formattedString?: string | null) => void',
     default: 'undefined',
     description:
-      'Callback function called when the final date value changes. Receives the calculated value based on type: Day for single, Range for range/week, or Multi (Day[]) for multi. Fires AFTER onDateSelect. Use this to update your application state with the final selected value.'
+      'Runs when the selected value changes. Gives you the value (Day for single, Range for range and week, Day[] for multi), the same value as a JavaScript Date in local time, and as formatted text. For a range it runs after each click: after the first click, to is null.'
   },
   {
     name: 'type',
     type: 'CalendarType',
     default: "'single'",
-    description: 'Calendar selection type'
+    description:
+      "What the user can select: one date ('single'), a range ('range'), several dates ('multi') or a full week ('week')."
   },
   {
     name: 'withTime',
     type: 'boolean',
     default: 'false',
-    description: 'Enable time selection'
+    description:
+      'Lets the user select a time too. The Day object then has hour and minute.'
   },
   {
     name: 'calendarSystem',
     type: 'CalendarSystem',
     default: "'gregorian'",
     description:
-      'Calendar system: "gregorian" or "jalali". Also accepts shorthand aliases: "ge" for "gregorian", "ja" for "jalali"'
+      'Which calendar is used: "gregorian" (or "ge") or "jalali" (or "ja"). The language is set with locale.'
+  },
+  {
+    name: 'locale',
+    type: 'CalendarUILocale',
+    default: "'en' ('fa' for Jalali)",
+    description:
+      'Language of the calendar: "en", "fa", "de", "es", "fr" or "ko". It also sets the text direction and the numerals. It does not change the calendar system.'
+  },
+  {
+    name: 'weekStart',
+    type: '0 | 1 | 2 | 3 | 4 | 5 | 6',
+    default: '0 (6 for Jalali)',
+    description: 'First day of the week, from 0 (Sunday) to 6 (Saturday)'
   },
   {
     name: 'showWeekend',
     type: 'boolean',
     default: 'false',
-    description: 'Show weekend highlighting'
+    description:
+      'Shows weekend days in another color: Saturday and Sunday, or Thursday and Friday for Jalali.'
   },
   {
     name: 'todayBtn',
     type: 'boolean',
     default: 'false',
-    description: 'Show today button'
+    description:
+      'Show a button that goes to the current month. It does not select today.'
   },
   {
     name: 'presetRanges',
     type: 'PresetRangesConfig',
     default: 'undefined',
-    description: 'Preset range buttons configuration'
+    description:
+      "Buttons for common ranges, such as the last 7 days. Only for type='range'."
   },
   {
     name: 'constraints',
     type: 'CalendarConstraintsInput',
     default: 'undefined',
-    description: 'Date constraints'
+    description:
+      'Limits what can be selected: minDate, maxDate, disabledDates and isDateDisabled.'
   },
   {
     name: 'calenderModalClass',
     type: 'string',
     default: 'undefined',
-    description: 'Custom CSS class for calendar modal'
+    description: 'CSS class of the calendar. Use it to override CSS variables.'
   },
   {
     name: 'customization',
     type: 'CalendarCustomization',
     default: 'undefined',
-    description: 'Customization options'
+    description: 'Your own CSS classes, icons and texts.'
   },
   {
     name: 'numberOfMonths',
@@ -108,70 +128,109 @@ export const sharedProps: Prop[] = [
     name: 'yearListStyle',
     type: "'grid' | 'list'",
     default: "'grid'",
-    description: 'Year list style for year selection view'
+    description: 'Shows the years as a grid or as a list.'
   },
   {
     name: 'dark',
     type: 'boolean',
     default: 'false',
-    description: 'Enable dark theme'
+    description:
+      'Uses the dark theme. It does not follow the system theme by itself.'
   },
   {
     name: 'onDateSelect',
     type: '(day: Day) => void',
     default: 'undefined',
     description:
-      'Callback fired immediately when a date is clicked. Receives the raw Day object that was clicked. Fires BEFORE onChange. Use this to track individual date clicks or intercept before the final value is calculated. Note: For range/multi types, this fires for each individual date click, while onChange receives the final calculated range/array.'
+      'Runs when a day is clicked, before onChange. Gives you only the clicked day. For the full range or list, use onChange.'
   },
   {
     name: 'onMonthSelect',
     type: '(month: number) => void',
     default: 'undefined',
-    description: 'Callback when a month is selected in month view'
+    description:
+      'Runs when a month is selected in the month view. Gives you a number from 1 to 12.'
   },
   {
     name: 'onYearSelect',
     type: '(year: number) => void',
     default: 'undefined',
-    description: 'Callback when a year is selected in year view'
+    description: 'Runs when a year is selected in the year view.'
   },
   {
     name: 'onViewChange',
     type: "(view: 'calendar' | 'months' | 'years') => void",
     default: 'undefined',
-    description: 'Callback when the view changes (calendar, months, or years)'
+    description: 'Runs when the view changes between days, months and years.'
   },
   {
     name: 'onMonthNavigate',
     type: "(direction: 'prev' | 'next') => void",
     default: 'undefined',
-    description: 'Callback when navigating between months'
+    description:
+      'Runs when the user goes to the previous or next month: with the buttons, Page Up/Down, Ctrl + Left/Right, or the arrow keys at the end of a month.'
   },
   {
     name: 'onGoToToday',
     type: '() => void',
     default: 'undefined',
-    description: 'Callback when the "Today" button is clicked'
+    description:
+      'Runs when the Today button is clicked or the T key is pressed.'
   },
   {
     name: 'enlargeSelectedDay',
     type: 'boolean',
     default: 'true',
-    description: 'Enlarge selected day text in the calendar grid'
+    description: 'Shows the number of the selected day larger.'
   },
   {
     name: 'dateFormat',
     type: 'string',
     default: 'undefined',
     description:
-      'Custom date format string for displaying dates in the input field. Supports custom separators and order. Examples: "DD/MM/YYYY", "MM-DD-YYYY", "YYYY년 MM월 DD일". Default format is YYYY/MM/DD when not specified. Strings in initValue are read with this format too. Other strings need a clear order, such as YYYY-MM-DD.'
+      'Format of the text in the input and in onChange, such as "DD/MM/YYYY". The default is YYYY/MM/DD. Strings in initValue are read with this format too. Other strings need a clear order, such as YYYY-MM-DD.'
   },
   {
     name: 'onError',
     type: '(errors: CalendarError[]) => void',
     default: 'undefined',
     description:
-      'Callback function called when normalization or constraint errors occur. Receives an array of error objects describing what failed (e.g., invalid initValue, invalid constraints). An initValue that the constraints do not allow is not shown and is reported with type "validation". This includes a week with a disabled day.'
+      'Runs when initValue or constraints are invalid, such as 30 February, or when initValue is outside the constraints. Such a value is not shown. Gives you a list of errors with field, value and message.'
+  }
+]
+
+// How the shared props are grouped on the API Reference page
+export const sharedPropGroups = [
+  { title: 'Value', props: ['initValue', 'onChange', 'type', 'withTime'] },
+  {
+    title: 'Calendar and language',
+    props: ['calendarSystem', 'locale', 'weekStart', 'dateFormat']
+  },
+  { title: 'Limits and errors', props: ['constraints', 'onError'] },
+  {
+    title: 'Display',
+    props: [
+      'dark',
+      'numberOfMonths',
+      'todayBtn',
+      'presetRanges',
+      'showWeekend',
+      'yearListStyle',
+      'enlargeSelectedDay',
+      'calenderModalClass',
+      'customization'
+    ]
+  },
+  {
+    title: 'Events',
+    props: [
+      'onDateSelect',
+      'onMonthSelect',
+      'onYearSelect',
+      'onViewChange',
+      'onMonthNavigate',
+      'onGoToToday'
+    ]
   }
 ]
 
@@ -181,66 +240,64 @@ export const dtPickerOnlyProps: Prop[] = [
     name: 'showTimeInput',
     type: 'boolean',
     default: 'false',
-    description: 'Show time in input field'
+    description: 'Shows the time in the input. Needs withTime.'
   },
   {
     name: 'clearBtn',
     type: 'boolean',
     default: 'false',
-    description: 'Show clear button'
+    description: 'Shows a button in the input that clears the date.'
   },
   {
     name: 'isRequired',
     type: 'boolean',
     default: 'false',
     description:
-      'Make input required, so a form cannot be submitted without a date. Has no effect with triggerElement.'
+      'A form cannot be submitted without a date. Has no effect with triggerElement.'
   },
   {
     name: 'isDisabled',
     type: 'boolean',
     default: 'false',
-    description: 'Disable the picker'
+    description: 'The picker cannot be opened or changed.'
   },
   {
     name: 'placeholder',
     type: 'string',
     default: "'Select date'",
-    description: 'Placeholder text. The default is translated to the locale'
+    description: 'Text in the empty input. The default is translated.'
   },
   {
     name: 'inputClass',
     type: 'string',
     default: 'undefined',
-    description: 'Custom CSS class for input'
+    description: 'CSS class of the element around the input.'
   },
   {
     name: 'autoClose',
     type: 'boolean',
     default: 'true, or false with withTime',
     description:
-      'Auto-close calendar after a day is selected. Changing the time never closes it.'
+      'Closes the calendar after a day is selected. Changing the time never closes it.'
   },
   {
     name: 'inputId',
     type: 'string',
     default: 'undefined',
-    description:
-      'Input element ID. Use it in the htmlFor of a label to name the input for screen readers.'
+    description: 'The id of the input. Use it in the htmlFor of a label.'
   },
   {
     name: 'triggerElement',
     type: 'ReactNode',
     default: 'undefined',
     description:
-      'Custom trigger element to replace the default input field. When provided, the input field will not be rendered. Useful for custom buttons, divs, or other elements.'
+      'Your own element that opens the calendar, such as a button. It replaces the input.'
   },
   {
     name: 'triggerClass',
     type: 'string',
     default: 'undefined',
-    description:
-      'Custom CSS class for trigger wrapper when using custom trigger element'
+    description: 'CSS class of the element around triggerElement.'
   }
 ]
 
@@ -251,7 +308,7 @@ export const dtCalendarOnlyProps: Prop[] = [
     type: '(date: Day | Range | Multi | null) => void',
     default: 'undefined',
     description:
-      'Callback that runs when calendar value changes (requires initValue)'
+      'Runs when the value changes, like onChange, but only if initValue is set.'
   }
 ]
 
@@ -298,7 +355,7 @@ export const types: Type[] = [
     name: 'Range',
     definition: `interface Range {
   from: Day
-  to: Day
+  to: Day | null // null while only the start is picked
 }`
   },
   {
@@ -328,10 +385,30 @@ export const types: Type[] = [
 }`
   },
   {
+    name: 'CalendarUILocale',
+    definition:
+      "type CalendarUILocale = 'en' | 'fa' | 'de' | 'es' | 'fr' | 'ko'"
+  },
+  {
+    name: 'RangeDate',
+    definition: `interface RangeDate {
+  from: Date | null
+  to: Date | null
+}`
+  },
+  {
+    name: 'ValidationResult',
+    definition: `interface ValidationResult<T> {
+  success: boolean
+  data?: T // Only when success is true
+  error?: { code: string; message: string; details?: unknown }
+}`
+  },
+  {
     name: 'CalendarLabels',
     definition: `interface CalendarLabels {
-  nextMonth?: string
-  previousMonth?: string
+  nextMonth?: string // Title of the next button
+  previousMonth?: string // Title of the previous button
 }`
   },
   {
@@ -340,7 +417,7 @@ export const types: Type[] = [
   classes?: CalendarClasses
   icons?: CalendarIcons
   labels?: CalendarLabels
-  translations?: Partial<CalendarTranslations>
+  translations?: CalendarTranslationsInput
 }`
   },
   {
@@ -354,19 +431,41 @@ export const utilityCategories: UtilityCategory[] = [
     name: 'Date Conversion',
     utilities: [
       {
+        name: 'getToday',
+        signature: 'getToday(calendarSystem: CalendarLocale): Day',
+        description: "Today's date"
+      },
+      {
+        name: 'convertToJalali',
+        signature: 'convertToJalali(date: Day): Day',
+        description: 'Convert a Gregorian date to Jalali'
+      },
+      {
+        name: 'convertToGregorian',
+        signature: 'convertToGregorian(date: Day): Day',
+        description: 'Convert a Jalali date to Gregorian'
+      },
+      {
         name: 'gregorianToJalali',
         signature: 'gregorianToJalali(date: Day): Day',
-        description: 'Convert Gregorian to Jalali date'
+        description: 'Same as convertToJalali'
       },
       {
         name: 'jalaliToGregorian',
         signature: 'jalaliToGregorian(date: Day): Day',
-        description: 'Convert Jalali to Gregorian date'
+        description: 'Same as convertToGregorian'
       },
       {
-        name: 'getToday',
-        signature: 'getToday(locale?: CalendarLocale): Day',
-        description: "Get today's date"
+        name: 'convertToFa',
+        signature: 'convertToFa(date: Day, divider?: string): string',
+        description:
+          'Convert a Gregorian date to Jalali text, such as 1403/10/05'
+      },
+      {
+        name: 'convertToEn',
+        signature: 'convertToEn(date: Day, divider?: string): string',
+        description:
+          'Convert a Jalali date to Gregorian text, such as 2024/12/25'
       }
     ]
   },
@@ -376,26 +475,59 @@ export const utilityCategories: UtilityCategory[] = [
       {
         name: 'isBefore',
         signature:
-          'isBefore(date: Day, compareDate: Day, locale?: CalendarLocale): boolean',
-        description: ''
+          'isBefore(date1: Day, date2: Day, calendarSystem?: CalendarLocale): boolean',
+        description: 'True if date1 is before date2'
       },
       {
         name: 'isAfter',
         signature:
-          'isAfter(date: Day, compareDate: Day, locale?: CalendarLocale): boolean',
-        description: ''
+          'isAfter(date1: Day, date2: Day, calendarSystem?: CalendarLocale): boolean',
+        description: 'True if date1 is after date2'
       },
       {
         name: 'isSameDay',
         signature:
-          'isSameDay(date: Day, compareDate: Day, locale?: CalendarLocale): boolean',
-        description: ''
+          'isSameDay(date1: Day, date2: Day, calendarSystem?: CalendarLocale): boolean',
+        description: 'True if both are the same day'
+      },
+      {
+        name: 'isSameMonth',
+        signature: 'isSameMonth(date1: Day, date2: Day): boolean',
+        description: 'True if both are in the same month and year'
+      },
+      {
+        name: 'isSameYear',
+        signature: 'isSameYear(date1: Day, date2: Day): boolean',
+        description: 'True if both are in the same year'
       },
       {
         name: 'isBetween',
         signature:
-          'isBetween(date: Day, startDate: Day, endDate: Day, locale?: CalendarLocale): boolean',
-        description: ''
+          'isBetween(date: Day, start: Day, end: Day, calendarSystem?: CalendarLocale): boolean',
+        description: 'True if the date is between start and end, including both'
+      },
+      {
+        name: 'isLeapYear',
+        signature:
+          'isLeapYear(year: number, calendarSystem?: CalendarLocale): boolean',
+        description: 'True if the year is a leap year'
+      },
+      {
+        name: 'getDifferenceInDays',
+        signature:
+          'getDifferenceInDays(date1: Day, date2: Day, calendarSystem?: CalendarLocale): number',
+        description: 'Days from date2 to date1. Positive if date1 is later'
+      },
+      {
+        name: 'getDifferenceInMonths',
+        signature: 'getDifferenceInMonths(date1: Day, date2: Day): number',
+        description:
+          'Months from date2 to date1. Only compares year and month, not the day'
+      },
+      {
+        name: 'getDifferenceInYears',
+        signature: 'getDifferenceInYears(date1: Day, date2: Day): number',
+        description: 'Full years from date2 to date1, such as an age'
       }
     ]
   },
@@ -405,59 +537,165 @@ export const utilityCategories: UtilityCategory[] = [
       {
         name: 'addDays',
         signature:
-          'addDays(date: Day, days: number, locale?: CalendarLocale): Day',
-        description: ''
+          'addDays(date: Day, days: number, calendarSystem?: CalendarLocale): Day',
+        description: 'Add days'
       },
       {
         name: 'addMonths',
         signature:
-          'addMonths(date: Day, months: number, locale?: CalendarLocale): Day',
-        description: ''
+          'addMonths(date: Day, months: number, calendarSystem?: CalendarLocale): Day',
+        description: 'Add months'
       },
       {
         name: 'addYears',
         signature:
-          'addYears(date: Day, years: number, locale?: CalendarLocale): Day',
-        description: ''
+          'addYears(date: Day, years: number, calendarSystem?: CalendarLocale): Day',
+        description: 'Add years'
       },
       {
         name: 'subtractDays',
         signature:
-          'subtractDays(date: Day, days: number, locale?: CalendarLocale): Day',
-        description: ''
+          'subtractDays(date: Day, days: number, calendarSystem?: CalendarLocale): Day',
+        description: 'Subtract days'
       },
       {
         name: 'subtractMonths',
         signature:
-          'subtractMonths(date: Day, months: number, locale?: CalendarLocale): Day',
-        description: ''
+          'subtractMonths(date: Day, months: number, calendarSystem?: CalendarLocale): Day',
+        description: 'Subtract months'
       },
       {
         name: 'subtractYears',
         signature:
-          'subtractYears(date: Day, years: number, locale?: CalendarLocale): Day',
-        description: ''
+          'subtractYears(date: Day, years: number, calendarSystem?: CalendarLocale): Day',
+        description: 'Subtract years'
       }
     ]
   },
   {
-    name: 'Formatting',
+    name: 'Start and End',
     utilities: [
       {
-        name: 'formatDateForInput',
-        signature:
-          'formatDateForInput(date: Day | null, format?: string): string',
-        description: ''
+        name: 'startOfDay',
+        signature: 'startOfDay(date: Day): Day',
+        description: 'The date at 00:00'
       },
+      {
+        name: 'endOfDay',
+        signature: 'endOfDay(date: Day): Day',
+        description: 'The date at 23:59'
+      },
+      {
+        name: 'getStartOfWeek',
+        signature:
+          'getStartOfWeek(date: Day, weekStart: number, calendarSystem?: CalendarLocale): Day',
+        description:
+          'First day of the week. weekStart is 0 (Sunday) to 6 (Saturday)'
+      },
+      {
+        name: 'getEndOfWeek',
+        signature:
+          'getEndOfWeek(date: Day, weekStart: number, calendarSystem?: CalendarLocale): Day',
+        description:
+          'Last day of the week. weekStart is 0 (Sunday) to 6 (Saturday)'
+      },
+      {
+        name: 'startOfMonth',
+        signature: 'startOfMonth(date: Day): Day',
+        description: 'First day of the month'
+      },
+      {
+        name: 'endOfMonth',
+        signature:
+          'endOfMonth(date: Day, calendarSystem?: CalendarLocale): Day',
+        description: 'Last day of the month'
+      },
+      {
+        name: 'startOfYear',
+        signature: 'startOfYear(date: Day): Day',
+        description: 'First day of the year'
+      },
+      {
+        name: 'endOfYear',
+        signature: 'endOfYear(date: Day, calendarSystem?: CalendarLocale): Day',
+        description: 'Last day of the year'
+      },
+      {
+        name: 'getDaysInRange',
+        signature:
+          'getDaysInRange(range: Range, calendarSystem?: CalendarLocale): Day[]',
+        description: 'All days of a range, including the first and last'
+      }
+    ]
+  },
+  {
+    name: 'Validation',
+    utilities: [
+      {
+        name: 'isValidDay',
+        signature:
+          'isValidDay(date: Day, calendarSystem: CalendarLocale): boolean',
+        description: 'True if the date exists in the calendar'
+      },
+      {
+        name: 'validateDay',
+        signature:
+          'validateDay(date: unknown, calendarSystem: CalendarLocale): ValidationResult<Day>',
+        description: 'Like isValidDay, but also tells you what is wrong'
+      },
+      {
+        name: 'isDateInRange',
+        signature:
+          'isDateInRange(date: Day, minDate?: Day, maxDate?: Day, calendarSystem?: CalendarLocale): boolean',
+        description:
+          'True if the date is between minDate and maxDate, including both'
+      },
+      {
+        name: 'isDateSelectable',
+        signature:
+          'isDateSelectable(date: Day, options: { minDate?: Day; maxDate?: Day; disabledDates?: Day[]; isDateDisabled?: (date: Day) => boolean; calendarSystem?: CalendarLocale }): boolean',
+        description: 'True if a user could select the date with these limits'
+      }
+    ]
+  },
+  {
+    name: 'Parsing and Formatting',
+    utilities: [
       {
         name: 'dayToString',
         signature: 'dayToString(date: Day, divider?: string): string',
-        description: ''
+        description:
+          'Date as text, such as 2025/12/25. The default divider is /'
+      },
+      {
+        name: 'formatDateForInput',
+        signature:
+          "formatDateForInput(value: Day | Range | Multi | Week | null, numberSystem: 'latin' | 'persian', type: CalendarType, showTime?: boolean, fromLabel?: string, toLabel?: string, dateFormat?: string): string",
+        description: 'The text that DtPicker shows in its input'
       },
       {
         name: 'toPersianNumeral',
-        signature: 'toPersianNumeral(num: number): string',
-        description: ''
+        signature: 'toPersianNumeral(num: number | string): string',
+        description: 'Convert digits to Persian numerals'
+      },
+      {
+        name: 'parseDateString',
+        signature:
+          'parseDateString(dateString: string, calendarSystem: CalendarLocale, dateFormat?: string): Day | null',
+        description: 'Read a date from text. Returns null if it cannot be read'
+      },
+      {
+        name: 'parseAndValidateDate',
+        signature:
+          'parseAndValidateDate(dateString: string, calendarSystem: CalendarLocale, dateFormat?: string): ValidationResult<Day>',
+        description:
+          'Like parseDateString, but also checks that the date exists and that the calendar can show the year. Without dateFormat it reads YYYY/MM/DD with /, - or . between the parts'
+      },
+      {
+        name: 'normalizeInitValue',
+        signature:
+          'normalizeInitValue(value: unknown, calendarSystem: CalendarLocale, type: CalendarType): Day | Range | Multi | Week | null',
+        description: 'Convert any value that initValue accepts to Day objects'
       }
     ]
   }

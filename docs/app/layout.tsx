@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: '%s | React Calendar DateTime Picker'
   },
   description:
-    'A modern, fast and small calendar for React with comprehensive support for Gregorian and Jalali (Persian) calendar systems. Features single date, date range, multi-date, and week selection modes with full TypeScript support.',
+    'A date and time picker for React, with Gregorian and Jalali (Persian) calendars. Select a single date, a range, multiple dates or a week.',
   keywords: [
     'react',
     'calendar',

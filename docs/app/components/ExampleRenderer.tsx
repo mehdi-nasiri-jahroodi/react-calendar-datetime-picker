@@ -5,7 +5,7 @@ import { DtPicker, DtCalendar } from 'react-calendar-datetime-picker'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism'
 import type { ExampleConfig } from '../examples/examplesConfig'
-import type { InitValueInput, RangeDate } from '../../../src/types'
+import type { InitValueInput, RangeDate } from 'react-calendar-datetime-picker'
 import { useTheme } from '../contexts/ThemeContext'
 import { Note } from './Note'
 
@@ -14,6 +14,23 @@ interface ExampleRendererProps {
   exampleKey: string
   category?: string
   showFullOutput?: boolean
+}
+
+// Write a date value the way a user would write it in code
+const toCode = (value: unknown): string => {
+  if (value instanceof Date) {
+    const parts = [value.getFullYear(), value.getMonth(), value.getDate()]
+    if (value.getHours() || value.getMinutes()) {
+      parts.push(value.getHours(), value.getMinutes())
+    }
+    return `new Date(${parts.join(', ')})`
+  }
+  if (Array.isArray(value)) return `[${value.map(toCode).join(', ')}]`
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value).map(([k, v]) => `${k}: ${toCode(v)}`)
+    return `{ ${entries.join(', ')} }`
+  }
+  return JSON.stringify(value)
 }
 
 export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
@@ -126,8 +143,12 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
   // Ensure locale is set for proper translations (needed for formatted string generation)
   // This ensures useCalendarSetup generates translations which are needed for formatting
   if (!componentProps.locale) {
-    // Default to 'en' if not specified, so translations are generated
-    componentProps.locale = 'en'
+    // Same defaults as the library, so the preview matches the shown code
+    componentProps.locale = ['jalali', 'ja'].includes(
+      componentProps.calendarSystem as string
+    )
+      ? 'fa'
+      : 'en'
   }
 
   // Get the component's type prop to create a properly typed onChange
@@ -760,6 +781,10 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
 
                 // Helper function to safely stringify values
                 const safeStringify = (val: unknown, key: string): string => {
+                  if (key === 'initValue') {
+                    return `      initValue={${toCode(val)}}`
+                  }
+
                   // Check if it's a React element
                   if (React.isValidElement(val)) {
                     // For triggerElement, provide a helpful placeholder
@@ -825,7 +850,6 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
                 }
 
                 const propsCode = Object.entries(config.props || {})
-                  .filter(([key]) => key !== 'initValue')
                   .map(([key, value]) => {
                     // Use custom constraintsCode if available
                     if (key === 'constraints' && config.constraintsCode) {
@@ -838,23 +862,27 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
 
                 // Use showFullOutput prop to determine if we should show three-parameter onChange
                 const onChangeCode = showFullOutput
-                  ? `      onChange={(normalizedValue, jsDate, formattedString) => {
-        setDate(normalizedValue)
+                  ? `      onChange={(value, jsDate, formattedString) => {
+        setDate(value)
         // jsDate: JavaScript Date (always Gregorian, local time)
         // formattedString: Formatted string based on dateFormat
-        console.log('Normalized:', normalizedValue)
+        console.log('Value:', value)
         console.log('JS Date:', jsDate)
         console.log('Formatted:', formattedString)
       }}`
                   : `      onChange={setDate}`
 
+                const valueType =
+                  { range: 'Range', week: 'Range', multi: 'Multi' }[
+                    config.props?.type as string
+                  ] ?? 'Day'
+
                 return `import { ${config.component} } from 'react-calendar-datetime-picker'
+import type { ${valueType} } from 'react-calendar-datetime-picker'
 import React, { useState } from 'react'
 
 function App() {
-  const [date, setDate] = useState(${
-    config.props?.initValue ? JSON.stringify(config.props.initValue) : 'null'
-  })
+  const [date, setDate] = useState<${valueType} | null>(null)
 
   return (
     <${config.component}
@@ -913,7 +941,7 @@ ${propsCode ? propsCode + '\n' : ''}${onChangeCode}
               <div className='space-y-4'>
                 <div>
                   <p className='text-sm font-semibold text-gray-900 dark:text-white mb-2'>
-                    1️⃣ Normalized Value (Internal Day object):
+                    1️⃣ Value (Day objects):
                   </p>
                   <div className='rounded-lg overflow-hidden border border-border'>
                     <SyntaxHighlighter
