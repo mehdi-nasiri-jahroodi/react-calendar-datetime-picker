@@ -677,6 +677,18 @@ function App() {
       },
       wrapper: 'calendar-container'
     },
+    GregorianDays: {
+      title: 'Gregorian Days in the Jalali Calendar',
+      description:
+        'Shows the Gregorian day under every Jalali day. Hold the mouse over a day to see its full Gregorian date.',
+      component: 'DtCalendar',
+      props: {
+        calendarSystem: 'jalali',
+        locale: 'fa',
+        showGregorianDays: true
+      },
+      wrapper: 'calendar-container'
+    },
     ClearButton: {
       title: 'Clear Button',
       description: 'Date picker with clear button to reset selection',
