@@ -170,6 +170,7 @@ onGoToToday?: () => void`
       'The calendar component provides various display options to customize the user interface. Control visual elements like weekend highlighting, buttons, and preset range selections.',
     typeDefinitions: [
       `showWeekend?: boolean
+showGregorianDays?: boolean
 todayBtn?: boolean
 clearBtn?: boolean
 presetRanges?: PresetRangesConfig
@@ -192,6 +193,7 @@ interface CustomPresetRange {
       {
         title: 'Props:',
         content: `• showWeekend - When set to \`true\`, visually highlights weekend days. Weekend days differ by calendar system: Saturday and Sunday for Gregorian, Thursday and Friday for Jalali. Defaults to \`false\`.
+• showGregorianDays - When set to \`true\`, shows the Gregorian day under every day of the Jalali calendar. It does nothing in the Gregorian calendar. Change its size and color with \`--calendar-gregorian-day-font-size\` and \`--calendar-text-gregorian-day\`. Defaults to \`false\`.
 • todayBtn - When set to \`true\`, displays a "Today" button in the calendar footer that goes to the current month. It does not select today. Defaults to \`false\`.
 • clearBtn - When set to \`true\`, displays a "Clear" button in the \`DtPicker\` input field that resets the selection. Only available for \`DtPicker\`. Defaults to \`false\`.
 • presetRanges - Configuration object for preset date range buttons (only available when \`type='range'\`). Options include:

@@ -451,6 +451,12 @@ export interface SharedCalendarProps {
    */
   enlargeSelectedDay?: boolean
   /**
+   * Show the Gregorian day under every day of the Jalali calendar. It does
+   * nothing in the Gregorian calendar
+   * @default false
+   */
+  showGregorianDays?: boolean
+  /**
    * Enable dark theme
    * @default false
    */

@@ -162,6 +162,13 @@ export const cssVariables: CSSVariable[] = [
     category: 'text'
   },
   {
+    name: '--calendar-text-gregorian-day',
+    lightTheme: '#777',
+    darkTheme: '#9ca3af',
+    description: 'Small Gregorian day, see showGregorianDays',
+    category: 'text'
+  },
+  {
     name: '--calendar-text-other-month',
     lightTheme: '#aebfa9',
     darkTheme: '#6b7280',
@@ -188,6 +195,13 @@ export const cssVariables: CSSVariable[] = [
     lightTheme: '18px',
     darkTheme: '18px',
     description: 'Selected cell font size (when enlarged)',
+    category: 'font-size'
+  },
+  {
+    name: '--calendar-gregorian-day-font-size',
+    lightTheme: '9px',
+    darkTheme: '9px',
+    description: 'Small Gregorian day font size, see showGregorianDays',
     category: 'font-size'
   },
   {

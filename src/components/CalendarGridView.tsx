@@ -33,10 +33,11 @@ import {
   isRangeEnd
 } from '../utils/calendar-selection'
 import {
+  dayToString,
   formatNumber,
   detectTimeFormatFromDateFormat
 } from '../utils/formatting'
-import { getToday } from '../utils/date-conversion'
+import { getToday, jalaliToGregorian } from '../utils/date-conversion'
 import { getDaysInRange, isSameMonth } from '../utils/date-comparison'
 import {
   getPresetRangesFromConfig,
@@ -85,6 +86,8 @@ export interface CalendarGridViewProps {
   presetRanges?: PresetRangesConfig
   /** Enlarge selected day text */
   enlargeSelectedDay?: boolean
+  /** Show the Gregorian day under every Jalali day */
+  showGregorianDays?: boolean
   /** Date constraints */
   constraints?: CalendarConstraints
   /** Customization options */
@@ -129,6 +132,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     todayBtn = false,
     presetRanges,
     enlargeSelectedDay = true,
+    showGregorianDays = false,
     constraints = {},
     customization = {},
     onDateSelect,
@@ -548,6 +552,11 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                       ? `${ariaLabel}, ${todayLabel}`
                       : ariaLabel
 
+                    const gregorianDay =
+                      showGregorianDays && calendarSystem === 'jalali'
+                        ? jalaliToGregorian(day)
+                        : null
+
                     return (
                       <button
                         key={`${weekIndex}-${dayIndex}-${day.year}-${day.month}-${day.day}`}
@@ -559,12 +568,20 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                         disabled={!isSelectable}
                         className={classNames}
                         aria-label={fullAriaLabel}
+                        title={
+                          gregorianDay ? dayToString(gregorianDay) : undefined
+                        }
                         aria-selected={isSelected || isStart}
                         aria-disabled={!isSelectable}
                         aria-current={isToday ? 'date' : undefined}
                         tabIndex={isFocused ? 0 : -1}
                       >
                         {formatNumber(calendarDay.day, translations.numbers)}
+                        {gregorianDay && (
+                          <span className='calendar-day-gregorian'>
+                            {gregorianDay.day}
+                          </span>
+                        )}
                       </button>
                     )
                   })}
@@ -775,6 +792,7 @@ export const CalendarGridView = React.memo(
       prevProps.weekStart === nextProps.weekStart &&
       prevProps.todayBtn === nextProps.todayBtn &&
       prevProps.enlargeSelectedDay === nextProps.enlargeSelectedDay &&
+      prevProps.showGregorianDays === nextProps.showGregorianDays &&
       prevProps.numberOfMonths === nextProps.numberOfMonths &&
       prevProps.autoFocus === nextProps.autoFocus &&
       prevProps.constraints === nextProps.constraints &&

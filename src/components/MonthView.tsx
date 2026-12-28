@@ -6,6 +6,7 @@
 import React, { useRef } from 'react'
 import type { Day, CalendarLocale, CalendarTranslations } from '../types'
 import type { CalendarCustomization } from '../types/calendar'
+import { formatNumber } from '../utils/formatting'
 import { CalendarHeader } from './CalendarHeader'
 import { useFocusCurrentItem } from '../hooks'
 
@@ -90,6 +91,13 @@ const MonthViewInner: React.FC<MonthViewProps> = (props) => {
               aria-selected={isCurrentMonth}
               aria-current={isCurrentMonth ? 'date' : undefined}
             >
+              {calendarSystem === 'jalali' && (
+                <>
+                  <span className='calendar-month-number'>
+                    {formatNumber(month, translations.numbers)}.
+                  </span>{' '}
+                </>
+              )}
               {monthName}
             </button>
           )

@@ -68,6 +68,7 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
     todayBtn = false,
     presetRanges,
     enlargeSelectedDay = true,
+    showGregorianDays = false,
     dark = false,
     constraints: constraintsInput,
     calenderModalClass,
@@ -259,6 +260,7 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
         weekStart={effectiveWeekStart}
         todayBtn={todayBtn}
         enlargeSelectedDay={enlargeSelectedDay}
+        showGregorianDays={showGregorianDays}
         constraints={constraints}
         customization={customization}
         numberOfMonths={numberOfMonths}

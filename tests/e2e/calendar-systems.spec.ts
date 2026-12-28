@@ -39,6 +39,14 @@ test.describe('Calendar Systems', () => {
       // Check month/year header exists
       const monthYearButton = page.locator('.calendar-month-btn').first()
       await expect(monthYearButton).toBeVisible()
+
+      // Persian is read from right to left, so the year is left of the month
+      const month = await monthYearButton.boundingBox()
+      const year = await page
+        .locator('.calendar-year-btn')
+        .first()
+        .boundingBox()
+      expect(year!.x).toBeLessThan(month!.x)
     })
 
     test('should navigate Jalali months correctly', async ({ page }) => {

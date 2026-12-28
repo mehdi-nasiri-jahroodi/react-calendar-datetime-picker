@@ -121,6 +121,7 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     dark = false,
     yearListStyle = 'grid',
     enlargeSelectedDay = true,
+    showGregorianDays = false,
     onDateSelect,
     onMonthSelect,
     onYearSelect,
@@ -336,6 +337,7 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
             weekStart={effectiveWeekStart}
             todayBtn={todayBtn}
             enlargeSelectedDay={enlargeSelectedDay}
+            showGregorianDays={showGregorianDays}
             constraints={constraints}
             customization={customization}
             numberOfMonths={numberOfMonths}

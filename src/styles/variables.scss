@@ -25,12 +25,14 @@
   --calendar-text-disabled: #aebfa9;
   --calendar-text-header: #ffffff;
   --calendar-text-day-names: #aaa;
+  --calendar-text-gregorian-day: #777;
   --calendar-text-other-month: #aebfa9;
   --calendar-icon-color: #c9c9c9;
 
   // Font sizes
   --calendar-cell-font-size: 16px;
   --calendar-cell-font-size-selected: 18px;
+  --calendar-gregorian-day-font-size: 9px;
   --calendar-month-view-font-size: 14px;
   --calendar-month-view-font-size-selected: 22px;
   --calendar-year-view-font-size: 14px;
@@ -90,12 +92,14 @@
   --calendar-text-disabled: #6b7280;
   --calendar-text-header: #ffffff;
   --calendar-text-day-names: #9ca3af;
+  --calendar-text-gregorian-day: #9ca3af;
   --calendar-text-other-month: #6b7280;
   --calendar-icon-color: #9ca3af;
 
   // Font sizes
   --calendar-cell-font-size: 16px;
   --calendar-cell-font-size-selected: 18px;
+  --calendar-gregorian-day-font-size: 9px;
   --calendar-month-view-font-size: 14px;
   --calendar-month-view-font-size-selected: 22px;
   --calendar-year-view-font-size: 14px;

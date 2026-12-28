@@ -47,6 +47,24 @@
   }
 }
 
+// The day in the other calendar, see showGregorianDays
+.calendar-day-gregorian {
+  color: var(--calendar-text-gregorian-day);
+  font-size: var(--calendar-gregorian-day-font-size);
+  font-weight: 400;
+
+  // These days have their own text color
+  .calendar-day-selected &,
+  .calendar-day-in-range &,
+  .calendar-day-range-start &,
+  .calendar-day-range-end &,
+  .calendar-day-other-month &,
+  .calendar-day-disabled &,
+  .calendar-day-weekend & {
+    color: inherit;
+  }
+}
+
 // Calendar Grid
 .calendar-grid {
   display: flex;
@@ -87,6 +105,12 @@
   aspect-ratio: 1;
   min-height: var(--calendar-cell-size);
   min-width: 0; // Allow grid to control width
+
+  // The Gregorian day goes under the Jalali day
+  &:has(.calendar-day-gregorian) {
+    flex-direction: column;
+    line-height: 1.1;
+  }
 
   &:hover:not(.calendar-day-disabled):not(.calendar-day-selected):not(.calendar-day-other-month):not(.calendar-day-range-start):not(.calendar-day-range-end) {
     background: var(--calendar-bg-hover);
