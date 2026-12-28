@@ -6,7 +6,7 @@ import { ExampleCard } from './ExampleCard'
 import { CodeBlock } from './CodeBlock'
 import { Note } from './Note'
 import type { ExampleConfig } from '../examples/examplesConfig'
-import type { InitValueInput } from '../../../src/types'
+import type { InitValueInput } from 'react-calendar-datetime-picker'
 import { useTheme } from '../contexts/ThemeContext'
 
 interface ExampleCardRendererProps {

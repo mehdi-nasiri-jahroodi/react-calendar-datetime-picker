@@ -3,7 +3,7 @@ import { Metadata } from 'next'
 export const metadata: Metadata = {
   title: 'Quick Start Guide | React Calendar DateTime Picker',
   description:
-    'Get started with React Calendar DateTime Picker in minutes. Learn basic usage, calendar types (single, range, multi, week), locales, time selection, and date constraints with code examples.',
+    'Add a date picker to your React app in two steps: install the package and copy one working example.',
   keywords: [
     'react calendar quick start',
     'react date picker tutorial',
@@ -16,8 +16,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'Quick Start Guide | React Calendar DateTime Picker',
-    description:
-      'Get started with React Calendar DateTime Picker in minutes with code examples',
+    description: 'Add a date picker to your React app in two steps',
     type: 'article'
   }
 }

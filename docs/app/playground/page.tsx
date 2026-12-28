@@ -13,13 +13,13 @@ import 'react-calendar-datetime-picker/style.css'
 function App() {
   const [selectedDate, setSelectedDate] = useState(null)
 
-  const handleChange = (normalizedValue, jsDate, formattedString) => {
+  const handleChange = (value, jsDate, formattedString) => {
     setSelectedDate({
-      normalized: normalizedValue,
+      value,
       jsDate: jsDate,
       formatted: formattedString
     })
-    console.log('Date selected:', { normalizedValue, jsDate, formattedString })
+    console.log('Date selected:', { value, jsDate, formattedString })
   }
 
   return (
@@ -43,7 +43,7 @@ function App() {
         <div className="result">
           <h2>Selected Date:</h2>
           <div className="result-content">
-            <p><strong>Normalized:</strong> {JSON.stringify(selectedDate.normalized, null, 2)}</p>
+            <p><strong>Value:</strong> {JSON.stringify(selectedDate.value, null, 2)}</p>
             <p><strong>JS Date:</strong> {selectedDate.jsDate?.toString()}</p>
             <p><strong>Formatted:</strong> {selectedDate.formatted}</p>
           </div>
@@ -69,13 +69,13 @@ import 'react-calendar-datetime-picker/style.css'
 function App() {
   const [selectedDate, setSelectedDate] = useState(null)
 
-  const handleChange = (normalizedValue, jsDate, formattedString) => {
+  const handleChange = (value, jsDate, formattedString) => {
     setSelectedDate({
-      normalized: normalizedValue,
+      value,
       jsDate: jsDate,
       formatted: formattedString
     })
-    console.log('Date selected:', { normalizedValue, jsDate, formattedString })
+    console.log('Date selected:', { value, jsDate, formattedString })
   }
 
   return (
@@ -99,7 +99,7 @@ function App() {
         <div className="result">
           <h2>Selected Date:</h2>
           <div className="result-content">
-            <p><strong>Normalized:</strong> {JSON.stringify(selectedDate.normalized, null, 2)}</p>
+            <p><strong>Value:</strong> {JSON.stringify(selectedDate.value, null, 2)}</p>
             <p><strong>JS Date:</strong> {selectedDate.jsDate?.toString()}</p>
             <p><strong>Formatted:</strong> {selectedDate.formatted}</p>
           </div>

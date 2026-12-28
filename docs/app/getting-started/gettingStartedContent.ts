@@ -1,175 +1,84 @@
 /**
- * Content definitions for getting started page.
- * Pure content data extracted from page markup.
+ * Content of the Quick Start page.
+ * Text between backticks is shown as code.
  */
 
 export const gettingStartedContent = {
-  basicUsageIntro: `Welcome to the React Calendar DateTime Picker documentation! This page will give you an introduction to 80% of the React Calendar concepts that you will use on a daily basis.`,
+  title: 'Quick Start',
+  intro: 'Add a date picker to your React app in two steps.',
 
-  basicUsage: {
-    title: 'Basic Usage',
-    intro: `The library provides two main components: \`DtPicker\` (a date picker with input field) and \`DtCalendar\` (a standalone calendar component).`,
+  install: {
+    title: '1. Install',
+    text: 'You need React 18 or newer.',
+    code: 'npm install react-calendar-datetime-picker'
+  },
 
-    dtPicker: {
-      title: 'Date Picker (DtPicker)',
-      description: `The DtPicker component includes an input field that opens a calendar modal when clicked:`,
-      code: `import React, { useState } from 'react'
+  firstPicker: {
+    title: '2. Add the picker',
+    text: 'Copy this component into your app. The `style.css` import adds the styles.',
+    code: `import { useState } from 'react'
 import { DtPicker } from 'react-calendar-datetime-picker'
-import type { Day } from 'react-calendar-datetime-picker'
 import 'react-calendar-datetime-picker/style.css'
+import type { Day } from 'react-calendar-datetime-picker'
 
 function App() {
   const [date, setDate] = useState<Day | null>(null)
 
   return (
-    <DtPicker
-      initValue={date}
-      onChange={setDate}
-      placeholder="Select a date"
-    />
+    <>
+      <DtPicker initValue={date} onChange={setDate} />
+      <pre>{JSON.stringify(date)}</pre>
+    </>
   )
-}`
-    },
-
-    dtCalendar: {
-      title: 'Standalone Calendar (DtCalendar)',
-      description: `The DtCalendar component provides a calendar without an input field:`,
-      code: `import React, { useState } from 'react'
-import { DtCalendar } from 'react-calendar-datetime-picker'
-import type { Day } from 'react-calendar-datetime-picker'
-import 'react-calendar-datetime-picker/style.css'
-
-function App() {
-  const [date, setDate] = useState<Day | null>(null)
-
-  return (
-    <DtCalendar
-      initValue={date}
-      onChange={setDate}
-    />
-  )
-}`
-    }
+}`,
+    resultTitle: 'Result',
+    resultText:
+      'Select a date to see the value you get. `month` starts at 1, so 1 is January.',
+    calendarOnly:
+      'To show the calendar without an input, use `DtCalendar` instead of `DtPicker`. Everything except the input props works the same.'
   },
 
-  calendarTypes: {
-    title: 'Calendar Types',
-    intro: `The library supports different selection modes:`,
-
-    types: [
+  options: {
+    title: 'Change what it does',
+    items: [
       {
-        title: 'Single Date Selection',
-        code: `<DtPicker
-  type="single"
-  onChange={setDate}
-/>`
+        code: 'type="range"',
+        text: 'Select a range. Also `"multi"` for several dates and `"week"` for a week.'
       },
       {
-        title: 'Date Range Selection',
-        code: `<DtPicker
-  type="range"
-  onChange={setDateRange}
-/>`
+        code: 'withTime showTimeInput',
+        text: 'Select a time too, and show it in the input.'
       },
       {
-        title: 'Multiple Date Selection',
-        code: `<DtPicker
-  type="multi"
-  onChange={setMultipleDates}
-/>`
+        code: 'constraints={{ minDate: new Date() }}',
+        text: 'Do not allow dates before today.'
       },
-      {
-        title: 'Week Selection',
-        code: `<DtPicker
-  type="week"
-  onChange={setWeek}
-/>`
-      }
+      { code: 'calendarSystem="jalali"', text: 'Use the Jalali calendar.' },
+      { code: 'locale="de"', text: 'Show the texts in German.' },
+      { code: 'dark', text: 'Use the dark theme.' }
     ]
   },
 
-  calendarLocales: {
-    title: 'Calendar Locales',
-    intro: `Choose between Gregorian (English) and Jalali (Persian) calendars:`,
-
-    gregorian: {
-      title: 'Gregorian Calendar',
-      code: `<DtPicker
-  calendarSystem="gregorian"
-  onChange={setDate}
-/>`
-    },
-
-    jalali: {
-      title: 'Jalali (Persian) Calendar',
-      code: `<DtPicker
-  calendarSystem="jalali"
-  onChange={setDate}
-/>`
-    },
-
-    note: `When using Persian locale (fa), make sure to include the Persian fonts in your project for proper display.`
-  },
-
-  timeSelection: {
-    title: 'Time Selection',
-    intro: `Enable time selection with customizable format:`,
-    code: `<DtPicker
-  withTime={true}
-  dateFormat="YYYY-MM-DD HH:mm"
-  onChange={setDateTime}
-/>`
-  },
-
-  dateConstraints: {
-    title: 'Date Constraints',
-    intro: `Restrict selectable dates using constraints:`,
-    code: `<DtPicker
-  constraints={{
-    minDate: new Date(),
-    maxDate: new Date(2025, 11, 31),
-    disabledDates: [
-      new Date(2024, 11, 25),
-      new Date(2024, 11, 26)
-    ]
-  }}
-  onChange={setDate}
-/>`,
-    important: `When using JavaScript's \`Date\` object (e.g., in constraints), remember that months are 0-indexed (January is 0, December is 11). However, the library's \`Day\` object uses 1-indexed months (January is 1, December is 12).`
+  languageAndCalendar: {
+    title: 'Language and calendar',
+    text: '`calendarSystem` sets which calendar is used. `locale` sets the language. You can combine them freely. Without `locale`, the Jalali calendar is in Persian and the Gregorian calendar in English.'
   },
 
   nextSteps: [
     {
-      href: '/installation',
-      text: 'Install the package',
-      description: 'and learn about date value formats'
+      href: '/understanding-date-values',
+      text: 'Dates and onChange',
+      description: '- what you get, and how to save it'
     },
     {
-      href: '/types',
-      text: 'Understand data types',
-      description: 'and how dates are structured'
+      href: '/common-tasks',
+      text: 'Common tasks',
+      description: '- forms, reset, Next.js and APIs'
     },
     {
       href: '/examples',
-      text: 'View interactive examples',
-      description: 'to see the component in action'
-    },
-    {
-      href: '/api-reference',
-      text: 'Check the API reference',
-      description: 'for detailed prop documentation'
-    },
-    {
-      href: '/customization',
-      text: 'Learn about customization options',
-      description: 'for theming and styling'
-    },
-    {
-      href: '/accessibility',
-      text: 'Read about accessibility features',
-      description: 'for inclusive design'
+      text: 'Examples',
+      description: '- every feature with a live preview'
     }
-  ],
-
-  tip: `All examples in this documentation are interactive. You can modify the props and see the changes in real-time.`
+  ]
 }

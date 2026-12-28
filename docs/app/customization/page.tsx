@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { DtCalendar, DtPicker } from '../../../src/components'
+import { DtCalendar, DtPicker } from 'react-calendar-datetime-picker'
 import type { Day } from 'react-calendar-datetime-picker'
 import '../../../src/styles/index.scss'
 import { ExampleRenderer } from '../components/ExampleRenderer'

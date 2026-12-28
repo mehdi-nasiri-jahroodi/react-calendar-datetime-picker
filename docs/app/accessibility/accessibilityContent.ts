@@ -10,7 +10,7 @@ export const accessibilityContent = {
     keyboardShortcuts: {
       datePickerInput: [
         { key: 'Tab', description: 'Focus input field' },
-        { key: 'Enter', description: 'Open calendar', alternative: 'Space' },
+        { key: 'Enter', description: 'Open calendar' },
         { key: 'Escape', description: 'Close calendar' }
       ],
       calendarNavigation: [
@@ -18,6 +18,7 @@ export const accessibilityContent = {
         { key: 'Enter', description: 'Select date', alternative: 'Space' },
         { key: 'T', description: 'Jump to today' },
         { key: 'Page Up/Down', description: 'Navigate months' },
+        { key: 'Ctrl + Left/Right', description: 'Navigate months' },
         { key: 'Home/End', description: 'First/last day of month' },
         { key: 'Escape', description: 'Close calendar' }
       ]
@@ -25,26 +26,26 @@ export const accessibilityContent = {
   },
   'ARIA Support and Screen Readers': {
     intro:
-      'Comprehensive ARIA attributes ensure screen readers can properly announce the calendar state, selected dates, and available actions. All dynamic content changes are announced in real-time using ARIA live regions.',
+      'The calendar uses ARIA attributes, so screen readers can read the focused date, the selected dates and the disabled dates.',
     details: [
       {
         title: 'ARIA Attributes',
-        content: `The calendar uses comprehensive ARIA attributes including:
+        content: `The calendar uses these ARIA attributes:
 • aria-haspopup and aria-expanded on input field
 • role="dialog" and aria-modal on calendar modal
-• aria-label on navigation buttons and calendar container
+• aria-label on the calendar modal and on each date
+• title on the previous and next buttons
 • aria-selected on date cells
 • aria-disabled on disabled dates`
       },
       {
         title: 'Screen Reader Announcements',
-        content: `Screen readers receive comprehensive information about:
-• Calendar opening/closing state
-• Currently focused date with full context (month, day, year, weekday)
-• Selected date changes
-• Navigation between months/years
-• Disabled date information
-• Available keyboard shortcuts`
+        content: `Screen readers can read:
+• If the calendar is open or closed
+• The focused date with day, month and year, such as "12 June 2025". Today is marked
+• If a date is selected
+• If a date is disabled
+The calendar has no ARIA live region. Changing the month is not announced by itself.`
       }
     ],
     ariaAttributesTable: [
@@ -75,8 +76,8 @@ export const accessibilityContent = {
       },
       {
         element: 'Navigation buttons',
-        attribute: 'aria-label',
-        description: 'Descriptive labels for prev/next buttons'
+        attribute: 'title',
+        description: 'Names of the previous and next buttons'
       },
       {
         element: 'Date cells',
@@ -116,11 +117,11 @@ export const accessibilityContent = {
   },
   'High Contrast Mode': {
     intro:
-      'The calendar respects system high contrast settings and works well with high contrast themes.',
+      'There are no special styles for the high contrast setting of the system. You can create your own high contrast theme with CSS variables.',
     details: [
       {
         title: 'CSS Variables for Customization',
-        content: `Use CSS variables to ensure proper contrast ratios in different themes. The calendar supports high contrast mode through CSS custom properties.`
+        content: `Override the colors with CSS variables and apply them with \`calenderModalClass\`.`
       }
     ]
   },

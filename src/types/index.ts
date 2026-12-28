@@ -90,6 +90,7 @@ export type {
   CalendarLabels,
   CalendarCustomization,
   CalendarTranslations,
+  CalendarTranslationsInput,
   SharedCalendarProps,
   CalendarSelectionSingle,
   CalendarSelectionRange,

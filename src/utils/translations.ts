@@ -3,7 +3,11 @@
  * Refactored for better maintainability, performance, and extensibility
  */
 
-import type { CalendarTranslations, CalendarUILocale } from '../types/calendar'
+import type {
+  CalendarTranslations,
+  CalendarTranslationsInput,
+  CalendarUILocale
+} from '../types/calendar'
 
 // ============================================================================
 // TRANSLATION CONSTANTS
@@ -542,7 +546,7 @@ export function getMonthNamesByCalendarSystem(
  */
 export function mergeTranslations(
   defaultTranslations: CalendarTranslations,
-  customTranslations?: Partial<CalendarTranslations>,
+  customTranslations?: CalendarTranslationsInput,
   locale?: string,
   calendarSystem?: 'gregorian' | 'jalali'
 ): CalendarTranslations {

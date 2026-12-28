@@ -67,7 +67,7 @@ export const typesContent = {
 <DtCalendar calendarSystem="ge" onChange={setDate} />
 <DtCalendar calendarSystem="jalali" onChange={setDate} />
 <DtCalendar calendarSystem="ja" onChange={setDate} />`,
-      note: "The shorthand aliases (`'ge'` and `'ja'`) are automatically normalized to their full names internally. The library always works with `CalendarLocale` internally, but accepts `CalendarSystem` as a convenience for users."
+      note: "`'ge'` and `'ja'` are short names for the same calendars. The utility functions use the type `CalendarLocale`, which only has the full names. Despite its name, `CalendarLocale` is about the calendar and not the language."
     },
     {
       id: 'calendartype',
@@ -85,7 +85,8 @@ export const typesContent = {
 // Date range selection
 // Returns: Range | null
 <DtCalendar type="range" onChange={(range) => {
-  // range is { from: Day, to: Day } or null
+  // range is { from: Day, to: Day | null } or null
+  // to is null after the first click
 }} />
 
 // Multiple dates selection
@@ -144,7 +145,7 @@ const dateOnly: Day = {
             'The `Range` interface represents a date range with a start and end date. Used for range selection type.',
           interfaceCode: `interface Range {
   from: Day  // Start date (inclusive)
-  to: Day    // End date (inclusive)
+  to: Day | null  // End date (inclusive), null while only the start is picked
 }`,
           exampleTitle: 'Example',
           exampleCode: `const dateRange: Range = {
@@ -194,13 +195,13 @@ const dateOnly: Day = {
 // - Day object: { year: 2025, month: 12, day: 25 }
 // - JavaScript Date object: new Date(2025, 11, 25)
 // - Date string: "2025-12-25" or "12/25/2025"
-// - Timestamp number: 1735084800000`,
+// - Timestamp number: 1766664000000`,
       exampleTitle: 'Examples',
       exampleCode: `// All of these are valid DateInput values:
 const dayObject: DateInput = { year: 2025, month: 12, day: 25 }
 const jsDate: DateInput = new Date(2025, 11, 25)
 const dateString: DateInput = "2025-12-25"
-const timestamp: DateInput = 1735084800000`
+const timestamp: DateInput = 1766664000000`
     },
     {
       id: 'initvalueinput',
@@ -216,7 +217,7 @@ const timestamp: DateInput = 1735084800000`
 // Format depends on the 'type' prop:
 // - 'single': DateInput | null
 // - 'range': { from: DateInput; to: DateInput | null } | null (to is null while only the start is picked)
-// - 'week': { from: DateInput; to: DateInput } | null
+// - 'week': any date of the week, or { from: DateInput; to: DateInput } | null
 // - 'multi': DateInput[] | null`,
       exampleTitle: 'Examples',
       exampleCode: `// Single date selection
@@ -256,7 +257,7 @@ const [range, setRange] = useState<Range | null>(null)
 
 // Multiple dates selection - must type the state when using null
 const [dates, setDates] = useState<Multi | null>(null)`,
-      note: "All date formats (Day objects, Date objects, strings, timestamps) are automatically normalized to `Day` objects internally. The format you pass to `initValue` doesn't need to match the format returned by `onChange`. **Important:** When using `null` as the initial value with `useState`, you must explicitly type the state variable (e.g., `useState<Day | null>(null)`) because TypeScript cannot infer the type from `null` alone."
+      note: 'You can pass any of these formats. `onChange` always gives you `Day` objects. **Important:** When using `null` as the initial value with `useState`, you must explicitly type the state variable (e.g., `useState<Day | null>(null)`) because TypeScript cannot infer the type from `null` alone.'
     },
     {
       id: 'calendarconstraintsinput',
@@ -273,16 +274,16 @@ const [dates, setDates] = useState<Multi | null>(null)`,
       exampleCode: `// Using Date objects
 <DtCalendar 
   constraints={{
-    minDate: new Date(2025, 0, 1),  // January 1, 2025
-    maxDate: new Date(2025, 11, 31) // December 31, 2025
+    minDate: new Date(),            // today
+    maxDate: new Date(2030, 11, 31) // December 31, 2030
   }}
 />
 
 // Using Day objects
 <DtCalendar 
   constraints={{
-    minDate: { year: 2025, month: 1, day: 1 },
-    maxDate: { year: 2025, month: 12, day: 31 },
+    minDate: { year: 2020, month: 1, day: 1 },
+    maxDate: { year: 2030, month: 12, day: 31 },
     disabledDates: [
       { year: 2025, month: 12, day: 25 },  // Christmas
       { year: 2025, month: 1, day: 1 }     // New Year
@@ -294,13 +295,14 @@ const [dates, setDates] = useState<Multi | null>(null)`,
 <DtCalendar 
   constraints={{
     isDateDisabled: (date: Day) => {
-      // Disable weekends
+      // Disable weekends in the Gregorian calendar.
+      // For Jalali, convert the date with jalaliToGregorian first.
       const dayOfWeek = new Date(date.year, date.month - 1, date.day).getDay()
       return dayOfWeek === 0 || dayOfWeek === 6
     }
   }}
 />`,
-      note: 'All date formats (Day objects, Date objects, strings, timestamps) are automatically normalized to `Day` objects internally. The `isDateDisabled` function receives a `Day` object and should return `true` if the date should be disabled.'
+      note: 'You can use any of the date formats above. The `isDateDisabled` function receives a `Day` object and should return `true` if the date should be disabled.'
     },
     {
       id: 'calendarcustomization',
@@ -311,7 +313,7 @@ const [dates, setDates] = useState<Multi | null>(null)`,
   classes?: CalendarClasses
   icons?: CalendarIcons
   labels?: CalendarLabels
-  translations?: Partial<CalendarTranslations>
+  translations?: CalendarTranslationsInput
 }
 
 interface CalendarClasses {
@@ -327,6 +329,8 @@ interface CalendarIcons {
   calendar?: React.ComponentType<{ className?: string }>
 }
 
+// Short way for the titles of the two navigation buttons.
+// For all other texts use translations.
 interface CalendarLabels {
   nextMonth?: string
   previousMonth?: string
@@ -335,51 +339,56 @@ interface CalendarLabels {
       exampleCode: `import { DtPicker, DtCalendar } from 'react-calendar-datetime-picker'
 
 // Custom icons
-const CustomPrevIcon = ({ className }) => (
+const CustomPrevIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 20 20" fill="currentColor">
     <path d="M10 5L5 10L10 15" />
   </svg>
 )
 
-const CustomNextIcon = ({ className }) => (
+const CustomNextIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 20 20" fill="currentColor">
     <path d="M10 5L15 10L10 15" />
   </svg>
 )
 
-const CustomTriggerIcon = ({ className }) => (
+const CustomTriggerIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 18 18" fill="none">
     <circle cx="9" cy="9" r="7" stroke="currentColor" strokeWidth="1.5" />
     <path d="M9 5v4l3 2" stroke="currentColor" strokeWidth="1.5" />
   </svg>
 )
 
-// Usage with DtCalendar
-<DtCalendar
-  customization={{
-    classes: {
-      header: 'my-custom-header',
-      days: 'my-custom-days'
-    },
-    icons: {
-      previous: CustomPrevIcon,
-      next: CustomNextIcon
-    },
-    labels: {
-      nextMonth: 'Next',
-      previousMonth: 'Previous'
-    }
-  }}
-/>
+function App() {
+  return (
+    <>
+      <DtCalendar
+        customization={{
+          classes: {
+            header: 'my-custom-header',
+            days: 'my-custom-days'
+          },
+          icons: {
+            previous: CustomPrevIcon,
+            next: CustomNextIcon
+          },
+          labels: {
+            nextMonth: 'Next',
+            previousMonth: 'Previous'
+          }
+        }}
+      />
 
-// Usage with DtPicker (calendar icon only works for DtPicker)
-<DtPicker
-  customization={{
-    icons: {
-      calendar: CustomTriggerIcon
-    }
-  }}
-/>`,
+      {/* The calendar icon is only for DtPicker */}
+      <DtPicker
+        customization={{
+          icons: {
+            calendar: CustomTriggerIcon
+          }
+        }}
+      />
+    </>
+  )
+}`,
       note: 'The `calendar` icon in `CalendarIcons` only works for `DtPicker` components, not `DtCalendar`. For more customization examples, see the',
       link: {
         href: '/customization',
@@ -406,9 +415,10 @@ interface CustomPresetRange {
   range: Range   // Date range (from and to dates)
 }`,
       exampleTitle: 'Example',
-      exampleCode: `import { DtCalendar } from 'react-calendar-datetime-picker'
+      exampleCode: `import { DtCalendar, getToday, subtractDays } from 'react-calendar-datetime-picker'
 import type { PresetRangesConfig } from 'react-calendar-datetime-picker'
 
+const today = getToday('gregorian')
 const presetRanges: PresetRangesConfig = {
   yesterday: true,
   last7days: true,
@@ -419,18 +429,20 @@ const presetRanges: PresetRangesConfig = {
     {
       label: 'Last 14 days',
       range: {
-        from: { year: 2025, month: 11, day: 20 },
-        to: { year: 2025, month: 12, day: 3 }
+        from: subtractDays(today, 13, 'gregorian'),
+        to: today
       }
     }
   ]
 }
 
-<DtCalendar type="range" presetRanges={presetRanges} />`,
+function App() {
+  return <DtCalendar type="range" presetRanges={presetRanges} />
+}`,
       note: "Preset ranges are only available when `type='range'`. To customize the labels of preset range buttons, see the",
       link: {
-        href: '/customization#preset-ranges',
-        text: 'Customization'
+        href: '/internationalization#preset-ranges',
+        text: 'Internationalization'
       },
       linkSuffix: 'documentation.'
     },
@@ -467,7 +479,8 @@ const presetRanges: PresetRangesConfig = {
     title: 'Type Safety',
     description:
       "The library is fully typed with TypeScript, so you'll get type checking and autocomplete support:",
-    code: `import { DtPicker } from 'react-calendar-datetime-picker'
+    code: `import { useState } from 'react'
+import { DtPicker } from 'react-calendar-datetime-picker'
 import type { Day } from 'react-calendar-datetime-picker'
 
 function App() {

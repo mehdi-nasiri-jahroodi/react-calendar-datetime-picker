@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Understanding Date Values | React Calendar DateTime Picker',
+  title: 'Dates and onChange | React Calendar DateTime Picker',
   description:
     'Learn how date values work in React Calendar DateTime Picker. Understand Day objects, date formats, conversion between Gregorian and Jalali, and how to work with date inputs.',
   keywords: [
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     'calendar date format'
   ],
   openGraph: {
-    title: 'Understanding Date Values | React Calendar DateTime Picker',
+    title: 'Dates and onChange | React Calendar DateTime Picker',
     description: 'Learn how date values work in React Calendar DateTime Picker',
     type: 'article'
   }

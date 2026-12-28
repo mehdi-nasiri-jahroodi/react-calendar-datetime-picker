@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react'
-import { DtCalendar } from '../../../src/components/DtCalendar'
+import { Fragment, useState } from 'react'
 import { CodeBlock, InfoBox, SectionHeader } from '../components'
 import {
+  DtCalendar,
   isBefore,
   isAfter,
   isSameDay,
@@ -28,10 +28,12 @@ import {
   getDaysInRange,
   getToday,
   dayToString
-} from '../../../src/utils'
-import type { Day } from '../../../src/types'
+} from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
 import '../../../src/styles/index.scss'
 import Link from 'next/link'
+import { utilityCategories } from '../api-reference/apiReference'
+import { renderText } from '../components/renderText'
 import { utilitiesContent } from './utilitiesContent'
 
 // Type links mapping
@@ -40,9 +42,8 @@ const typeLinks: Record<string, string> = {
   Range: '/types#range',
   Multi: '/types#multi',
   Week: '/types#week',
-  Time: '/types#time',
-  TimeRange: '/types#timerange',
-  CalendarLocale: '/types#calendarlocale',
+  CalendarLocale: '/api-reference#calendarlocale',
+  ValidationResult: '/api-reference#validationresult',
   CalendarType: '/types#calendartype',
   DateInput: '/types#dateinput'
 }
@@ -79,71 +80,7 @@ export default function Utilities() {
       <div className='prose prose-lg max-w-none mb-12'>
         <h1>{content.title}</h1>
 
-        <p>{content.intro}</p>
-
-        <h2>{content.utilitiesOverview.title}</h2>
-
-        <p>{content.utilitiesOverview.description}</p>
-
-        <div className='space-y-6 mb-8'>
-          <div>
-            <h3>{content.utilitiesOverview.categories.dateConversion.title}</h3>
-            <ul className='list-disc list-inside space-y-1'>
-              {content.utilitiesOverview.categories.dateConversion.items.map(
-                (item, idx) => (
-                  <li key={idx}>
-                    <code>{item.code}</code>
-                    {item.description && ` - ${item.description}`}
-                  </li>
-                )
-              )}
-            </ul>
-          </div>
-
-          <div>
-            <h3>{content.utilitiesOverview.categories.dateComparison.title}</h3>
-            <ul className='list-disc list-inside space-y-1'>
-              {content.utilitiesOverview.categories.dateComparison.items.map(
-                (item, idx) => (
-                  <li key={idx}>
-                    <code>{item.code}</code>
-                    {item.description && ` - ${item.description}`}
-                  </li>
-                )
-              )}
-            </ul>
-          </div>
-
-          <div>
-            <h3>
-              {content.utilitiesOverview.categories.dateManipulation.title}
-            </h3>
-            <ul className='list-disc list-inside space-y-1'>
-              {content.utilitiesOverview.categories.dateManipulation.items.map(
-                (item, idx) => (
-                  <li key={idx}>
-                    <code>{item.code}</code>
-                    {item.description && ` - ${item.description}`}
-                  </li>
-                )
-              )}
-            </ul>
-          </div>
-
-          <div>
-            <h3>{content.utilitiesOverview.categories.formatting.title}</h3>
-            <ul className='list-disc list-inside space-y-1'>
-              {content.utilitiesOverview.categories.formatting.items.map(
-                (item, idx) => (
-                  <li key={idx}>
-                    <code>{item.code}</code>
-                    {item.description && ` - ${item.description}`}
-                  </li>
-                )
-              )}
-            </ul>
-          </div>
-        </div>
+        <p>{renderText(content.intro)}</p>
 
         <InfoBox>
           <p className='text-sm text-gray-200'>
@@ -1925,10 +1862,7 @@ export default function Utilities() {
                     Function
                   </th>
                   <th className='px-6 py-3 text-left text-xs font-medium text-gray-700 dark:text-gray-300 uppercase tracking-wider'>
-                    Parameters
-                  </th>
-                  <th className='px-6 py-3 text-left text-xs font-medium text-gray-700 dark:text-gray-300 uppercase tracking-wider'>
-                    Returns
+                    Signature
                   </th>
                   <th className='px-6 py-3 text-left text-xs font-medium text-gray-700 dark:text-gray-300 uppercase tracking-wider'>
                     Description
@@ -1936,363 +1870,31 @@ export default function Utilities() {
                 </tr>
               </thead>
               <tbody className='bg-bg-secondary divide-y divide-border'>
-                <tr>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>isBefore</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date1, date2, locale?</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>boolean</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Check if date1 is before date2
-                  </td>
-                </tr>
-                <tr className='bg-bg-tertiary'>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>isAfter</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date1, date2, locale?</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>boolean</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Check if date1 is after date2
-                  </td>
-                </tr>
-                <tr>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>isSameDay</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date1, date2, locale?</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>boolean</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Check if dates are the same day
-                  </td>
-                </tr>
-                <tr className='bg-bg-tertiary'>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>isBetween</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date, start, end, locale?</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>boolean</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Check if date is between start and end
-                  </td>
-                </tr>
-                <tr>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>addDays</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date, days, locale?</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>{renderTypeWithLinks('Day')}</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Add days to date
-                  </td>
-                </tr>
-                <tr className='bg-bg-tertiary'>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>addMonths</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date, months, locale?</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>{renderTypeWithLinks('Day')}</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Add months to date
-                  </td>
-                </tr>
-                <tr>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>addYears</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date, years, locale?</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>{renderTypeWithLinks('Day')}</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Add years to date
-                  </td>
-                </tr>
-                <tr className='bg-bg-tertiary'>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>getDifferenceInDays</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date1, date2, locale?</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>number</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Returns number of days between date1 and date2. Positive if
-                    date1 is after date2, negative if before, 0 if same day.
-                  </td>
-                </tr>
-                <tr>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>convertToJalali</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>gregorianDate</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>{renderTypeWithLinks('Day')}</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Convert Gregorian to Jalali
-                  </td>
-                </tr>
-                <tr className='bg-bg-tertiary'>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>convertToGregorian</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>jalaliDate</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>{renderTypeWithLinks('Day')}</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Convert Jalali to Gregorian
-                  </td>
-                </tr>
-                <tr>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>startOfDay</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>{renderTypeWithLinks('Day')}</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Get start of day
-                  </td>
-                </tr>
-                <tr className='bg-bg-tertiary'>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>endOfDay</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>{renderTypeWithLinks('Day')}</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Get end of day
-                  </td>
-                </tr>
-                <tr>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>startOfMonth</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date, locale?</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>{renderTypeWithLinks('Day')}</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Get start of month
-                  </td>
-                </tr>
-                <tr className='bg-bg-tertiary'>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>endOfMonth</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date, locale?</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>{renderTypeWithLinks('Day')}</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Get end of month
-                  </td>
-                </tr>
-                <tr>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>startOfYear</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>{renderTypeWithLinks('Day')}</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Get start of year
-                  </td>
-                </tr>
-                <tr className='bg-bg-tertiary'>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>endOfYear</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date, locale?</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>{renderTypeWithLinks('Day')}</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Get end of year
-                  </td>
-                </tr>
-                <tr>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>isSameMonth</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date1, date2</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>boolean</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Check if dates are in the same month and year
-                  </td>
-                </tr>
-                <tr className='bg-bg-tertiary'>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>isSameYear</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date1, date2</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>boolean</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Check if dates are in the same year
-                  </td>
-                </tr>
-                <tr>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>isLeapYear</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>year, locale?</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>boolean</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Check if a year is a leap year in the specified calendar
-                    system
-                  </td>
-                </tr>
-                <tr className='bg-bg-tertiary'>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>getStartOfWeek</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date, weekStart, locale?</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>{renderTypeWithLinks('Day')}</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Get start of week (weekStart: 0-6, 0=Sunday)
-                  </td>
-                </tr>
-                <tr className='bg-bg-tertiary'>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>getEndOfWeek</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date, weekStart, locale?</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>{renderTypeWithLinks('Day')}</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Get end of week (weekStart: 0-6, 0=Sunday)
-                  </td>
-                </tr>
-                <tr>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>getDaysInRange</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>{renderTypeWithLinks('Range')}, locale?</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>{renderTypeWithLinks('Day')}[]</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Get all days in a date range (inclusive)
-                  </td>
-                </tr>
-                <tr className='bg-bg-tertiary'>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>dayToString</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>date, divider?</code>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>string</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Convert Day object to string format
-                  </td>
-                </tr>
-                <tr id='parseandvalidatedate'>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
-                    <code>parseAndValidateDate</code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    <div className='space-y-1'>
-                      <div>
-                        <code>dateString: string</code>
-                      </div>
-                      <div className='!my-4'>
-                        <code>
-                          calendarSystem:{' '}
-                          {renderTypeWithLinks('CalendarLocale')}
-                        </code>
-                      </div>
-                      <div>
-                        <code>dateFormat: string?</code>
-                      </div>
-                    </div>
-                  </td>
-                  <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
-                    <code>
-                      ValidationResult&lt;{renderTypeWithLinks('Day')}&gt;
-                    </code>
-                  </td>
-                  <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
-                    Parse and validate a date string. Without{' '}
-                    <code>dateFormat</code>, accepts YYYY/MM/DD format with /,
-                    -, or . separators. With <code>dateFormat</code>, parses
-                    according to the pattern (separator auto-extracted). Also
-                    validates year is within calendar range.
-                  </td>
-                </tr>
+                {utilityCategories.map((category) => (
+                  <Fragment key={category.name}>
+                    <tr className='bg-bg-tertiary'>
+                      <th
+                        colSpan={3}
+                        className='px-6 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white'
+                      >
+                        {category.name}
+                      </th>
+                    </tr>
+                    {category.utilities.map((utility) => (
+                      <tr key={utility.name} id={utility.name}>
+                        <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
+                          <code>{utility.name}</code>
+                        </td>
+                        <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
+                          <code>{renderTypeWithLinks(utility.signature)}</code>
+                        </td>
+                        <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
+                          {utility.description}
+                        </td>
+                      </tr>
+                    ))}
+                  </Fragment>
+                ))}
               </tbody>
             </table>
           </div>

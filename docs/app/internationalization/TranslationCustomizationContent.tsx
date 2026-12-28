@@ -8,8 +8,8 @@ export const TranslationCustomizationContent: React.FC = () => {
   return (
     <div className='mb-8 space-y-4'>
       <p className='text-gray-600 dark:text-gray-400 text-lg'>
-        While the built-in locales provide comprehensive translations for common
-        languages, you may need to customize specific translations to match your
+        While the built-in locales provide translations for common languages,
+        you may need to customize specific translations to match your
         application's requirements. You can override any part of the
         translations by providing a partial{' '}
         <code className='px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 rounded'>
@@ -32,17 +32,16 @@ export const TranslationCustomizationContent: React.FC = () => {
   labels: {
     today: string
     clear: string
-    ok: string
     nextMonth: string
     previousMonth: string
     selectMonth: string
     selectYear: string
     from: string
     to: string
-    timeFrom?: string
-    timeTo?: string
-    am?: string
-    pm?: string
+    timeFrom: string
+    timeTo: string
+    am: string
+    pm: string
     selectDate?: string
     selectDateRange?: string
     selectMultipleDates?: string
@@ -63,7 +62,7 @@ export const TranslationCustomizationContent: React.FC = () => {
 
 // Usage in customization prop:
 customization?: {
-  translations?: Partial<CalendarTranslations>
+  translations?: CalendarTranslationsInput // everything is optional
 }`}
           className='mb-4'
         />
@@ -73,13 +72,8 @@ customization?: {
         <code className='px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 rounded'>
           CalendarTranslations
         </code>{' '}
-        interface defines all customizable translation properties. You can
-        override any of these properties partially using{' '}
-        <code className='px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 rounded'>
-          Partial&lt;CalendarTranslations&gt;
-        </code>
-        , and the component will merge your customizations with the default
-        locale translations.
+        interface defines all texts you can change. Every property is optional,
+        also each single label. Missing texts come from the locale.
       </p>
       <div className='overflow-x-auto'>
         <table className='min-w-full border-collapse border border-gray-300 dark:border-gray-700 mt-4'>
@@ -116,7 +110,8 @@ customization?: {
                 string[]
               </td>
               <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
-                Weekday names (7 elements, starting from first day of week)
+                Weekday names (7 elements, always starting with Sunday, also
+                when weekStart is set)
               </td>
             </tr>
             <tr>
@@ -163,17 +158,6 @@ customization?: {
                 Clear button text{' '}
                 <strong>aria-label (accessibility only)</strong> -{' '}
                 <em>DtPicker only</em>
-              </td>
-            </tr>
-            <tr>
-              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2 font-mono text-sm'>
-                labels.ok
-              </td>
-              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
-                string
-              </td>
-              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
-                OK/Confirm button text
               </td>
             </tr>
             <tr>
@@ -475,10 +459,11 @@ customization?: {
             },
             wrapper: 'calendar-container',
             customCode: `import { DtCalendar } from 'react-calendar-datetime-picker'
+import type { Range } from 'react-calendar-datetime-picker'
 import React, { useState } from 'react'
 
 function App() {
-  const [range, setRange] = useState(null)
+  const [range, setRange] = useState<Range | null>(null)
 
   return (
     <DtCalendar

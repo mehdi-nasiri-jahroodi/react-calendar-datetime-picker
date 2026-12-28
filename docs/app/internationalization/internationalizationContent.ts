@@ -10,7 +10,7 @@ export const internationalizationContent = {
       {
         title: 'Supported Locales:',
         content: `• English (en) - Default locale with Latin numbers, LTR direction, and English month/weekday names
-• Persian (fa) - Persian/Farsi locale with Persian numerals, RTL direction, and Persian month/weekday names. Uses Jalali calendar system.
+• Persian (fa) - Persian/Farsi locale with Persian numerals, RTL direction, and Persian month/weekday names. Works with both calendar systems.
 • German (de) - German locale with Latin numbers, LTR direction, and German month/weekday names
 • Spanish (es) - Spanish locale with Latin numbers, LTR direction, and Spanish month/weekday names
 • French (fr) - French locale with Latin numbers, LTR direction, and French month/weekday names
@@ -22,7 +22,7 @@ export const internationalizationContent = {
     ]
   },
   'Translation Customization': {
-    intro: `While the built-in locales provide comprehensive translations for common languages, you may need to customize specific translations to match your application's requirements. You can override any part of the translations by providing a partial \`translations\` object through the \`customization\` prop. This allows you to customize specific labels, month names, or weekday names while keeping the rest of the locale defaults intact.`,
+    intro: `While the built-in locales provide translations for common languages, you may need to customize specific translations to match your application's requirements. You can override any part of the translations by providing a partial \`translations\` object through the \`customization\` prop. This allows you to customize specific labels, month names, or weekday names while keeping the rest of the locale defaults intact.`,
     typeDefinitions: [
       `interface CalendarTranslations {
   months: string[]
@@ -32,17 +32,16 @@ export const internationalizationContent = {
   labels: {
     today: string
     clear: string
-    ok: string
     nextMonth: string
     previousMonth: string
     selectMonth: string
     selectYear: string
     from: string
     to: string
-    timeFrom?: string
-    timeTo?: string
-    am?: string
-    pm?: string
+    timeFrom: string
+    timeTo: string
+    am: string
+    pm: string
     selectDate?: string
     selectDateRange?: string
     selectMultipleDates?: string
@@ -63,19 +62,18 @@ export const internationalizationContent = {
 
 // Usage in customization prop:
 customization?: {
-  translations?: Partial<CalendarTranslations>
+  translations?: CalendarTranslationsInput // everything is optional
 }`
     ],
     details: [
       {
         title: 'Translation Properties:',
         content: `• months - Month names (12 elements, index 0-11 for months 1-12)
-• weekdays - Weekday names (7 elements, starting from first day of week)
+• weekdays - Weekday names (7 elements, always starting with Sunday, also when weekStart is set)
 • direction - Text direction (Left-to-Right or Right-to-Left)
 • numbers - Number system (Latin or Persian numerals)
 • labels.today - Today button text
 • labels.clear - Clear button text aria-label (accessibility only) - DtPicker only
-• labels.ok - OK/Confirm button text
 • labels.nextMonth - Next month navigation button title (tooltip)
 • labels.previousMonth - Previous month navigation button title (tooltip)
 • labels.selectMonth - Month selection view aria-label (accessibility only)
@@ -102,7 +100,7 @@ customization?: {
       },
       {
         title: 'Merging with Defaults:',
-        content: `The CalendarTranslations interface defines all customizable translation properties. You can override any of these properties partially using Partial<CalendarTranslations>, and the component will merge your customizations with the default locale translations.`
+        content: `The CalendarTranslations interface defines all customizable translation properties. Every property is optional, also each single label. Missing texts come from the locale.`
       }
     ]
   }

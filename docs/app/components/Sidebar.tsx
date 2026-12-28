@@ -128,7 +128,8 @@ const navigation = [
     items: [
       { name: 'Installation', href: '/installation' },
       { name: 'Quick Start', href: '/getting-started' },
-      { name: 'Understanding Date Values', href: '/understanding-date-values' },
+      { name: 'Dates and onChange', href: '/understanding-date-values' },
+      { name: 'Common Tasks', href: '/common-tasks' },
       { name: 'Playground', href: '/playground' }
     ]
   },
@@ -356,17 +357,20 @@ const navigation = [
   {
     title: 'ACCESSIBILITY',
     items: [
-      { name: 'Keyboard Navigation', href: '/accessibility#keyboard' },
+      {
+        name: 'Keyboard Navigation',
+        href: '/accessibility#keyboard-navigation'
+      },
       {
         name: 'ARIA & Screen Readers',
         href: '/accessibility#aria-support-and-screen-readers'
       }
     ]
+  },
+  {
+    title: 'MIGRATION',
+    items: [{ name: 'Migration Guide', href: '/migration' }]
   }
-  // {
-  //   title: 'MIGRATION',
-  //   items: [{ name: 'Migration Guide', href: '/migration' }]
-  // }
 ]
 
 interface CollapsibleSectionProps {

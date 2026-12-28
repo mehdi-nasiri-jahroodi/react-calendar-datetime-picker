@@ -142,11 +142,9 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     timeFormat || detectTimeFormatFromDateFormat(dateFormat)
 
   const { maxDate, minDate, disabledDates, isDateDisabled } = constraints
-  const { classes = {}, labels = {} } = customization
+  const { classes = {} } = customization
 
   const { days: daysClass } = classes
-  const { nextMonth: nextMonthBtnTitle, previousMonth: previousMonthBtnTitle } =
-    labels
 
   const isRTL = translations.direction === 'rtl'
   // Rotate weekday names based on weekStart and calendar system
@@ -589,8 +587,6 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
         onNext={() => navigateMonthByMouse('next')}
         onMonthClick={() => onViewChange('months')}
         onYearClick={() => onViewChange('years')}
-        previousTitle={previousMonthBtnTitle}
-        nextTitle={nextMonthBtnTitle}
         showMonth={numberOfMonths === 1}
       />
 

@@ -5,8 +5,7 @@
 
 export const installationContent = {
   title: 'Installation',
-  intro:
-    'Install React Calendar DateTime Picker using your preferred package manager.',
+  intro: 'You need React 18 or newer. TypeScript types are included.',
 
   packageManagers: {
     title: 'Package Managers',
@@ -21,35 +20,20 @@ export const installationContent = {
   importStyles: {
     title: 'Import Styles',
     description:
-      'Import the CSS file to ensure the calendar displays correctly. You can import it in your main entry file or component:',
-    code: "import 'react-calendar-datetime-picker/style.css'",
-    note: {
-      title: 'Note:',
-      content:
-        "If you're using a bundler that supports CSS imports, you can also import the styles directly in your component files."
-    }
+      'Import the CSS file once, in your main file or in the component. Without it, the calendar has no styles:',
+    code: "import 'react-calendar-datetime-picker/style.css'"
   },
 
   nextSteps: [
     {
-      href: '/understanding-date-values',
-      text: 'Understand date values',
-      description: 'and how dates are structured'
-    },
-    {
       href: '/getting-started',
-      text: 'Read the Quick Start guide',
-      description: 'to learn basic usage'
+      text: 'Quick Start',
+      description: '- add your first date picker'
     },
     {
-      href: '/types',
-      text: 'Learn about data types',
-      description: 'and their structures'
-    },
-    {
-      href: '/examples',
-      text: 'View interactive examples',
-      description: 'to see the component in action'
+      href: '/common-tasks',
+      text: 'Common Tasks',
+      description: '- forms, reset, Next.js and APIs'
     }
   ]
 }

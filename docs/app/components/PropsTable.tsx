@@ -63,15 +63,16 @@ export function PropsTable({ props, typeLinks = {} }: PropsTableProps) {
           {props.map((prop, index) => (
             <tr
               key={prop.name}
+              id={prop.name}
               className={index % 2 === 0 ? '' : 'bg-bg-tertiary'}
             >
               <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
                 {prop.name}
               </td>
-              <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
+              <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
                 <code>{renderTypeWithLinks(prop.type, typeLinks)}</code>
               </td>
-              <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300'>
+              <td className='px-6 py-4 text-sm text-gray-700 dark:text-gray-300'>
                 {prop.default === 'Required' ? (
                   <em>Required</em>
                 ) : (

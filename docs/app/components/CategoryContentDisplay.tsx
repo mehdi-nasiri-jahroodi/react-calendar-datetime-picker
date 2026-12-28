@@ -1,4 +1,5 @@
 import React from 'react'
+import Link from 'next/link'
 import { TypeDefinition, Note, Important } from '.'
 
 interface CategoryContentDisplayProps {
@@ -160,13 +161,8 @@ export const CategoryContentDisplay: React.FC<CategoryContentDisplayProps> = ({
       {categoryName === 'Constraints' && (
         <Note>
           <p className='text-sm text-gray-700 dark:text-gray-200'>
-            <strong>Note:</strong> All date inputs are automatically normalized
-            to{' '}
-            <code className='px-1 py-0.5 bg-gray-100 dark:bg-gray-800 rounded text-sm'>
-              Day
-            </code>{' '}
-            objects based on the calendar system. Disabled dates are visually
-            distinct and cannot be selected.
+            <strong>Note:</strong> Disabled dates look different and cannot be
+            selected.
           </p>
         </Note>
       )}
@@ -177,12 +173,12 @@ export const CategoryContentDisplay: React.FC<CategoryContentDisplayProps> = ({
           <p className='text-sm text-gray-700 dark:text-gray-200'>
             <strong>Note:</strong> To customize the labels of preset range
             buttons, see{' '}
-            <a
+            <Link
               href='/internationalization#preset-ranges'
               className='text-blue-600 dark:text-blue-400 hover:underline'
             >
               Internationalization - Preset Ranges
-            </a>
+            </Link>
             .
           </p>
         </Note>

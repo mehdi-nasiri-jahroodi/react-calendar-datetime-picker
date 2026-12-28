@@ -270,8 +270,7 @@ function App() {
   return (
     <DtCalendar
       calendarSystem={"jalali"}
-      locale={"fa"}
-      {/* the default value for the locale with calendarSystem={"jalali"} is fa */}
+      locale={"fa"} // The default for the Jalali calendar
       showWeekend={true}
       todayBtn={true}
       onChange={setDate}
@@ -462,7 +461,6 @@ function App() {
             weekdays: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
             labels: {
               today: 'Today',
-              ok: 'Confirm',
               nextMonth: '→',
               previousMonth: '←',
               am: 'AM',
@@ -491,16 +489,16 @@ function App() {
     },
     MaxDateConstraint: {
       title: 'Max Date Constraint',
-      description: 'Calendar with maximum date constraint',
+      description: 'Calendar with today as the last date',
       component: 'DtCalendar',
       props: {
         constraints: {
-          maxDate: new Date(2025, 11, 31)
+          maxDate: new Date()
         }
       },
       wrapper: 'calendar-container',
       constraintsCode: `constraints={{
-        maxDate: new Date(2025, 11, 31)
+        maxDate: new Date()
       }}`
     },
     DisabledDates: {
@@ -613,7 +611,8 @@ function App() {
       },
       wrapper: 'calendar-container',
       showConsoleLog: false,
-      customCode: `import { DtCalendar } from 'react-calendar-datetime-picker'
+      customCode: `import React from 'react'
+import { DtCalendar, dayToString } from 'react-calendar-datetime-picker'
 import type { Day } from 'react-calendar-datetime-picker'
 
 function App() {
@@ -646,7 +645,7 @@ function App() {
       />
       {selectedDate && (
         <p style={{ marginTop: '1rem' }}>
-          Selected: {selectedDate.toLocaleDateString()}
+          Selected: {dayToString(selectedDate)}
         </p>
       )}
       {/* 
@@ -937,11 +936,15 @@ function App() {
   const [jsDate, setJsDate] = useState<Date | null>(null)
   const [formatted, setFormatted] = useState<string | null>(null)
 
-  const handleDateChange = (normalizedValue, jsDate, formattedString) => {
-    setDate(normalizedValue)      // { year: 2025, month: 12, day: 2 }
-    setJsDate(jsDate)             // Date(2025-12-02)
-    setFormatted(formattedString) // "2025/12/02"
-    console.log('onChange:', normalizedValue, jsDate, formattedString)
+  const handleDateChange = (
+    value: Day | null,
+    jsDate?: Date | null,
+    formattedString?: string | null
+  ) => {
+    setDate(value)      // { year: 2025, month: 12, day: 2 }
+    setJsDate(jsDate ?? null)     // Date(2025-12-02)
+    setFormatted(formattedString ?? null) // "2025/12/02"
+    console.log('onChange:', value, jsDate, formattedString)
   }
 
   return (
@@ -974,11 +977,15 @@ function App() {
   const [jsDateRange, setJsDateRange] = useState<RangeDate | null>(null)
   const [formatted, setFormatted] = useState<string | null>(null)
 
-  const handleRangeChange = (normalizedValue, jsDate, formattedString) => {
-    setRange(normalizedValue)      // { from: Day, to: Day }
-    setJsDateRange(jsDate)         // { from: Date, to: Date }
-    setFormatted(formattedString)  // "from 2025/12/01 to 2025/12/15"
-    console.log('onChange:', normalizedValue, jsDate, formattedString)
+  const handleRangeChange = (
+    value: Range | null,
+    jsDate?: RangeDate | null,
+    formattedString?: string | null
+  ) => {
+    setRange(value)      // { from: Day, to: Day | null }
+    setJsDateRange(jsDate ?? null) // { from: Date, to: Date | null }
+    setFormatted(formattedString ?? null)  // "From 2025/12/01 To 2025/12/15"
+    console.log('onChange:', value, jsDate, formattedString)
   }
 
   return (
@@ -1012,11 +1019,15 @@ function App() {
   const [jsDates, setJsDates] = useState<Date[] | null>(null)
   const [formatted, setFormatted] = useState<string | null>(null)
 
-  const handleMultiChange = (normalizedValue, jsDate, formattedString) => {
-    setDates(normalizedValue)      // [Day, Day, ...]
-    setJsDates(jsDate)             // [Date, Date, ...]
-    setFormatted(formattedString)  // "2025/12/01,2025/12/05,2025/12/10"
-    console.log('onChange:', normalizedValue, jsDate, formattedString)
+  const handleMultiChange = (
+    value: Multi | null,
+    jsDate?: Date[] | null,
+    formattedString?: string | null
+  ) => {
+    setDates(value)      // [Day, Day, ...]
+    setJsDates(jsDate ?? null)     // [Date, Date, ...]
+    setFormatted(formattedString ?? null)  // "2025/12/01,2025/12/05,2025/12/10"
+    console.log('onChange:', value, jsDate, formattedString)
   }
 
   return (
@@ -1061,7 +1072,7 @@ function App() {
     OnDateSelect: {
       title: 'onDateSelect Callback',
       description:
-        'onDateSelect fires immediately when a date is clicked, receiving the raw Day object. It fires BEFORE onChange. Perfect for tracking individual date clicks. In range mode, it fires for each date selection (start then end), while onChange only fires once the complete range is calculated.',
+        'onDateSelect fires immediately when a date is clicked, receiving the raw Day object. It fires BEFORE onChange. Perfect for tracking individual date clicks. In range mode, both fire on each click: onDateSelect gives you the clicked day, and onChange gives you the range so far.',
       component: 'DtCalendar',
       props: {
         type: 'range',
@@ -1080,11 +1091,12 @@ function App() {
   return (
     <DtCalendar
       type="range"
-      onChange={(finalRange) => {
-        // onChange fires ONCE after both dates are selected
-        // Receives the complete range: { from: Day, to: Day }
-        setRange(finalRange)
-        console.log('onChange - Complete range:', finalRange)
+      onChange={(newRange) => {
+        // Runs after each click. After the first click, to is null.
+        setRange(newRange)
+        if (newRange?.to) {
+          console.log('onChange - Complete range:', newRange)
+        }
       }}
       onDateSelect={(day) => {
         // onDateSelect fires for EACH individual date click
@@ -1339,7 +1351,7 @@ function App() {
       utilityCode: `import { isBefore, getToday } from 'react-calendar-datetime-picker'
 
 const today = getToday('gregorian')
-const selectedDate = // Select a date in the calendar
+const selectedDate = { year: 2025, month: 12, day: 2 }
 
 isBefore(selectedDate, today, 'gregorian')`,
       getUtilityResults: (selectedDate?: Day | null) => {
@@ -1372,7 +1384,7 @@ isBefore(selectedDate, today, 'gregorian')`,
       utilityCode: `import { isAfter, getToday } from 'react-calendar-datetime-picker'
 
 const today = getToday('gregorian')
-const selectedDate = // Select a date in the calendar
+const selectedDate = { year: 2025, month: 12, day: 2 }
 
 isAfter(selectedDate, today, 'gregorian')`,
       getUtilityResults: (selectedDate?: Day | null) => {
@@ -1405,7 +1417,7 @@ isAfter(selectedDate, today, 'gregorian')`,
       wrapper: 'calendar-container',
       utilityCode: `import { addDays, subtractDays, dayToString } from 'react-calendar-datetime-picker'
 
-const selectedDate = // Select a date in the calendar
+const selectedDate = { year: 2025, month: 12, day: 2 }
 const tomorrow = addDays(selectedDate, 1, 'gregorian')
 const nextWeek = addDays(selectedDate, 7, 'gregorian')
 const yesterday = subtractDays(selectedDate, 1, 'gregorian')`,
@@ -1446,7 +1458,7 @@ const yesterday = subtractDays(selectedDate, 1, 'gregorian')`,
   dayToString 
 } from 'react-calendar-datetime-picker'
 
-const selectedDate = // Select a date in the calendar (Gregorian)
+const selectedDate = { year: 2025, month: 12, day: 2 } // Gregorian
 const jalaliDate = convertToJalali(selectedDate)
 const backToGregorian = convertToGregorian(jalaliDate)`,
       getUtilityResults: (selectedDate?: Day | null) => {
@@ -1492,7 +1504,8 @@ const backToGregorian = convertToGregorian(jalaliDate)`,
       props: {
         locale: 'fa',
         withTime: true,
-        timeFormat: '12'
+        showTimeInput: true,
+        dateFormat: 'YYYY/MM/DD hh:mm A'
       },
       wrapper: 'picker-container'
     }
@@ -1568,7 +1581,8 @@ function App() {
       },
       wrapper: 'calendar-container',
       showConsoleLog: true,
-      customCode: `import { DtCalendar } from 'react-calendar-datetime-picker'
+      customCode: `import React from 'react'
+import { DtCalendar } from 'react-calendar-datetime-picker'
 import type { CalendarError } from 'react-calendar-datetime-picker'
 
 function App() {
@@ -1673,7 +1687,8 @@ function App() {
       },
       wrapper: 'picker-container',
       showConsoleLog: true,
-      customCode: `import { DtPicker } from 'react-calendar-datetime-picker'
+      customCode: `import React from 'react'
+import { DtPicker } from 'react-calendar-datetime-picker'
 import type { CalendarError, Day } from 'react-calendar-datetime-picker'
 
 function App() {

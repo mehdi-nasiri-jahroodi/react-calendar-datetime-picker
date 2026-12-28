@@ -1,111 +1,77 @@
 'use client'
 
-import {
-  CodeBlock,
-  InfoBox,
-  Breadcrumb,
-  FeatureList,
-  Note,
-  Important
-} from '../components'
+import { useState } from 'react'
+import { DtPicker } from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
+import '../../../src/styles/index.scss'
+import { Breadcrumb, CodeBlock, FeatureList } from '../components'
+import { renderText } from '../components/renderText'
+import { useTheme } from '../contexts/ThemeContext'
 import { gettingStartedContent } from './gettingStartedContent'
 
 export default function GettingStarted() {
-  const content = gettingStartedContent
+  const [date, setDate] = useState<Day | null>(null)
+  const { theme } = useTheme()
+  const { title, intro, install, firstPicker, options, languageAndCalendar } =
+    gettingStartedContent
 
   return (
     <div className='max-w-4xl mx-auto px-2 sm:px-6 py-12'>
       <div className='prose prose-lg max-w-none'>
-        <Breadcrumb>LEARN REACT CALENDAR &gt;</Breadcrumb>
-        <h1>Quick Start</h1>
-        <p>{content.basicUsageIntro}</p>
+        <Breadcrumb>GET STARTED &gt;</Breadcrumb>
+        <h1>{title}</h1>
+        <p>{intro}</p>
 
-        <h2>{content.basicUsage.title}</h2>
-        <p>{content.basicUsage.intro}</p>
+        <h2>{install.title}</h2>
+        <p>{install.text}</p>
+        <CodeBlock language='bash' code={install.code} className='mb-4' />
 
-        <h3>{content.basicUsage.dtPicker.title}</h3>
-        <p>{content.basicUsage.dtPicker.description}</p>
-        <CodeBlock
-          language='tsx'
-          code={content.basicUsage.dtPicker.code}
-          className='mb-4'
-        />
+        <h2>{firstPicker.title}</h2>
+        <p>{renderText(firstPicker.text)}</p>
+        <CodeBlock code={firstPicker.code} className='mb-4' />
+        <h3>{firstPicker.resultTitle}</h3>
+        <p>{renderText(firstPicker.resultText)}</p>
+      </div>
 
-        <h3>{content.basicUsage.dtCalendar.title}</h3>
-        <p>{content.basicUsage.dtCalendar.description}</p>
-        <CodeBlock
-          language='tsx'
-          code={content.basicUsage.dtCalendar.code}
-          className='mb-4'
-        />
+      <div className='my-6 p-6 bg-bg-secondary border border-border rounded-lg'>
+        <DtPicker initValue={date} onChange={setDate} dark={theme === 'dark'} />
+        <pre className='mt-4 text-sm text-gray-700 dark:text-gray-200'>
+          {JSON.stringify(date)}
+        </pre>
+      </div>
 
-        <h2>{content.calendarTypes.title}</h2>
-        <p>{content.calendarTypes.intro}</p>
+      <div className='prose prose-lg max-w-none'>
+        <p>{renderText(firstPicker.calendarOnly)}</p>
 
-        {content.calendarTypes.types.map((type, idx) => (
-          <div key={idx}>
-            <h3>{type.title}</h3>
-            <CodeBlock language='tsx' code={type.code} className='mb-4' />
-          </div>
-        ))}
+        <h2>{options.title}</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Add this prop</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            {options.items.map((item) => (
+              <tr key={item.code}>
+                <td>
+                  <code>{item.code}</code>
+                </td>
+                <td>{renderText(item.text)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
-        <h2>{content.calendarLocales.title}</h2>
-        <p>{content.calendarLocales.intro}</p>
-
-        <h3>{content.calendarLocales.gregorian.title}</h3>
-        <CodeBlock
-          language='tsx'
-          code={content.calendarLocales.gregorian.code}
-          className='mb-4'
-        />
-
-        <h3>{content.calendarLocales.jalali.title}</h3>
-        <CodeBlock
-          language='tsx'
-          code={content.calendarLocales.jalali.code}
-          className='mb-4'
-        />
-
-        <Note>
-          <p className='text-sm text-gray-200'>
-            <strong>Note:</strong> {content.calendarLocales.note}
-          </p>
-        </Note>
-
-        <h2>{content.timeSelection.title}</h2>
-        <p>{content.timeSelection.intro}</p>
-        <CodeBlock
-          language='tsx'
-          code={content.timeSelection.code}
-          className='mb-4'
-        />
-
-        <h2>{content.dateConstraints.title}</h2>
-        <p>{content.dateConstraints.intro}</p>
-        <CodeBlock
-          language='tsx'
-          code={content.dateConstraints.code}
-          className='mb-4'
-        />
-
-        <Important>
-          <p className='text-sm text-gray-200'>
-            <strong>Important:</strong> {content.dateConstraints.important}
-          </p>
-        </Important>
+        <h2 id='language-and-calendar'>{languageAndCalendar.title}</h2>
+        <p>{renderText(languageAndCalendar.text)}</p>
 
         <FeatureList
           title='Next Steps'
-          items={content.nextSteps}
+          items={gettingStartedContent.nextSteps}
           variant='next-steps'
           headingLevel={2}
         />
-
-        <InfoBox variant='tip'>
-          <p className='text-sm text-gray-200'>
-            <strong>Tip:</strong> {content.tip}
-          </p>
-        </InfoBox>
       </div>
     </div>
   )

@@ -1,11 +1,13 @@
+import { Fragment } from 'react'
 import {
   sharedProps,
+  sharedPropGroups,
   dtPickerOnlyProps,
   dtCalendarOnlyProps,
   types
 } from './apiReference'
 import { PropsTable, TypeDefinition } from '../components'
-import { CategoryContentDisplay } from '../components/CategoryContentDisplay'
+import { renderText } from '../components/renderText'
 import { apiReferenceContent } from './apiReferenceContent'
 
 // Type links mapping
@@ -14,9 +16,9 @@ const typeLinks: Record<string, string> = {
   Range: '/types#range',
   Multi: '/types#multi',
   Week: '/types#week',
-  Time: '/types#time',
-  TimeRange: '/types#timerange',
-  CalendarLocale: '/types#calendarlocale',
+  CalendarLocale: '#calendarlocale',
+  CalendarUILocale: '#calendaruilocale',
+  RangeDate: '#rangedate',
   CalendarSystem: '/types#calendarsystem',
   CalendarType: '/types#calendartype',
   DateInput: '/types#dateinput',
@@ -41,38 +43,37 @@ export default function APIReference() {
         </p>
 
         <h2>Components</h2>
-
-        <CategoryContentDisplay
-          categoryName='Components'
-          source='examples'
-          examplesContent={apiReferenceContent}
-          internationalizationContent={{}}
-        />
+        <p>{renderText(apiReferenceContent.Components.intro)}</p>
 
         <h3>Shared Props</h3>
-        <p>{apiReferenceContent.Components.details[0].content}</p>
-        <PropsTable props={sharedProps} typeLinks={typeLinks} />
+        <p>{renderText(apiReferenceContent.Components.details[0].content)}</p>
+        {sharedPropGroups.map((group) => (
+          <Fragment key={group.title}>
+            <h4>{group.title}</h4>
+            <PropsTable
+              props={sharedProps.filter((prop) =>
+                group.props.includes(prop.name)
+              )}
+              typeLinks={typeLinks}
+            />
+          </Fragment>
+        ))}
 
-        <h3>DtPicker Only</h3>
-        <p>{apiReferenceContent.Components.details[1].content}</p>
+        <h3 id='dtpicker'>DtPicker Only</h3>
+        <p>{renderText(apiReferenceContent.Components.details[1].content)}</p>
         <PropsTable props={dtPickerOnlyProps} typeLinks={typeLinks} />
 
         {dtCalendarOnlyProps.length > 0 && (
           <>
-            <h3>DtCalendar Only</h3>
-            <p>{apiReferenceContent.Components.details[2].content}</p>
+            <h3 id='dtcalendar'>DtCalendar Only</h3>
+            <p>
+              {renderText(apiReferenceContent.Components.details[2].content)}
+            </p>
             <PropsTable props={dtCalendarOnlyProps} typeLinks={typeLinks} />
           </>
         )}
 
         <h2>Types</h2>
-
-        <CategoryContentDisplay
-          categoryName='Types'
-          source='examples'
-          examplesContent={apiReferenceContent}
-          internationalizationContent={{}}
-        />
 
         <div className='space-y-6 mt-6'>
           {types.map((type) => (

@@ -8,115 +8,76 @@ import { BASE_PATH } from './config/basePath'
 
 const features = [
   {
-    title: 'Dual Calendar Support',
+    title: 'Gregorian and Jalali',
     description:
-      'Native support for both Gregorian and Jalali (Persian) calendars with automatic locale handling and seamless switching.'
+      'Two calendars, and six languages that you can combine with them. Persian is shown from right to left.'
   },
   {
-    title: 'Flexible Selection Modes',
-    description:
-      'Single date, date range, multi-date, and week selection modes to accommodate various use cases and workflows.'
+    title: 'Four ways to select',
+    description: 'A single date, a range, multiple dates or a full week.'
   },
   {
-    title: 'Comprehensive onChange Output',
-    description:
-      'Enhanced onChange callback provides three parameters: normalized Day object, JavaScript Date (always Gregorian), and formatted string for maximum flexibility and developer convenience.'
+    title: 'Date and time',
+    description: 'Add a time with withTime, in 12-hour or 24-hour format.'
   },
   {
-    title: 'Time Selection Support',
+    title: 'Input or calendar only',
     description:
-      'Full time picker integration with 12-hour and 24-hour formats, supporting hours and minutes for precise datetime input.'
-  },
-
-  {
-    title: 'Preset Date Ranges',
-    description:
-      'Built-in preset buttons for common ranges (Yesterday, Last 7/30 days, This/Last month) with support for custom presets.'
+      'DtPicker has an input, or your own button. DtCalendar is always visible.'
   },
   {
-    title: 'Advanced Constraints',
+    title: 'Limits',
     description:
-      'Set minimum and maximum dates, disable specific dates, and use custom validation functions for precise date control.'
+      'Set the first and last date, disable single dates, or decide with your own function.'
   },
   {
-    title: 'Multiple Months Display',
+    title: 'Ranges in one click',
     description:
-      'Display multiple calendar months side by side for better range selection and improved user experience.'
+      'Buttons for yesterday, the last 7 or 30 days, this month, or your own ranges.'
   },
   {
-    title: 'Week Customization',
+    title: 'Several months',
     description:
-      'Customize week start day (Sunday-Saturday), weekend highlighting, and weekday names for different regional preferences.'
-  },
-
-  {
-    title: 'Enhanced TypeScript Support',
-    description:
-      'Better type definitions, improved IntelliSense, and stricter type checking for a more robust development experience.'
+      'Show up to three months. They stack when there is not enough space.'
   },
   {
-    title: 'CSS Variables Support',
+    title: 'Your own style',
     description:
-      'Easy theming with CSS custom properties for colors and styling, enabling seamless theme integration and customization.'
+      'A dark theme, CSS variables, and your own classes, icons and texts.'
   },
   {
-    title: 'Dark Mode Support',
+    title: 'Ready to use dates',
     description:
-      'Built-in dark theme with automatic detection and seamless integration with your application theme.'
-  },
-
-  {
-    title: 'Internationalization (i18n)',
-    description:
-      'Full locale support for English, Persian, German, Spanish, and French with RTL support, custom translations, and localized formatting.'
+      'onChange gives you a Day object, a JavaScript Date and formatted text.'
   },
   {
-    title: 'Extended Utility Functions',
+    title: 'Keyboard',
     description:
-      'Comprehensive date manipulation utilities for complex use cases, calendar conversions, and advanced date operations.'
+      'Use the calendar with the arrow keys, Enter and Escape. ARIA attributes describe the dates.'
   },
   {
-    title: 'Better Performance',
-    description:
-      'Optimized rendering, memoization, and reduced bundle size for faster loading and smoother interactions.'
+    title: 'Clear errors',
+    description: 'onError tells you when a date or a limit is invalid.'
   },
   {
-    title: 'Enhanced Customization',
+    title: 'Date functions',
     description:
-      'Custom icons, labels, translations, CSS classes, and component styling to match your exact design requirements.'
-  },
-
-  {
-    title: 'Rich Event System',
-    description:
-      'Comprehensive callback system for date selection, month/year navigation, view changes, and user interactions.'
-  },
-
-  {
-    title: 'Custom Trigger Elements',
-    description:
-      'Use any React element as a trigger for the date picker, enabling complete control over input styling and behavior.'
-  },
-
-  {
-    title: 'Improved Accessibility',
-    description:
-      'Full keyboard navigation, ARIA labels, focus management, and screen reader support for WCAG 2.1 Level AA compliance.'
+      'Compare, change, convert and format dates with the included functions.'
   },
   {
-    title: 'Input-less Mode',
+    title: 'Week settings',
     description:
-      'Display standalone calendars without input fields for embedded scenarios, dashboards, and custom UI designs.'
+      'Choose the first day of the week, highlight weekends and change the weekday names.'
   },
   {
-    title: 'Smart Modal Positioning',
+    title: 'TypeScript',
     description:
-      'Intelligent modal positioning that automatically adjusts above or below based on available viewport space, handles RTL/LTR layouts, and dynamically repositions on window resize and scroll for optimal user experience.'
+      'Types are included. The type of the onChange value follows the type prop.'
   },
   {
-    title: 'Comprehensive Error Handling & Validation',
+    title: 'Fits on the screen',
     description:
-      'Robust error handling system in both DtCalendar and DtPicker with onError callback for tracking normalization and validation errors. Handles invalid dates, constraint violations, and provides detailed error information with field names and messages for debugging.'
+      'The calendar opens below or above the input, where there is enough space.'
   }
 ]
 
@@ -148,8 +109,8 @@ export default function Home() {
 
           {/* Tagline */}
           <p className='text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-300 mb-4 px-4'>
-            The library for web and native user interfaces with comprehensive
-            calendar support
+            A date and time picker for React, with Gregorian and Jalali
+            calendars
           </p>
           <p className='text-sm sm:text-base md:text-lg text-gray-600 dark:text-gray-300 mb-8 px-4'>
             Supports <strong>Jalali (Persian)</strong> and{' '}
@@ -226,39 +187,38 @@ export default function Home() {
       {/* Main Content Section */}
       <div className='max-w-4xl mx-auto px-2 sm:px-6 pt-8 pb-16'>
         <h2 className='text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-6'>
-          Create user interfaces from components
+          Two components
         </h2>
         <p className='text-base sm:text-lg text-gray-600 dark:text-gray-300 leading-relaxed'>
-          React Calendar DateTime Picker lets you build date and time selection
-          interfaces out of individual pieces called components. Create your own
-          calendar components like{' '}
           <span className='bg-bg-tertiary px-2 py-1 rounded text-accent-light'>
             DtPicker
-          </span>
-          ,
+          </span>{' '}
+          is an input that opens a calendar.{' '}
           <span className='bg-bg-tertiary px-2 py-1 rounded text-accent-light'>
             DtCalendar
-          </span>
-          , and
-          <span className='bg-bg-tertiary px-2 py-1 rounded text-accent-light'>
-            DateRange
-          </span>
-          . Then combine them into entire screens, pages, and apps.
+          </span>{' '}
+          is only the calendar. Both can select a single date, a range, multiple
+          dates or a week.
         </p>
       </div>
 
-      {/* New Features in v2.x Section */}
+      {/* Features Section */}
       <div
         id='new-features-v2x'
         className='max-w-6xl mx-auto px-4 sm:px-6 pb-16'
       >
         <div className='text-center mb-12'>
           <h2 className='text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4 px-4'>
-            New Features in v2.x
+            Features
           </h2>
-          <p className='text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-300 px-4'>
-            Discover the enhanced capabilities and improvements in the latest
-            version
+          <p className='text-gray-600 dark:text-gray-300'>
+            Do you use version 1?{' '}
+            <Link
+              href='/migration#whats-new'
+              className='text-green-700 dark:text-accent-light underline'
+            >
+              See what is new in version 2
+            </Link>
           </p>
         </div>
 

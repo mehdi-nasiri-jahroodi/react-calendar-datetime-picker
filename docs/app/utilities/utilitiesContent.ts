@@ -6,115 +6,7 @@
 export const utilitiesContent = {
   title: 'Utility Functions',
   intro:
-    'React Calendar DateTime Picker provides a comprehensive set of utility functions for date manipulation, comparison, and formatting. All utilities work with both Gregorian and Jalali calendar systems.',
-  utilitiesOverview: {
-    title: 'Utilities',
-    description:
-      'The library exports various utility functions for date manipulation and formatting:',
-    categories: {
-      dateConversion: {
-        title: 'Date Conversion',
-        items: [
-          {
-            code: 'gregorianToJalali(date: Day): Day',
-            description: 'Convert Gregorian to Jalali date'
-          },
-          {
-            code: 'jalaliToGregorian(date: Day): Day',
-            description: 'Convert Jalali to Gregorian date'
-          },
-          {
-            code: 'getToday(locale?: CalendarLocale): Day',
-            description: "Get today's date"
-          }
-        ]
-      },
-      dateComparison: {
-        title: 'Date Comparison',
-        items: [
-          {
-            code: 'isBefore(date: Day, compareDate: Day, locale?: CalendarLocale): boolean',
-            description: ''
-          },
-          {
-            code: 'isAfter(date: Day, compareDate: Day, locale?: CalendarLocale): boolean',
-            description: ''
-          },
-          {
-            code: 'isSameDay(date: Day, compareDate: Day, locale?: CalendarLocale): boolean',
-            description: ''
-          },
-          {
-            code: 'isSameMonth(date: Day, compareDate: Day): boolean',
-            description: ''
-          },
-          {
-            code: 'isSameYear(date: Day, compareDate: Day): boolean',
-            description: ''
-          },
-          {
-            code: 'isLeapYear(year: number, locale?: CalendarLocale): boolean',
-            description: ''
-          },
-          {
-            code: 'isBetween(date: Day, startDate: Day, endDate: Day, locale?: CalendarLocale): boolean',
-            description: ''
-          }
-        ]
-      },
-      dateManipulation: {
-        title: 'Date Manipulation',
-        items: [
-          {
-            code: 'addDays(date: Day, days: number, locale?: CalendarLocale): Day',
-            description: ''
-          },
-          {
-            code: 'addMonths(date: Day, months: number, locale?: CalendarLocale): Day',
-            description: ''
-          },
-          {
-            code: 'addYears(date: Day, years: number, locale?: CalendarLocale): Day',
-            description: ''
-          },
-          {
-            code: 'subtractDays(date: Day, days: number, locale?: CalendarLocale): Day',
-            description: ''
-          },
-          {
-            code: 'subtractMonths(date: Day, months: number, locale?: CalendarLocale): Day',
-            description: ''
-          },
-          {
-            code: 'subtractYears(date: Day, years: number, locale?: CalendarLocale): Day',
-            description: ''
-          }
-        ]
-      },
-      formatting: {
-        title: 'Formatting',
-        items: [
-          {
-            code: 'formatDateForInput(date: Day | null, format?: string): string',
-            description: ''
-          },
-          {
-            code: 'dayToString(date: Day, divider?: string): string',
-            description: ''
-          },
-          {
-            code: 'parseAndValidateDate(dateString: string, calendarSystem: CalendarLocale, dateFormat?: string): ValidationResult<Day>',
-            description:
-              'Parse and validate date string. Without dateFormat, accepts YYYY/MM/DD format with /, -, or . separators. With dateFormat parameter, parses according to the format pattern. The separator is automatically extracted from the format (e.g., "DD/MM/YYYY" for "25/12/2024", "MM-DD-YYYY" for "12-25-2024", "DD+MM+YYYY" for "25+12+2024").'
-          },
-          {
-            code: 'toPersianNumeral(num: number): string',
-            description: ''
-          }
-        ]
-      }
-    }
-  },
+    'Functions to compare, change, convert and format dates. They work with Gregorian and Jalali dates. For Jalali dates, pass `jalali` as the `calendarSystem` parameter when the function has one.',
   interactiveDemo: {
     title: 'Interactive Demo',
     description:
@@ -133,21 +25,21 @@ export const utilitiesContent = {
         title: 'Basic Comparisons',
         isBefore: {
           title: 'isBefore',
-          code: 'isBefore(date1, date2, locale?)',
+          code: 'isBefore(date1, date2, calendarSystem?)',
           description: 'Returns true if date1 is before date2',
           functionCall: "isBefore(selectedDate, today, 'gregorian')",
           noDateMessage: 'Select a date to see the result'
         },
         isAfter: {
           title: 'isAfter',
-          code: 'isAfter(date1, date2, locale?)',
+          code: 'isAfter(date1, date2, calendarSystem?)',
           description: 'Returns true if date1 is after date2',
           functionCall: "isAfter(selectedDate, today, 'gregorian')",
           noDateMessage: 'Select a date to see the result'
         },
         isSameDay: {
           title: 'isSameDay',
-          code: 'isSameDay(date1, date2, locale?)',
+          code: 'isSameDay(date1, date2, calendarSystem?)',
           description: 'Returns true if both dates represent the same day',
           functionCall: "isSameDay(selectedDate, today, 'gregorian')",
           noDateMessage: 'Select a date to see the result'
@@ -169,7 +61,7 @@ export const utilitiesContent = {
         },
         isLeapYear: {
           title: 'isLeapYear',
-          code: 'isLeapYear(year, locale?)',
+          code: 'isLeapYear(year, calendarSystem?)',
           description:
             'Returns true if the given year is a leap year in the specified calendar system',
           functionCall: "isLeapYear(selectedDate.year, 'gregorian')",
@@ -180,7 +72,7 @@ export const utilitiesContent = {
         title: 'Range Checking',
         isBetween: {
           title: 'isBetween',
-          code: 'isBetween(date, startDate, endDate, locale?)',
+          code: 'isBetween(date, startDate, endDate, calendarSystem?)',
           description:
             'Returns true if date falls between startDate and endDate (inclusive)',
           functionCall:
@@ -197,7 +89,7 @@ export const utilitiesContent = {
         title: 'Adding Time Periods',
         addDays: {
           title: 'addDays',
-          code: 'addDays(date, days, locale?)',
+          code: 'addDays(date, days, calendarSystem?)',
           description: 'Adds the specified number of days to the given date',
           functionCall: "addDays(selectedDate, 1, 'gregorian')",
           resultLabel: 'Result (Tomorrow):',
@@ -205,7 +97,7 @@ export const utilitiesContent = {
         },
         addMonths: {
           title: 'addMonths',
-          code: 'addMonths(date, months, locale?)',
+          code: 'addMonths(date, months, calendarSystem?)',
           description: 'Adds the specified number of months to the given date',
           functionCall: "addMonths(selectedDate, 1, 'gregorian')",
           resultLabel: 'Result (Next Month):',
@@ -213,7 +105,7 @@ export const utilitiesContent = {
         },
         addYears: {
           title: 'addYears',
-          code: 'addYears(date, years, locale?)',
+          code: 'addYears(date, years, calendarSystem?)',
           description: 'Adds the specified number of years to the given date',
           functionCall: "addYears(selectedDate, 1, 'gregorian')",
           resultLabel: 'Result (Next Year):',
@@ -221,7 +113,7 @@ export const utilitiesContent = {
         },
         getDifferenceInDays: {
           title: 'getDifferenceInDays',
-          code: 'getDifferenceInDays(date1, date2, locale?)',
+          code: 'getDifferenceInDays(date1, date2, calendarSystem?)',
           description:
             "Calculates the number of days between two dates. Returns a positive number if date1 is after date2, negative if date1 is before date2, or 0 if they're the same day.",
           functionCall: "getDifferenceInDays(selectedDate, today, 'gregorian')",
@@ -278,16 +170,16 @@ export const utilitiesContent = {
       },
       startOfMonth: {
         title: 'startOfMonth',
-        code: 'startOfMonth(date, locale?)',
+        code: 'startOfMonth(date)',
         description:
           'Returns the first day of the month for the given date. Example: startOfMonth(December 15, 2024) returns December 1, 2024.',
-        functionCall: "startOfMonth(selectedDate, 'gregorian')",
+        functionCall: 'startOfMonth(selectedDate)',
         resultLabel: 'Result (First day of month):',
         noDateMessage: 'Select a date to see the result'
       },
       endOfMonth: {
         title: 'endOfMonth',
-        code: 'endOfMonth(date, locale?)',
+        code: 'endOfMonth(date, calendarSystem?)',
         description:
           'Returns the last day of the month for the given date. Example: endOfMonth(December 15, 2024) returns December 31, 2024.',
         functionCall: "endOfMonth(selectedDate, 'gregorian')",
@@ -305,7 +197,7 @@ export const utilitiesContent = {
       },
       endOfYear: {
         title: 'endOfYear',
-        code: 'endOfYear(date, locale?)',
+        code: 'endOfYear(date, calendarSystem?)',
         description:
           'Returns the last day of the year for the given date. Example: endOfYear(December 15, 2024) returns December 31, 2024.',
         functionCall: "endOfYear(selectedDate, 'gregorian')",
@@ -314,7 +206,7 @@ export const utilitiesContent = {
       },
       getStartOfWeek: {
         title: 'getStartOfWeek',
-        code: 'getStartOfWeek(date, weekStart, locale?)',
+        code: 'getStartOfWeek(date, weekStart, calendarSystem?)',
         description:
           'Returns the first day of the week for the given date. weekStart is 0-6 (0 = Sunday, 1 = Monday, ..., 6 = Saturday).',
         functionCall: "getStartOfWeek(selectedDate, 0, 'gregorian')",
@@ -323,7 +215,7 @@ export const utilitiesContent = {
       },
       getEndOfWeek: {
         title: 'getEndOfWeek',
-        code: 'getEndOfWeek(date, weekStart, locale?)',
+        code: 'getEndOfWeek(date, weekStart, calendarSystem?)',
         description:
           'Returns the last day of the week for the given date. weekStart is 0-6 (0 = Sunday, 1 = Monday, ..., 6 = Saturday).',
         functionCall: "getEndOfWeek(selectedDate, 0, 'gregorian')",
@@ -337,7 +229,7 @@ export const utilitiesContent = {
         'Functions for working with date ranges, getting all days in a range, and range operations.',
       getDaysInRange: {
         title: 'getDaysInRange',
-        code: 'getDaysInRange(range, locale?)',
+        code: 'getDaysInRange(range, calendarSystem?)',
         description:
           'Returns an array of all days in the given date range (inclusive). Useful for iterating over all dates in a range.',
         functionCall:
@@ -351,9 +243,10 @@ export const utilitiesContent = {
       description: 'Common patterns and real-world usage examples.',
       dateRangeValidation: {
         title: 'Date Range Validation',
-        code: `import { isBefore, isAfter, addDays } from 'react-calendar-datetime-picker'
+        code: `import { isBefore, isAfter, addDays, getToday } from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
 
-function validateBookingDates(checkIn, checkOut) {
+function validateBookingDates(checkIn: Day, checkOut: Day) {
   const today = getToday('gregorian')
   const maxStay = addDays(checkIn, 30, 'gregorian')
 
@@ -382,7 +275,7 @@ function validateBookingDates(checkIn, checkOut) {
 // Gregorian to Jalali
 const gregorianDate = { year: 2024, month: 12, day: 25 }
 const jalaliDate = convertToJalali(gregorianDate)
-console.log(dayToString(jalaliDate, '/')) // "1403/10/5"
+console.log(dayToString(jalaliDate, '/')) // "1403/10/05"
 
 // Jalali to Gregorian
 const persianDate = { year: 1403, month: 10, day: 5 }
@@ -392,16 +285,17 @@ console.log(dayToString(gregorian, '/')) // "2024/12/25"`
       ageCalculation: {
         title: 'Age Calculation',
         code: `import { getDifferenceInYears, getToday } from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
 
-function calculateAge(birthDate) {
+function calculateAge(birthDate: Day) {
   const today = getToday('gregorian')
-  return getDifferenceInYears(today, birthDate, 'gregorian')
+  return getDifferenceInYears(today, birthDate)
 }
 
 // Usage
 const birthDate = { year: 1990, month: 5, day: 15 }
 const age = calculateAge(birthDate)
-console.log(\`Age: \${age}\`) // "Age: 34"`
+console.log(\`Age: \${age}\`)`
       }
     },
     functionReference: {

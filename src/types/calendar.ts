@@ -65,7 +65,7 @@ export const latinNumbers: CalendarUILocale[] = ['en', 'de', 'es', 'fr', 'ko']
 export interface CalendarTranslations {
   /** Month names (12 elements, index 0-11 for months 1-12) */
   months: string[]
-  /** Weekday names (7 elements, starting from first day of week) */
+  /** Weekday names (7 elements, always starting with Sunday) */
   weekdays: string[]
   /** Text direction */
   direction: 'ltr' | 'rtl'
@@ -125,6 +125,17 @@ export interface CalendarTranslations {
     thisMonth: string
     lastMonth: string
   }
+}
+
+/**
+ * Custom translations. Everything is optional, also single labels.
+ * Missing texts come from the locale.
+ */
+export type CalendarTranslationsInput = Partial<
+  Omit<CalendarTranslations, 'labels' | 'presetRanges'>
+> & {
+  labels?: Partial<CalendarTranslations['labels']>
+  presetRanges?: Partial<CalendarTranslations['presetRanges']>
 }
 
 /**
@@ -292,7 +303,7 @@ export interface CalendarCustomization {
   /** Custom labels */
   labels?: CalendarLabels
   /** Custom translations - overrides default translations for the selected locale */
-  translations?: Partial<CalendarTranslations>
+  translations?: CalendarTranslationsInput
 }
 
 /**
@@ -346,7 +357,7 @@ export interface SharedCalendarProps {
   todayBtn?: boolean
   /**
    * Preset range buttons configuration
-   * Only works with type='range' or type='week'
+   * Only works with type='range'
    */
   presetRanges?: PresetRangesConfig
   /**

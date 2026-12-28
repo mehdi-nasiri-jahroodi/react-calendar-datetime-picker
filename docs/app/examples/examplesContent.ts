@@ -10,7 +10,7 @@ export const examplesContent = {
   },
   'Calendar Systems': {
     intro:
-      'The calendar component supports two calendar systems: Gregorian and Jalali. You can use the full names (`gregorian`, `jalali`) or convenient shorthand aliases (`ge`, `ja`). The default value is `ge` (Gregorian).',
+      '`calendarSystem` sets which calendar is used: Gregorian or Jalali. `locale` sets the language. You can combine them freely.',
     typeDefinitions: [
       `type CalendarSystem = 'gregorian' | 'jalali' | 'ge' | 'ja'
 // Default: 'ge' (Gregorian)`
@@ -20,7 +20,7 @@ export const examplesContent = {
         title: 'Calendar Systems:',
         content: `• \`gregorian\` or \`ge\` - Gregorian calendar (Western calendar system) - Default
 • \`jalali\` or \`ja\` - Jalali calendar (Persian/Iranian calendar system)
-The shorthand aliases (\`ge\` and \`ja\`) are automatically normalized to their full names internally. If not specified, the calendar system defaults to \`ge\` (Gregorian).`
+Without \`locale\`, the Jalali calendar is in Persian and the Gregorian calendar in English.`
       }
     ]
   },
@@ -55,6 +55,7 @@ dateFormat?: string`
   • \`HH\` - 24-hour format (00-23)
   • \`hh\` - 12-hour format (01-12) with \`A\` (AM/PM) or \`a\` (am/pm)
   • \`mm\` - Minutes (00-59)
+  • \`DtPicker\` only shows the time in its input with \`showTimeInput\`
   • Examples: "YYYY-MM-DD HH:mm" (24-hour), "MM/DD/YYYY hh:mm A" (12-hour)`
       }
     ]
@@ -90,7 +91,11 @@ showWeekend?: boolean`
       'The calendar component provides several callback functions that allow you to respond to user interactions and state changes. These callbacks enable you to track date selections, view changes, navigation events, and more.',
     typeDefinitions: [
       `// Main callback - type depends on selection type
-onChange: (date: Day | Range | Multi | null) => void
+onChange?: (
+  value: Day | Range | Multi | null,
+  jsDate?: Date | RangeDate | Date[] | null,
+  formattedString?: string | null
+) => void
 
 // Event-specific callbacks
 onDateSelect?: (day: Day) => void
@@ -103,17 +108,17 @@ onGoToToday?: () => void`
     details: [
       {
         title: 'Callbacks:',
-        content: `• onChange - Main callback fired when the selected date value changes. The type of the parameter depends on the \`type\` prop:
+        content: `• onChange - Main callback fired when the selected date value changes. The type of the first parameter depends on the \`type\` prop:
   • type='single' - Receives \`Day | null\`
-  • type='range' - Receives \`Range | null\`
+  • type='range' - Receives \`Range | null\`. Runs after each click: after the first click, \`to\` is \`null\`
   • type='multi' - Receives \`Multi | null\`
   • type='week' - Receives \`Range | null\`
 • onDateSelect - Fired when a date is clicked, before the final selection is confirmed. Receives the raw \`Day\` object that was clicked.
 • onMonthSelect - Fired when a month is selected in the month selection view. Receives the month number (1-12).
 • onYearSelect - Fired when a year is selected in the year selection view. Receives the year number.
 • onViewChange - Fired when the calendar view changes between calendar, months, or years. Receives the new view name.
-• onMonthNavigate - Fired when navigating between months using the previous/next buttons. Receives \`'prev'\` or \`'next'\`.
-• onGoToToday - Fired when the "Today" button is clicked. No parameters.`
+• onMonthNavigate - Fired when navigating between months with the previous/next buttons, Page Up/Down, Ctrl + Left/Right, or the arrow keys at the end of a month. Receives \`'prev'\` or \`'next'\`.
+• onGoToToday - Fired when the "Today" button is clicked or the T key is pressed. No parameters.`
       }
     ]
   },
@@ -134,13 +139,13 @@ onGoToToday?: () => void`
         content: `• minDate - Sets the minimum selectable date. Dates before this date will be disabled. Accepts \`Day\`, \`Date\`, date string, or timestamp.
 • maxDate - Sets the maximum selectable date. Dates after this date will be disabled. Accepts \`Day\`, \`Date\`, date string, or timestamp.
 • disabledDates - Array of specific dates to disable. Each date can be a \`Day\`, \`Date\`, date string, or timestamp.
-• isDateDisabled - Custom function to determine if a date should be disabled. Receives a \`Day\` object and returns \`true\` if the date should be disabled. Useful for complex validation logic like disabling weekends, specific days of the week, or custom business rules.`
+• isDateDisabled - Custom function to determine if a date should be disabled. Receives a \`Day\` object and returns \`true\` if the date should be disabled. Useful for disabling weekends or for your own rules. With the Jalali calendar it receives a Jalali date, so convert it with \`jalaliToGregorian\` before you create a \`Date\`.`
       }
     ]
   },
   'Date Formatting': {
     intro:
-      'The calendar component allows you to customize the date format displayed in the input field (for `DtPicker`) using the `dateFormat` prop. This only affects the display format, not the internal data structure which always uses `Day` objects.',
+      'The calendar component allows you to customize the date format displayed in the input field (for `DtPicker`) using the `dateFormat` prop. It is also used to read strings in `initValue`. The value you get in `onChange` stays a `Day` object.',
     typeDefinitions: ['dateFormat?: string'],
     details: [
       {
@@ -185,7 +190,7 @@ interface CustomPresetRange {
       {
         title: 'Props:',
         content: `• showWeekend - When set to \`true\`, visually highlights weekend days. Weekend days differ by calendar system: Saturday and Sunday for Gregorian, Thursday and Friday for Jalali. Defaults to \`false\`.
-• todayBtn - When set to \`true\`, displays a "Today" button in the calendar footer that navigates to and selects today's date. Defaults to \`false\`.
+• todayBtn - When set to \`true\`, displays a "Today" button in the calendar footer that goes to the current month. It does not select today. Defaults to \`false\`.
 • clearBtn - When set to \`true\`, displays a "Clear" button in the \`DtPicker\` input field that resets the selection. Only available for \`DtPicker\`. Defaults to \`false\`.
 • presetRanges - Configuration object for preset date range buttons (only available when \`type='range'\`). Options include:
   • \`yesterday\` - Show "Yesterday" button
@@ -205,14 +210,14 @@ interface CustomPresetRange {
       {
         title: 'Options:',
         content: `• \`1\` - Display a single month (default)
-• \`2\` - Display two months side by side
-• \`3\` - Display three months side by side`
+• \`2\` - Display two months. They stack when there is not enough space
+• \`3\` - Display three months. They stack when there is not enough space`
       }
     ]
   },
   'Error Handling': {
     intro:
-      'Both `DtCalendar` and `DtPicker` components provide comprehensive error handling through the `onError` callback. This callback receives an array of `CalendarError` objects whenever normalization or validation fails, allowing you to handle errors gracefully in your application.',
+      '`onError` tells you when `initValue` or `constraints` are invalid. An invalid value is not used, and the calendar keeps working.',
     typeDefinitions: [
       `onError?: (errors: CalendarError[]) => void
 
@@ -226,8 +231,8 @@ interface CalendarError {
     details: [
       {
         title: 'Error Types:',
-        content: `• \`normalization\` - Errors that occur when converting input values (initValue, constraints) to the internal \`Day\` format. This includes invalid date strings, malformed objects, or unsupported formats.
-• \`validation\` - Errors that occur when validating date constraints, such as invalid minDate/maxDate values or disabled dates.`
+        content: `• \`normalization\` - The value cannot be read as a date, such as "not-a-date" or 30 February.
+• \`validation\` - The date exists, but your \`constraints\` do not allow it.`
       },
       {
         title: 'Error Object Properties:',
@@ -246,11 +251,10 @@ interface CalendarError {
       },
       {
         title: 'Best Practices:',
-        content: `• Always provide an \`onError\` callback in production to catch and handle errors gracefully
+        content: `• Add \`onError\` when the date comes from outside your app, such as an API or a URL
 • Log errors to your error tracking service for debugging
 • Display user-friendly error messages when validation fails
-• Validate user input before passing it to the calendar component
-• In development mode, errors are also logged to the console with warnings`
+• Validate user input before passing it to the calendar component`
       }
     ]
   }
