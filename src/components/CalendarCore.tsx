@@ -58,6 +58,8 @@ export interface CalendarCoreProps {
   presetRanges?: PresetRangesConfig
   /** Enlarge selected day text */
   enlargeSelectedDay?: boolean
+  /** Show the Gregorian day under every Jalali day */
+  showGregorianDays?: boolean
   /** Year list style */
   yearListStyle?: CalendarListStyle
   /** Date constraints */
@@ -109,6 +111,7 @@ export const CalendarCore: React.FC<CalendarCoreProps> = (props) => {
     todayBtn = false,
     presetRanges,
     enlargeSelectedDay = true,
+    showGregorianDays = false,
     yearListStyle = 'grid',
     constraints = {},
     customization = {},
@@ -153,6 +156,7 @@ export const CalendarCore: React.FC<CalendarCoreProps> = (props) => {
         weekStart={weekStart}
         todayBtn={todayBtn}
         enlargeSelectedDay={enlargeSelectedDay}
+        showGregorianDays={showGregorianDays}
         constraints={constraints}
         customization={customization}
         numberOfMonths={numberOfMonths}

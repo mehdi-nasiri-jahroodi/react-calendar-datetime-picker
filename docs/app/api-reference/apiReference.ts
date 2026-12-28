@@ -191,6 +191,13 @@ export const sharedProps: Prop[] = [
     description: 'Shows the number of the selected day larger.'
   },
   {
+    name: 'showGregorianDays',
+    type: 'boolean',
+    default: 'false',
+    description:
+      'Shows the Gregorian day under every day of the Jalali calendar. It does nothing in the Gregorian calendar.'
+  },
+  {
     name: 'dateFormat',
     type: 'string',
     default: 'undefined',
@@ -225,6 +232,7 @@ export const sharedPropGroups = [
       'showWeekend',
       'yearListStyle',
       'enlargeSelectedDay',
+      'showGregorianDays',
       'calenderModalClass',
       'customization'
     ]

@@ -30,6 +30,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 3px;
   min-width: 0; // Allow grid to control width
 
   &:hover {
@@ -40,6 +41,11 @@
     color: var(--calendar-selected-day);
     font-weight: 700;
     font-size: var(--calendar-month-view-font-size-selected);
+
+    // Make room for the number, or long names don't fit
+    &:has(.calendar-month-number) {
+      font-size: calc(var(--calendar-month-view-font-size-selected) * 0.7);
+    }
   }
 
   &.is-disabled {

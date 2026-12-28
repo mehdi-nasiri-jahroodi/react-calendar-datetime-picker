@@ -269,15 +269,15 @@ function App() {
     <main className='app-main'>
       <Example
         title='1. Jalali dates to check by hand'
-        steps='Open each date in this calendar and in another Jalali calendar. The weekday must be the same in both. The Gregorian date in the table comes from this library.'
+        steps='Open each date in this calendar and in another Jalali calendar. The weekday and the small Gregorian day must be the same in both. Hold the mouse over a day to see its full Gregorian date.'
       >
-        <DtCalendar calendarSystem='jalali' locale='fa' />
+        <DtCalendar calendarSystem='jalali' locale='fa' showGregorianDays />
         <JalaliDates />
       </Example>
 
       <Example
         title='2. Helper functions'
-        steps='What each helper function gets and returns. The results are calculated on this page.'
+        steps='What each helper function gets and returns. The results are calculated on this page. Some examples use a day that does not exist on purpose, such as 29 February 2027, to show the error.'
       >
         <Helpers />
       </Example>
