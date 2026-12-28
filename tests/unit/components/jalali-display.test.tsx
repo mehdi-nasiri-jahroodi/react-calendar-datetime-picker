@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { DtCalendar, DtPicker } from '../../../src'
+import { ko } from '@/locales/ko'
 
 // Esfand 1435, the month of a screenshot of time.ir. It starts on 19 February
 // 2057 and ends on 19 March
@@ -86,8 +87,8 @@ describe('month numbers', () => {
   // Korean month names are numbers already
   it.each([
     ['en', 'September'],
-    ['ko', '9월']
-  ] as const)('are not shown in the Gregorian calendar, %s', (locale, name) => {
+    [ko, '9월']
+  ] as const)('are not shown in the Gregorian calendar, %#', (locale, name) => {
     render(<DtCalendar locale={locale} />)
     fireEvent.click(document.querySelector('.calendar-month-btn')!)
 

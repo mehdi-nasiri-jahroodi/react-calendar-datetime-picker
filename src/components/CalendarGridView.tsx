@@ -17,7 +17,8 @@ import type {
   CalendarConstraints,
   CalendarCustomization,
   PresetRangesConfig,
-  TimePickerProps
+  TimePickerProps,
+  CalendarUILocale
 } from '../types/calendar'
 import {
   generateCalendarGrid,
@@ -63,7 +64,7 @@ export interface CalendarGridViewProps {
   /** Calendar system */
   calendarSystem: CalendarLocale
   /** Locale for internationalization */
-  locale: string
+  locale: CalendarUILocale
   /** Translation object */
   translations: CalendarTranslations
   /** Calendar selection type */

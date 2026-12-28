@@ -76,7 +76,7 @@ export const sharedProps: Prop[] = [
     type: 'CalendarUILocale',
     default: "'en' ('fa' for Jalali)",
     description:
-      'Language of the calendar: "en", "fa", "de", "es", "fr" or "ko". It also sets the text direction and the numerals. It does not change the calendar system.'
+      'Language of the calendar: "en", "fa", or an imported language, such as de from react-calendar-datetime-picker/locales/de. It also sets the text direction and the numerals. It does not change the calendar system.'
   },
   {
     name: 'weekStart',
@@ -402,8 +402,7 @@ export const types: Type[] = [
   },
   {
     name: 'CalendarUILocale',
-    definition:
-      "type CalendarUILocale = 'en' | 'fa' | 'de' | 'es' | 'fr' | 'ko'"
+    definition: "type CalendarUILocale = 'en' | 'fa' | CalendarTranslations"
   },
   {
     name: 'RangeDate',

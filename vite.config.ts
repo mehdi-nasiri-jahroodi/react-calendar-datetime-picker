@@ -1,10 +1,14 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import dts from 'vite-plugin-dts'
+import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+// Languages with their own import
+const languages = ['de', 'es', 'fr', 'ko']
 
 export default defineConfig({
   plugins: [
@@ -23,7 +27,17 @@ export default defineConfig({
         'tests/**',
         'performance/**' // Added performance exclude
       ],
-      rollupTypes: true
+      rollupTypes: true,
+      // The complete types of a language end up next to index.d.ts, and the ones
+      // in locales/ import a file that is not published
+      afterBuild: () => {
+        for (const language of languages) {
+          fs.renameSync(
+            path.resolve(__dirname, `dist/${language}.d.ts`),
+            path.resolve(__dirname, `dist/locales/${language}.d.ts`)
+          )
+        }
+      }
     })
   ],
   resolve: {
@@ -36,7 +50,13 @@ export default defineConfig({
       entry: {
         index: path.resolve(__dirname, 'src/index.ts'),
         // Optional parts, so apps that don't use them don't download them
-        wheel: path.resolve(__dirname, 'src/wheel.ts')
+        wheel: path.resolve(__dirname, 'src/wheel.ts'),
+        ...Object.fromEntries(
+          languages.map((language) => [
+            `locales/${language}`,
+            path.resolve(__dirname, `src/locales/${language}.ts`)
+          ])
+        )
       },
       name: 'ReactCalendarDateTimePicker',
       formats: ['es', 'cjs'],

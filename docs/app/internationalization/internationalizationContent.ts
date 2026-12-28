@@ -16,7 +16,8 @@ export const calendarAndLanguage = [
     calendar: 'Jalali',
     language: 'English'
   },
-  { props: 'locale="fa"', calendar: 'Gregorian', language: 'Persian' }
+  { props: 'locale="fa"', calendar: 'Gregorian', language: 'Persian' },
+  { props: 'locale={de}', calendar: 'Gregorian', language: 'German' }
 ]
 
 export const internationalizationContent = {
@@ -34,7 +35,12 @@ export const internationalizationContent = {
       }
     ],
     typeDefinitions: [
-      `type CalendarUILocale = 'en' | 'fa' | 'de' | 'es' | 'fr' | 'ko'`
+      `type CalendarUILocale = 'en' | 'fa' | CalendarTranslations
+
+// 'en' and 'fa' are built in. Import other languages:
+import { de } from 'react-calendar-datetime-picker/locales/de'
+
+<DtCalendar locale={de} />`
     ]
   },
   'Translation Customization': {

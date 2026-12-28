@@ -65,20 +65,10 @@ export type CalendarLocale = 'gregorian' | 'jalali'
 export type CalendarSystem = 'gregorian' | 'jalali' | 'ge' | 'ja'
 
 /**
- * Supported UI locales for internationalization
+ * Language of the calendar: 'en' or 'fa', which are built in, or a language
+ * from react-calendar-datetime-picker/locales, such as locales/de
  */
-export type CalendarUILocale = 'en' | 'fa' | 'de' | 'es' | 'fr' | 'ko'
-
-/**
- * Locales that use Persian numerals (۰-۹)
- * These numerals are also known as Eastern Arabic numerals or Indo-Arabic numerals
- */
-export const persianArabicNumbers: CalendarUILocale[] = ['fa']
-
-/**
- * Locales that use Latin numerals (0-9)
- */
-export const latinNumbers: CalendarUILocale[] = ['en', 'de', 'es', 'fr', 'ko']
+export type CalendarUILocale = 'en' | 'fa' | CalendarTranslations
 
 /**
  * Translation object containing all text strings for a locale
@@ -353,14 +343,10 @@ export interface SharedCalendarProps {
    */
   calendarSystem?: CalendarSystem
   /**
-   * Locale for internationalization
-   * Controls language, text direction, and number system
-   * Number system is automatically determined from locale:
-   * - Persian numbers (fa, ar): use Persian numerals (۰-۹)
-   * - Latin numbers (en, de, es, fr): use Latin numerals (0-9)
-   * For jalali calendar, default locale is 'fa' (Persian numbers)
-   * For gregorian calendar, default locale is 'en' (Latin numbers)
-   * @default 'en'
+   * Language of the calendar. It also sets the text direction and numerals.
+   * 'en' and 'fa' are built in. Import other languages, for example
+   * `import { de } from 'react-calendar-datetime-picker/locales/de'`
+   * @default 'en', or 'fa' for the Jalali calendar
    */
   locale?: CalendarUILocale
   /**
