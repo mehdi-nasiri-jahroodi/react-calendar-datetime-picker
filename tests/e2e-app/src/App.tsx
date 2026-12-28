@@ -15,8 +15,8 @@ import {
   Day,
   Range
 } from 'react-calendar-datetime-picker'
-// Import the library styles
 import { WheelTimePicker } from 'react-calendar-datetime-picker/addons'
+// Import the library styles
 import 'react-calendar-datetime-picker/style.css'
 import './App.css'
 

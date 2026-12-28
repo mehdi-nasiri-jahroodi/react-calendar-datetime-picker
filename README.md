@@ -50,7 +50,10 @@ English and Persian are built in. German, Spanish, French and Korean have their 
 
 ```tsx
 import { de } from 'react-calendar-datetime-picker/locales'
-;<DtPicker locale={de} onChange={setDate} />
+```
+
+```tsx
+<DtPicker locale={de} onChange={setDate} />
 ```
 
 ## Learn more

@@ -269,6 +269,24 @@ export function getMonthNamesByCalendarSystem(
 }
 
 /**
+ * Merge texts, the last one wins. Skips texts that are undefined, which a
+ * spread would copy.
+ */
+function mergeTexts<Texts extends object>(
+  base: Texts,
+  ...others: (Partial<Texts> | undefined)[]
+): Texts {
+  const merged = { ...base }
+  for (const texts of others) {
+    for (const key in texts) {
+      const text = texts[key]
+      if (text !== undefined) merged[key] = text
+    }
+  }
+  return merged
+}
+
+/**
  * Merge custom translations with default translations
  * @param defaultTranslations - The default translations for the locale
  * @param customTranslations - Custom translations to override defaults
@@ -304,15 +322,15 @@ export function mergeTranslations(
     weekdays: pick('weekdays'),
     direction: pick('direction'),
     numbers: pick('numbers'),
-    labels: {
-      ...enTranslations.labels,
-      ...defaults.labels,
-      ...customTranslations?.labels
-    },
-    presetRanges: {
-      ...enTranslations.presetRanges,
-      ...defaults.presetRanges,
-      ...customTranslations?.presetRanges
-    }
+    labels: mergeTexts(
+      enTranslations.labels,
+      defaults.labels,
+      customTranslations?.labels
+    ),
+    presetRanges: mergeTexts(
+      enTranslations.presetRanges,
+      defaults.presetRanges,
+      customTranslations?.presetRanges
+    )
   }
 }

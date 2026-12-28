@@ -72,7 +72,6 @@ describe('a language of the app itself', () => {
     weekdays: ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'],
     labels: { ...de.labels, today: 'Vandaag', hour: undefined }
   } satisfies CalendarTranslations
-  delete nl.labels.hour
 
   it('is shown, with English for missing labels', () => {
     render(<DtCalendar locale={nl} todayBtn withTime />)
@@ -84,6 +83,17 @@ describe('a language of the app itself', () => {
     )
   })
 
+  it('ignores custom texts that are undefined', () => {
+    render(
+      <DtCalendar
+        locale={nl}
+        todayBtn
+        customization={{ translations: { labels: { today: undefined } } }}
+      />
+    )
+    expect(screen.getByText('Vandaag')).toBeInTheDocument()
+  })
+
   // JavaScript users get no error for a missing text
   it.each([
     ['presetRanges', { presetRanges: undefined }, 'Yesterday'],
@@ -92,7 +102,17 @@ describe('a language of the app itself', () => {
       { presetRanges: { last7days: 'Afgelopen 7 dagen' } },
       'Yesterday'
     ],
+    [
+      'one preset range, set to undefined,',
+      { presetRanges: { ...de.presetRanges, yesterday: undefined } },
+      'Yesterday'
+    ],
     ['labels', { labels: undefined }, 'Today'],
+    [
+      'one label, set to undefined,',
+      { labels: { ...de.labels, today: undefined } },
+      'Today'
+    ],
     ['weekdays', { weekdays: undefined }, 'We'],
     ['months', { months: undefined }, 'October']
   ])('is shown in English where %s is missing', (_name, missing, text) => {
