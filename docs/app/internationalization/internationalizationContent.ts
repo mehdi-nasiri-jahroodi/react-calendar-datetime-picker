@@ -3,6 +3,22 @@
  * Used with CategoryContentDisplay component to render category descriptions.
  */
 
+// What you get when you combine calendarSystem and locale
+export const calendarAndLanguage = [
+  { props: '', calendar: 'Gregorian', language: 'English' },
+  {
+    props: 'calendarSystem="jalali"',
+    calendar: 'Jalali',
+    language: 'Persian'
+  },
+  {
+    props: 'calendarSystem="jalali" locale="en"',
+    calendar: 'Jalali',
+    language: 'English'
+  },
+  { props: 'locale="fa"', calendar: 'Gregorian', language: 'Persian' }
+]
+
 export const internationalizationContent = {
   Locale: {
     intro: `A locale determines the language and regional settings for the calendar component. When you set the \`locale\` prop, the calendar automatically adapts all UI text, including month names, weekday names, button labels, and number formatting to match the selected language. Each locale also configures the text direction (LTR or RTL) and number system (Latin or Persian numerals).`,

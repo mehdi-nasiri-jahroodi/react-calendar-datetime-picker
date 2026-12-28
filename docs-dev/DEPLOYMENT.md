@@ -37,6 +37,12 @@ The library is automatically published to npm when:
 2. Builds the library
 3. Publishes to npm
 
+### Markdown Docs for AI Tools
+
+- `pnpm run build:docs` writes `llms.txt` and a Markdown version of every page to `docs/out`. They are made from the built pages, so there is nothing to update by hand.
+- `pnpm publish` also puts them into the package, in `dist/docs` (see `pack:docs`). This builds the docs, so stop a running docs dev server first.
+- Page titles and descriptions are in `docs/app/config/pages.ts`. Add new pages there too: the sitemap and `llms.txt` use this list.
+
 ### Manual Deployment
 
 1. **Update version** in `package.json`

@@ -79,7 +79,7 @@ export function ExampleCard({
             <div className='mb-4'>{code}</div>
           )}
           {result && (
-            <div className='mt-4 p-4 bg-bg-tertiary rounded-lg'>
+            <div data-md-skip className='mt-4 p-4 bg-bg-tertiary rounded-lg'>
               <h4 className='text-md font-semibold text-gray-900 dark:text-white mb-2'>
                 {resultLabel}
               </h4>

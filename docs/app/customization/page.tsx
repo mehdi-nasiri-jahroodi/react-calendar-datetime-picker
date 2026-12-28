@@ -1,5 +1,6 @@
 'use client'
 
+import { LiveDemo } from '../components/LiveDemo'
 import { useState } from 'react'
 import { DtCalendar, DtPicker } from 'react-calendar-datetime-picker'
 import type { Day } from 'react-calendar-datetime-picker'
@@ -326,7 +327,13 @@ export default function Customization() {
                         </h3>
                         <div className={config.wrapper || 'calendar-container'}>
                           {/* TypeScript needs a known prop shape to avoid type errors; cast as any */}
-                          <Component {...(componentProps as any)} />
+                          <LiveDemo
+                            minHeight={
+                              config.component === 'DtCalendar' ? 400 : 44
+                            }
+                          >
+                            <Component {...(componentProps as any)} />
+                          </LiveDemo>
                         </div>
                       </div>
 
@@ -352,7 +359,10 @@ export default function Customization() {
                           className='mb-4'
                         />
                         {resultValue !== null && resultValue !== undefined && (
-                          <div className='mt-4 p-4 bg-bg-tertiary rounded-lg'>
+                          <div
+                            data-md-skip
+                            className='mt-4 p-4 bg-bg-tertiary rounded-lg'
+                          >
                             <h4 className='text-md font-semibold text-gray-900 dark:text-white mb-2'>
                               Result
                             </h4>

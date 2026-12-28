@@ -1,5 +1,6 @@
 'use client'
 
+import { LiveDemo } from '../components/LiveDemo'
 import React, { useState } from 'react'
 import { CodeBlock } from '../components'
 import { FeatureList } from '../components'
@@ -74,10 +75,12 @@ export const CustomExampleRenderer: React.FC<CustomExampleRendererProps> = ({
               Component
             </h3>
             <div className={config.wrapper || 'calendar-container'}>
-              <CustomComponent
-                {...(config.customComponentProps || {})}
-                onChange={handleChange}
-              />
+              <LiveDemo minHeight={44}>
+                <CustomComponent
+                  {...(config.customComponentProps || {})}
+                  onChange={handleChange}
+                />
+              </LiveDemo>
             </div>
             {config.featureList && (
               <div className='mt-4'>
@@ -112,7 +115,7 @@ export const CustomExampleRenderer: React.FC<CustomExampleRendererProps> = ({
               </>
             )}
             {(localResultValue !== null || resultValue !== null) && (
-              <div className='mt-4 p-4 bg-bg-tertiary rounded-lg'>
+              <div data-md-skip className='mt-4 p-4 bg-bg-tertiary rounded-lg'>
                 <h4 className='text-md font-semibold text-gray-900 dark:text-white mb-2'>
                   Result
                 </h4>

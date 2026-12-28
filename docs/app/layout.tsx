@@ -12,53 +12,30 @@ import { SearchModalProvider } from './contexts/SearchModalContext'
 import { SandpackCSS } from './components/SandpackStyles'
 import { CLARITY_PROJECT_ID, ENABLE_CLARITY } from './config/clarity'
 import { BASE_PATH } from './config/basePath'
+import { pageMetadata, pages, SITE_URL } from './config/pages'
 import './globals.css'
 
 export const metadata: Metadata = {
+  ...pageMetadata('/'),
+  metadataBase: new URL(`${SITE_URL}/`),
   title: {
-    default: 'React Calendar DateTime Picker',
+    default: pages['/'].title,
     template: '%s | React Calendar DateTime Picker'
   },
-  description:
-    'A date and time picker for React, with Gregorian and Jalali (Persian) calendars. Select a single date, a range, multiple dates or a week.',
-  keywords: [
-    'react',
-    'calendar',
-    'date-picker',
-    'datetime-picker',
-    'time-picker',
-    'persian',
-    'jalali',
-    'gregorian',
-    'typescript',
-    'react-component',
-    'date-range',
-    'multi-date',
-    'rtl',
-    'i18n',
-    'internationalization'
-  ],
+  // Every page fills in its own title and description
   openGraph: {
-    title: 'React Calendar DateTime Picker',
-    description:
-      'A modern, fast and small calendar for React with English and Persian (Jalali) support',
     type: 'website',
+    siteName: 'React Calendar DateTime Picker',
     images: [
       {
-        url: `${BASE_PATH}/react-datetime-picker.png`,
+        url: `${SITE_URL}/og-image.png`,
         width: 1200,
         height: 630,
-        alt: 'React Calendar DateTime Picker'
+        alt: 'React Calendar DateTime Picker with a Gregorian and a Jalali calendar'
       }
     ]
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'React Calendar DateTime Picker',
-    description:
-      'A modern, fast and small calendar for React with English and Persian (Jalali) support',
-    images: [`${BASE_PATH}/react-datetime-picker.png`]
-  },
+  twitter: { card: 'summary_large_image' },
   icons: {
     icon: [
       { url: `${BASE_PATH}/next-logo.png`, sizes: 'any' },
@@ -80,7 +57,7 @@ export const metadata: Metadata = {
       }
     ]
   },
-  manifest: '/favicon/site.webmanifest'
+  manifest: `${BASE_PATH}/favicon/site.webmanifest`
 }
 
 export default function RootLayout({

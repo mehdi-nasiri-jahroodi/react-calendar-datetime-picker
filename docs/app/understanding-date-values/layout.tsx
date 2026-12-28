@@ -1,25 +1,6 @@
-import { Metadata } from 'next'
+import { pageMetadata } from '../config/pages'
 
-export const metadata: Metadata = {
-  title: 'Dates and onChange | React Calendar DateTime Picker',
-  description:
-    'Learn how date values work in React Calendar DateTime Picker. Understand Day objects, date formats, conversion between Gregorian and Jalali, and how to work with date inputs.',
-  keywords: [
-    'date values',
-    'day object',
-    'date format',
-    'date conversion',
-    'gregorian jalali',
-    'date input',
-    'date structure',
-    'calendar date format'
-  ],
-  openGraph: {
-    title: 'Dates and onChange | React Calendar DateTime Picker',
-    description: 'Learn how date values work in React Calendar DateTime Picker',
-    type: 'article'
-  }
-}
+export const metadata = pageMetadata('/understanding-date-values')
 
 export default function UnderstandingDateValuesLayout({
   children

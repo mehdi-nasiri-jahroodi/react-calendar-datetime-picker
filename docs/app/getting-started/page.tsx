@@ -1,5 +1,6 @@
 'use client'
 
+import { LiveDemo } from '../components/LiveDemo'
 import { useState } from 'react'
 import { DtPicker } from 'react-calendar-datetime-picker'
 import type { Day } from 'react-calendar-datetime-picker'
@@ -34,7 +35,13 @@ export default function GettingStarted() {
       </div>
 
       <div className='my-6 p-6 bg-bg-secondary border border-border rounded-lg'>
-        <DtPicker initValue={date} onChange={setDate} dark={theme === 'dark'} />
+        <LiveDemo minHeight={44}>
+          <DtPicker
+            initValue={date}
+            onChange={setDate}
+            dark={theme === 'dark'}
+          />
+        </LiveDemo>
         <pre className='mt-4 text-sm text-gray-700 dark:text-gray-200'>
           {JSON.stringify(date)}
         </pre>

@@ -1,6 +1,8 @@
 'use client'
 
 import { CodeBlock, Breadcrumb, FeatureList } from '../components'
+import { renderText } from '../components/renderText'
+import { SITE_URL } from '../config/pages'
 import { installationContent } from './installationContent'
 
 export default function Installation() {
@@ -43,6 +45,16 @@ export default function Installation() {
           code={installationContent.importStyles.code}
           className='mb-4'
         />
+
+        <h2 id='ai-tools'>{installationContent.aiTools.title}</h2>
+
+        <p>{installationContent.aiTools.description}</p>
+
+        <p>
+          <a href={`${SITE_URL}/llms.txt`}>{`${SITE_URL}/llms.txt`}</a>
+        </p>
+
+        <p>{renderText(installationContent.aiTools.note)}</p>
 
         <FeatureList
           title='Next Steps'

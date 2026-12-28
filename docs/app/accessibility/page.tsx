@@ -67,7 +67,7 @@ export default function Accessibility() {
               {sectionName === 'Keyboard Navigation' &&
                 accessibilityContent[sectionName]?.keyboardShortcuts && (
                   <div className='grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8'>
-                    <div>
+                    <div data-md-skip>
                       <h3 className='text-lg font-semibold text-gray-900 dark:text-white mb-4'>
                         Try Keyboard Navigation
                       </h3>

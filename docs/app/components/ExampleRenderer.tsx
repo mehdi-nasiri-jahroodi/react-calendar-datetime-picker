@@ -1,5 +1,6 @@
 'use client'
 
+import { LiveDemo } from './LiveDemo'
 import React, { useState, useRef } from 'react'
 import { DtPicker, DtCalendar } from 'react-calendar-datetime-picker'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
@@ -598,7 +599,10 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
                 )}
               </div>
               {/* Show current state */}
-              <div className='text-xs text-gray-600 dark:text-gray-400 mt-2 space-y-1'>
+              <div
+                data-md-skip
+                className='text-xs text-gray-600 dark:text-gray-400 mt-2 space-y-1'
+              >
                 {errorInitValue !== undefined &&
                   config.title.includes(
                     'Min/Max Date with Interactive Testing'
@@ -732,7 +736,9 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
             </div>
           )}
           <div ref={wrapperRef} className={wrapperClass}>
-            <Component {...componentProps} onChange={typedOnChange} />
+            <LiveDemo minHeight={config.component === 'DtCalendar' ? 400 : 44}>
+              <Component {...componentProps} onChange={typedOnChange} />
+            </LiveDemo>
           </div>
           {/* Display errors visually for Invalid Range Value example only */}
           {isErrorExample &&
@@ -916,32 +922,124 @@ ${propsCode ? propsCode + '\n' : ''}${onChangeCode}
             </div>
           )}
 
-          <div className='mt-4 p-4 bg-bg-tertiary rounded-lg'>
-            <h4 className='text-md font-semibold text-gray-900 dark:text-white mb-2'>
-              Result
-            </h4>
-            {utilityResults ? (
-              <div className='space-y-1 text-sm'>
-                {Object.entries(utilityResults).map(([key, value]) => (
-                  <div key={key} className='text-gray-700 dark:text-gray-200'>
-                    <span className='font-mono text-green-700 dark:text-accent-light'>
-                      {key}:
-                    </span>{' '}
-                    <span className='font-mono'>
-                      {typeof value === 'boolean'
-                        ? value.toString()
-                        : value === null
-                          ? 'null'
-                          : JSON.stringify(value)}
-                    </span>
+          <LiveDemo minHeight={100}>
+            <div className='mt-4 p-4 bg-bg-tertiary rounded-lg'>
+              <h4 className='text-md font-semibold text-gray-900 dark:text-white mb-2'>
+                Result
+              </h4>
+              {utilityResults ? (
+                <div className='space-y-1 text-sm'>
+                  {Object.entries(utilityResults).map(([key, value]) => (
+                    <div key={key} className='text-gray-700 dark:text-gray-200'>
+                      <span className='font-mono text-green-700 dark:text-accent-light'>
+                        {key}:
+                      </span>{' '}
+                      <span className='font-mono'>
+                        {typeof value === 'boolean'
+                          ? value.toString()
+                          : value === null
+                            ? 'null'
+                            : JSON.stringify(value)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : showFullOutput ? (
+                <div className='space-y-4'>
+                  <div>
+                    <p className='text-sm font-semibold text-gray-900 dark:text-white mb-2'>
+                      1️⃣ Value (Day objects):
+                    </p>
+                    <div className='rounded-lg overflow-hidden border border-border'>
+                      <SyntaxHighlighter
+                        language='json'
+                        style={vscDarkPlus}
+                        customStyle={{
+                          margin: 0,
+                          borderRadius: '0.5rem',
+                          fontSize: '0.875rem',
+                          lineHeight: '1.5',
+                          padding: '0.75rem'
+                        }}
+                      >
+                        {selectedValue
+                          ? JSON.stringify(selectedValue, null, 2)
+                          : 'null'}
+                      </SyntaxHighlighter>
+                    </div>
                   </div>
-                ))}
-              </div>
-            ) : showFullOutput ? (
-              <div className='space-y-4'>
+                  <div>
+                    <p className='text-sm font-semibold text-gray-900 dark:text-white mb-2'>
+                      2️⃣ JavaScript Date (Always Gregorian, Local Time):
+                    </p>
+                    <div className='rounded-lg overflow-hidden border border-border'>
+                      <SyntaxHighlighter
+                        language='json'
+                        style={vscDarkPlus}
+                        customStyle={{
+                          margin: 0,
+                          borderRadius: '0.5rem',
+                          fontSize: '0.875rem',
+                          lineHeight: '1.5',
+                          padding: '0.75rem'
+                        }}
+                      >
+                        {jsDateValue === null || jsDateValue === undefined
+                          ? 'null'
+                          : Array.isArray(jsDateValue)
+                            ? JSON.stringify(
+                                jsDateValue.map((d) => d.toString()),
+                                null,
+                                2
+                              )
+                            : jsDateValue instanceof Date
+                              ? JSON.stringify(jsDateValue.toString(), null, 2)
+                              : jsDateValue &&
+                                  typeof jsDateValue === 'object' &&
+                                  'from' in jsDateValue
+                                ? JSON.stringify(
+                                    {
+                                      from: jsDateValue.from
+                                        ? jsDateValue.from.toString()
+                                        : null,
+                                      to: jsDateValue.to
+                                        ? jsDateValue.to.toString()
+                                        : null
+                                    },
+                                    null,
+                                    2
+                                  )
+                                : 'null'}
+                      </SyntaxHighlighter>
+                    </div>
+                  </div>
+                  <div>
+                    <p className='text-sm font-semibold text-gray-900 dark:text-white mb-2'>
+                      3️⃣ Formatted String:
+                    </p>
+                    <div className='rounded-lg overflow-hidden border border-border'>
+                      <SyntaxHighlighter
+                        language='json'
+                        style={vscDarkPlus}
+                        customStyle={{
+                          margin: 0,
+                          borderRadius: '0.5rem',
+                          fontSize: '0.875rem',
+                          lineHeight: '1.5',
+                          padding: '0.75rem'
+                        }}
+                      >
+                        {formattedString
+                          ? JSON.stringify(formattedString)
+                          : 'null'}
+                      </SyntaxHighlighter>
+                    </div>
+                  </div>
+                </div>
+              ) : (
                 <div>
-                  <p className='text-sm font-semibold text-gray-900 dark:text-white mb-2'>
-                    1️⃣ Value (Day objects):
+                  <p className='text-sm text-gray-700 dark:text-gray-200 mb-2'>
+                    Selected value:
                   </p>
                   <div className='rounded-lg overflow-hidden border border-border'>
                     <SyntaxHighlighter
@@ -961,99 +1059,9 @@ ${propsCode ? propsCode + '\n' : ''}${onChangeCode}
                     </SyntaxHighlighter>
                   </div>
                 </div>
-                <div>
-                  <p className='text-sm font-semibold text-gray-900 dark:text-white mb-2'>
-                    2️⃣ JavaScript Date (Always Gregorian, Local Time):
-                  </p>
-                  <div className='rounded-lg overflow-hidden border border-border'>
-                    <SyntaxHighlighter
-                      language='json'
-                      style={vscDarkPlus}
-                      customStyle={{
-                        margin: 0,
-                        borderRadius: '0.5rem',
-                        fontSize: '0.875rem',
-                        lineHeight: '1.5',
-                        padding: '0.75rem'
-                      }}
-                    >
-                      {jsDateValue === null || jsDateValue === undefined
-                        ? 'null'
-                        : Array.isArray(jsDateValue)
-                          ? JSON.stringify(
-                              jsDateValue.map((d) => d.toString()),
-                              null,
-                              2
-                            )
-                          : jsDateValue instanceof Date
-                            ? JSON.stringify(jsDateValue.toString(), null, 2)
-                            : jsDateValue &&
-                                typeof jsDateValue === 'object' &&
-                                'from' in jsDateValue
-                              ? JSON.stringify(
-                                  {
-                                    from: jsDateValue.from
-                                      ? jsDateValue.from.toString()
-                                      : null,
-                                    to: jsDateValue.to
-                                      ? jsDateValue.to.toString()
-                                      : null
-                                  },
-                                  null,
-                                  2
-                                )
-                              : 'null'}
-                    </SyntaxHighlighter>
-                  </div>
-                </div>
-                <div>
-                  <p className='text-sm font-semibold text-gray-900 dark:text-white mb-2'>
-                    3️⃣ Formatted String:
-                  </p>
-                  <div className='rounded-lg overflow-hidden border border-border'>
-                    <SyntaxHighlighter
-                      language='json'
-                      style={vscDarkPlus}
-                      customStyle={{
-                        margin: 0,
-                        borderRadius: '0.5rem',
-                        fontSize: '0.875rem',
-                        lineHeight: '1.5',
-                        padding: '0.75rem'
-                      }}
-                    >
-                      {formattedString
-                        ? JSON.stringify(formattedString)
-                        : 'null'}
-                    </SyntaxHighlighter>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div>
-                <p className='text-sm text-gray-700 dark:text-gray-200 mb-2'>
-                  Selected value:
-                </p>
-                <div className='rounded-lg overflow-hidden border border-border'>
-                  <SyntaxHighlighter
-                    language='json'
-                    style={vscDarkPlus}
-                    customStyle={{
-                      margin: 0,
-                      borderRadius: '0.5rem',
-                      fontSize: '0.875rem',
-                      lineHeight: '1.5',
-                      padding: '0.75rem'
-                    }}
-                  >
-                    {selectedValue
-                      ? JSON.stringify(selectedValue, null, 2)
-                      : 'null'}
-                  </SyntaxHighlighter>
-                </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          </LiveDemo>
 
           {config.showConsoleLog && (
             <Note>

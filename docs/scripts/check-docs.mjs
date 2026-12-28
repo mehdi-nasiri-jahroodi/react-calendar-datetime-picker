@@ -4,6 +4,7 @@
  * - Every page opens without errors
  * - Every link to a page or a section works
  * - Every example that imports the library passes the type check
+ * - llms.txt and the Markdown pages have content, and their links work
  */
 
 import { createRequire } from 'node:module'
@@ -127,6 +128,22 @@ for (const { label, href } of links) {
   }
 }
 problems.push(...brokenLinks)
+
+// Every page needs its content in the HTML, also for tools without JavaScript
+const markdownFiles = fs.readdirSync(out).filter((file) => file.endsWith('.md'))
+if (markdownFiles.length === 0) problems.push('No Markdown pages found')
+for (const file of [...markdownFiles, 'llms.txt']) {
+  const text = fs.readFileSync(path.join(out, file), 'utf8')
+  if (text.length < 1000) problems.push(`${file}: almost no content`)
+  for (const [, href] of text.matchAll(/\]\((https:[^)]+)\)/g)) {
+    const { pathname } = new URL(href)
+    if (!pathname.startsWith(`${BASE}/`) || href.includes('github.com'))
+      continue
+    if (!fs.existsSync(path.join(out, pathname.replace(BASE, '')))) {
+      problems.push(`${file}: no page for ${href}`)
+    }
+  }
+}
 
 fs.writeFileSync(
   path.join(examplesDir, 'tsconfig.json'),

@@ -118,7 +118,8 @@ export const typesContent = {
   month: number     // Month (1-12, not 0-11 like JavaScript Date)
   day: number       // Day of month (1-31)
   hour?: number     // Optional: Hour (0-23) for time selection
-  minute?: number   // Optional: Minute (0-59) for time selection}`,
+  minute?: number   // Optional: Minute (0-59) for time selection
+}`,
           exampleTitle: 'Example',
           exampleCode: `// December 2, 2025 at 3:30 PM
 const date: Day = {
