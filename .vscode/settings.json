@@ -1,5 +1,7 @@
 {
   "scss.validate": false,
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
   "editor.formatOnSave": true,
   "editor.quickSuggestions": {
     "strings": true
