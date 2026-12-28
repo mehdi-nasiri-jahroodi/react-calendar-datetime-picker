@@ -485,6 +485,9 @@ import { de, es, fr, ko } from 'react-calendar-datetime-picker/locales'
         'The props of the component in the `timePicker` prop. `WheelTimePicker` uses them, and you can write your own time picker with them.',
       interfaceCode: `interface TimePickerProps {
   columns: TimeColumn[]  // Hour, minute and, with 12 hours, AM/PM
+  hour: number           // The selected hour, always 0-23
+  minute: number         // The selected minute, 0-59
+  onTimeChange: (hour: number, minute: number) => void // Set both at once
   label?: string         // Which time of a range or week this is
   disabled: boolean      // No date is selected yet
 }
@@ -503,7 +506,27 @@ interface TimeColumn {
 <DtCalendar withTime onChange={setDate} />
 
 // Wheels
-<DtCalendar withTime timePicker={WheelTimePicker} onChange={setDate} />`,
+<DtCalendar withTime timePicker={WheelTimePicker} onChange={setDate} />
+
+// Your own time picker
+function TimeInput({ hour, minute, onTimeChange, disabled }: TimePickerProps) {
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return (
+    <input
+      type="time"
+      aria-label="Time"
+      value={\`\${pad(hour)}:\${pad(minute)}\`}
+      disabled={disabled}
+      onChange={(event) => {
+        if (!event.target.value) return
+        const [newHour, newMinute] = event.target.value.split(':').map(Number)
+        onTimeChange(newHour, newMinute)
+      }}
+    />
+  )
+}
+
+<DtCalendar withTime timePicker={TimeInput} onChange={setDate} />`,
       note: 'The `timePicker` prop has no effect without `withTime`. Define your own time picker outside of your component, or it starts again on every render.'
     }
   ] as TypeSection[],

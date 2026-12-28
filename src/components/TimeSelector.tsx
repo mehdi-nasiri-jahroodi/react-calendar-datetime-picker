@@ -3,7 +3,7 @@
  * Allows users to select hour and minute values
  */
 
-import React from 'react'
+import React, { useEffect, useReducer, useRef } from 'react'
 import type { Day, CalendarTranslations } from '../types'
 import type { TimeColumn, TimePickerProps } from '../types/calendar'
 import { toPersianNumeral } from '../utils/formatting'
@@ -60,37 +60,38 @@ const TimeSelectorInner: React.FC<TimeSelectorProps> = (props) => {
   const hourOptions = is24Hour ? HOUR_OPTIONS_24 : HOUR_OPTIONS_12
   const minuteOptions = MINUTE_OPTIONS
 
+  // Two parts can change before the next render, such as two wheels that stop
+  // together. The second change has to start from the first one.
+  const [, rerender] = useReducer((count: number) => count + 1, 0)
+  const latest = useRef({ hour: currentHour, minute: currentMinute })
+  useEffect(() => {
+    latest.current = { hour: currentHour, minute: currentMinute }
+  })
+
+  const changeTime = (hour: number, minute: number) => {
+    latest.current = { hour, minute }
+    onTimeChange(hour, minute)
+    // Also when the change is rejected, so the next one starts from the real time
+    rerender()
+  }
+
   const handleHourChange = (selectedDisplayHour: number) => {
-    let newHour: number
-
-    if (is24Hour) {
-      newHour = selectedDisplayHour
-    } else {
-      // Convert 12-hour format back to 24-hour format
-      if (selectedDisplayHour === 12) {
-        newHour = isPM ? 12 : 0
-      } else {
-        newHour = isPM ? selectedDisplayHour + 12 : selectedDisplayHour
-      }
-    }
-
-    onTimeChange(newHour, currentMinute)
+    const { hour, minute } = latest.current
+    changeTime(
+      is24Hour
+        ? selectedDisplayHour
+        : (selectedDisplayHour % 12) + (hour >= 12 ? 12 : 0),
+      minute
+    )
   }
 
   const handleMinuteChange = (newMinute: number) => {
-    onTimeChange(currentHour, newMinute)
+    changeTime(latest.current.hour, newMinute)
   }
 
   const handleAMPMChange = (newIsPM: boolean) => {
-    let newHour: number
-
-    if (displayHour === 12) {
-      newHour = newIsPM ? 12 : 0
-    } else {
-      newHour = newIsPM ? displayHour + 12 : displayHour
-    }
-
-    onTimeChange(newHour, currentMinute)
+    const { hour, minute } = latest.current
+    changeTime((hour % 12) + (newIsPM ? 12 : 0), minute)
   }
 
   const formatNumber = (num: number): string => {
@@ -114,27 +115,36 @@ const TimeSelectorInner: React.FC<TimeSelectorProps> = (props) => {
         options: minuteOptions.map(toOption),
         value: currentMinute,
         onChange: handleMinuteChange
-      }
+      },
+      ...(is24Hour
+        ? []
+        : [
+            {
+              name: 'ampm' as const,
+              label: translations.labels.amPm ?? '',
+              options: [
+                { value: 0, label: translations.labels.am ?? 'AM' },
+                { value: 1, label: translations.labels.pm ?? 'PM' }
+              ],
+              value: isPM ? 1 : 0,
+              onChange: (half: number) => handleAMPMChange(half === 1)
+            }
+          ])
     ]
-    if (!is24Hour) {
-      columns.push({
-        name: 'ampm',
-        label: translations.labels.amPm ?? '',
-        options: [
-          { value: 0, label: translations.labels.am ?? 'AM' },
-          { value: 1, label: translations.labels.pm ?? 'PM' }
-        ],
-        value: isPM ? 1 : 0,
-        onChange: (half) => handleAMPMChange(half === 1)
-      })
-    }
 
     return (
       <div
         className={`time-selector ${disabled ? 'time-selector-disabled' : ''}`}
       >
         {label && <span className='time-selector-label'>{label}</span>}
-        <TimePicker columns={columns} label={label} disabled={disabled} />
+        <TimePicker
+          columns={columns}
+          hour={currentHour}
+          minute={currentMinute}
+          onTimeChange={changeTime}
+          label={label}
+          disabled={disabled}
+        />
       </div>
     )
   }

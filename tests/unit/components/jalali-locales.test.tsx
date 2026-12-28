@@ -83,4 +83,43 @@ describe('a language of the app itself', () => {
       'Hour'
     )
   })
+
+  const dari = {
+    ...nl,
+    jalaliMonths: [
+      'حمل',
+      'ثور',
+      'جوزا',
+      'سرطان',
+      'اسد',
+      'سنبله',
+      'میزان',
+      'عقرب',
+      'قوس',
+      'جدی',
+      'دلو',
+      'حوت'
+    ]
+  }
+
+  it.each([
+    ['its own Jalali months', 'jalali', dari, 'جدی'],
+    ['Latin letters without them', 'jalali', nl, 'Dey'],
+    ['its months in the Gregorian calendar', 'gregorian', dari, 'Oktober']
+  ] as const)('uses %s', (_name, calendarSystem, locale, month) => {
+    render(
+      <DtCalendar
+        calendarSystem={calendarSystem}
+        locale={locale}
+        initValue={{
+          year: calendarSystem === 'jalali' ? 1405 : 2026,
+          month: 10,
+          day: 9
+        }}
+      />
+    )
+    expect(document.querySelector('.calendar-month-btn')).toHaveTextContent(
+      month
+    )
+  })
 })

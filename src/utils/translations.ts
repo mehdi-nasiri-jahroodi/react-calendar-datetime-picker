@@ -256,8 +256,9 @@ export function getMonthNamesByCalendarSystem(
   locale?: CalendarUILocale
 ): string[] {
   if (calendarSystem === 'jalali') {
-    // Only Persian has its own names, other languages use Latin letters
-    return [...(!locale || locale === 'fa' ? jalaliMonths.fa : jalaliMonths.en)]
+    if (!locale || locale === 'fa') return [...jalaliMonths.fa]
+    // Other languages use Latin letters, unless they have their own names
+    return [...(getTranslations(locale).jalaliMonths ?? jalaliMonths.en)]
   }
   return [
     ...(locale === 'fa' ? gregorianMonths.fa : getTranslations(locale).months)

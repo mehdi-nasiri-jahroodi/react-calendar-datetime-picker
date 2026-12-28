@@ -57,8 +57,8 @@ export default defineConfig({
         // own file, because marking everything would stop server code from calling
         // the date utilities.
         manualChunks: (id) => {
-          if (/[\\/]src[\\/].+[\\/]wheel[^\\/]*$/i.test(id))
-            return 'client-wheel'
+          const addon = /[\\/]src[\\/]addons[\\/]([^\\/]+)[\\/]/.exec(id)
+          if (addon) return `client-${addon[1]}`
           if (/[\\/]src[\\/](components|hooks)[\\/]/.test(id)) return 'client'
           if (/[\\/]src[\\/]utils[\\/]/.test(id)) return 'utils'
         },

@@ -98,7 +98,9 @@ import { de } from 'react-calendar-datetime-picker/locales'
             English and Persian are built in. German, Spanish, French and Korean
             are in <code>react-calendar-datetime-picker/locales</code>. You only
             download the languages you import. For another language, pass your
-            own object with all texts of <code>CalendarTranslations</code>.
+            own object with all texts of <code>CalendarTranslations</code>. Add{' '}
+            <code>jalaliMonths</code> for the Jalali calendar, or its month
+            names are in Latin letters, such as Farvardin.
           </p>
 
           <div className='grid grid-cols-1 md:grid-cols-2 gap-4 mb-6'>

@@ -148,6 +148,90 @@ describe('Wheel time picker', () => {
     expect(onTimeChange).toHaveBeenCalledWith(12, 45)
   })
 
+  describe('two changes before the next render', () => {
+    const lastTime = (onChange: ReturnType<typeof vi.fn>) => {
+      const { hour, minute } = onChange.mock.lastCall![0] as Day
+      return { hour, minute }
+    }
+    const setupCalendar = (
+      props: Pick<
+        React.ComponentProps<typeof DtCalendar>,
+        'timePicker' | 'dateFormat'
+      >
+    ) => {
+      const onChange = vi.fn()
+      render(
+        <DtCalendar
+          withTime
+          initValue={{ ...day, hour: 14, minute: 30 }}
+          dateFormat='YYYY-MM-DD hh:mm A'
+          onChange={onChange}
+          {...props}
+        />
+      )
+      return onChange
+    }
+
+    it('keeps the hour and the minute of a custom time picker', () => {
+      const onChange = setupCalendar({
+        dateFormat: 'YYYY-MM-DD HH:mm',
+        timePicker: ({ columns }) => (
+          <button
+            onClick={() => {
+              columns[0].onChange(9)
+              columns[1].onChange(45)
+            }}
+          >
+            set
+          </button>
+        )
+      })
+      fireEvent.click(screen.getByText('set'))
+      expect(lastTime(onChange)).toEqual({ hour: 9, minute: 45 })
+    })
+
+    it.each([
+      [[0, 1, 2], { hour: 0, minute: 45 }],
+      [[2, 1, 0], { hour: 0, minute: 45 }]
+    ])('keeps AM/PM too, in the order %j', (order, expected) => {
+      const values = [12, 45, 0]
+      const onChange = setupCalendar({
+        timePicker: ({ columns }) => (
+          <button
+            onClick={() =>
+              order.forEach((index) => columns[index].onChange(values[index]))
+            }
+          >
+            set
+          </button>
+        )
+      })
+      fireEvent.click(screen.getByText('set'))
+      expect(lastTime(onChange)).toEqual(expected)
+    })
+
+    it('keeps both wheels when they stop at the same time', () => {
+      const onChange = setupCalendar({ timePicker: WheelTimePicker })
+      fireEvent.wheel(screen.getByLabelText('Hour'), { deltaY: ITEM })
+      fireEvent.wheel(screen.getByLabelText('Minute'), { deltaY: ITEM })
+      wait(1500)
+      expect(lastTime(onChange)).toEqual({ hour: 15, minute: 31 })
+    })
+
+    it('sets the whole time with onTimeChange, in 24 hours', () => {
+      const onChange = setupCalendar({
+        timePicker: ({ hour, minute, onTimeChange }) => (
+          <button onClick={() => onTimeChange(21, 5)}>
+            {hour}:{minute}
+          </button>
+        )
+      })
+      fireEvent.click(screen.getByText('14:30'))
+      expect(lastTime(onChange)).toEqual({ hour: 21, minute: 5 })
+      expect(screen.getByText('21:5')).toBeInTheDocument()
+    })
+  })
+
   it('uses Persian numerals', () => {
     setup({ translations: faTranslations })
     expect(centerText(screen.getByLabelText(faTranslations.labels.hour!))).toBe(

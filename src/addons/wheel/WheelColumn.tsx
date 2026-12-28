@@ -5,12 +5,8 @@
  */
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { TimeColumn } from '../types/calendar'
-import {
-  WheelMotion,
-  WHEEL_FACES,
-  WHEEL_ITEM_HEIGHT
-} from '../utils/wheel-motion'
+import type { TimeColumn } from '../../types/calendar'
+import { WheelMotion, WHEEL_FACES, WHEEL_ITEM_HEIGHT } from './wheel-motion'
 
 export interface WheelColumnProps {
   options: TimeColumn['options']

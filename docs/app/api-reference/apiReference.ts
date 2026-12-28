@@ -443,6 +443,9 @@ export const types: Type[] = [
     name: 'TimePickerProps',
     definition: `interface TimePickerProps {
   columns: TimeColumn[] // hour, minute and, with 12 hours, AM/PM
+  hour: number // 0-23
+  minute: number // 0-59
+  onTimeChange: (hour: number, minute: number) => void // sets both at once
   label?: string
   disabled: boolean
 }

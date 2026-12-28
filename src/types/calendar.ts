@@ -32,6 +32,12 @@ export interface TimeColumn {
 export interface TimePickerProps {
   /** Hour and minute, and AM/PM in the 12-hour format */
   columns: TimeColumn[]
+  /** The selected hour (0-23), also in the 12-hour format */
+  hour: number
+  /** The selected minute (0-59) */
+  minute: number
+  /** Set the whole time at once, with the hour from 0 to 23 */
+  onTimeChange: (hour: number, minute: number) => void
   /** Which time of a range or week this is */
   label?: string
   /** No date is selected yet */
@@ -76,6 +82,11 @@ export type CalendarUILocale = 'en' | 'fa' | CalendarTranslations
 export interface CalendarTranslations {
   /** Month names (12 elements, index 0-11 for months 1-12) */
   months: string[]
+  /**
+   * Month names of the Jalali calendar, for a language of your own.
+   * Without them, the names are in Latin letters, such as Farvardin
+   */
+  jalaliMonths?: string[]
   /** Weekday names (7 elements, always starting with Sunday) */
   weekdays: string[]
   /** Text direction */
@@ -143,7 +154,7 @@ export interface CalendarTranslations {
  * Missing texts come from the locale.
  */
 export type CalendarTranslationsInput = Partial<
-  Omit<CalendarTranslations, 'labels' | 'presetRanges'>
+  Omit<CalendarTranslations, 'labels' | 'presetRanges' | 'jalaliMonths'>
 > & {
   labels?: Partial<CalendarTranslations['labels']>
   presetRanges?: Partial<CalendarTranslations['presetRanges']>

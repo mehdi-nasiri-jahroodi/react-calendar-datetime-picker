@@ -39,6 +39,46 @@ function getBundleFiles(entry, files = new Set()) {
   return files
 }
 
+// Texts of the optional parts. They must not be in the main import.
+const OPTIONAL_PARTS = {
+  WheelTimePicker: /time-wheel-bar/,
+  de: /Dezember/,
+  es: /Diciembre/,
+  fr: /Septembre/,
+  ko: /12월|12\\uc6d4/i
+}
+
+/**
+ * Check in the published files that the optional parts are only in their own
+ * import. The size limits don't notice one small language.
+ */
+function checkOptionalParts() {
+  const read = (entry) =>
+    [...getBundleFiles(path.resolve(entry))]
+      .map((file) => fs.readFileSync(file, 'utf8'))
+      .join('')
+
+  for (const extension of ['mjs', 'cjs']) {
+    const entries = ['index', 'addons', 'locales'].map(
+      (name) => `dist/${name}.${extension}`
+    )
+    if (!entries.every((entry) => fs.existsSync(entry))) continue
+    const [main, ...optional] = entries.map(read)
+
+    for (const [name, text] of Object.entries(OPTIONAL_PARTS)) {
+      if (text.test(main)) {
+        console.error(`❌ ${name} is in dist/index.${extension}`)
+        process.exitCode = 1
+      }
+      // Without this, a renamed text would make the check above useless
+      if (!optional.some((code) => text.test(code))) {
+        console.error(`❌ ${name} is not in the optional ${extension} files`)
+        process.exitCode = 1
+      }
+    }
+  }
+}
+
 const sum = (sizes) => sizes.reduce((total, size) => total + size, 0)
 
 function getGzipSize(filePath) {
@@ -151,5 +191,6 @@ function checkBundleSize() {
 }
 
 if (require.main === module) {
+  checkOptionalParts()
   checkBundleSize()
 }

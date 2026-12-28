@@ -48,6 +48,7 @@ import { de } from 'react-calendar-datetime-picker/locales'
     typeDefinitions: [
       `interface CalendarTranslations {
   months: string[]
+  jalaliMonths?: string[] // only for your own locale object
   weekdays: string[]
   direction: 'ltr' | 'rtl'
   numbers: 'latin' | 'persian'

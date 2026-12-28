@@ -4,8 +4,8 @@
  */
 
 import React from 'react'
-import type { TimePickerProps } from '../types/calendar'
-import { WHEEL_HEIGHT, WHEEL_ITEM_HEIGHT } from '../utils/wheel-motion'
+import type { TimePickerProps } from '../../types/calendar'
+import { WHEEL_HEIGHT, WHEEL_ITEM_HEIGHT } from './wheel-motion'
 import { WheelColumn } from './WheelColumn'
 
 export const WheelTimePicker: React.FC<TimePickerProps> = (props) => {
