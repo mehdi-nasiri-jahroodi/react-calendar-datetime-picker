@@ -145,11 +145,6 @@ const helpers = {
     call('gregorianToJalali', { ...gregorianDay, hour: 14, minute: 30 }),
     call('gregorianToJalali', day(2027, 2, 29)),
     call('jalaliToGregorian', jalaliDay),
-    call('convertToJalali', gregorianDay),
-    call('convertToGregorian', jalaliDay),
-    call('convertToFa', gregorianDay),
-    call('convertToFa', gregorianDay, '-'),
-    call('convertToEn', jalaliDay),
     call('getToday', 'gregorian'),
     call('getToday', 'jalali')
   ],

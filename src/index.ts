@@ -50,8 +50,6 @@ export type {
 
 // Export utilities
 export {
-  convertToEn,
-  convertToFa,
   gregorianToJalali,
   jalaliToGregorian,
   getToday,
@@ -82,8 +80,6 @@ export {
   getDifferenceInDays,
   getDifferenceInMonths,
   getDifferenceInYears,
-  convertToJalali,
-  convertToGregorian,
   startOfDay,
   endOfDay,
   startOfMonth,

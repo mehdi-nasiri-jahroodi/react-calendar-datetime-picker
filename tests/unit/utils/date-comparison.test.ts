@@ -18,9 +18,7 @@ import {
   startOfMonth,
   endOfMonth,
   startOfYear,
-  endOfYear,
-  convertToJalali,
-  convertToGregorian
+  endOfYear
 } from '@/utils/date-comparison'
 import type { Day } from '@/types'
 
@@ -227,20 +225,6 @@ describe('date-comparison utils', () => {
         hour: 23,
         minute: 59
       })
-    })
-  })
-
-  describe('conversions', () => {
-    it('convertToJalali', () => {
-      const gregorian: Day = { year: 2023, month: 3, day: 21 }
-      const jalali = convertToJalali(gregorian)
-      expect(jalali).toEqual({ year: 1402, month: 1, day: 1 })
-    })
-
-    it('convertToGregorian', () => {
-      const jalali: Day = { year: 1402, month: 1, day: 1 }
-      const gregorian = convertToGregorian(jalali)
-      expect(gregorian).toEqual({ year: 2023, month: 3, day: 21 })
     })
   })
 

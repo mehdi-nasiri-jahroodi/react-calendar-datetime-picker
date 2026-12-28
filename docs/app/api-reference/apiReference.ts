@@ -456,36 +456,14 @@ export const utilityCategories: UtilityCategory[] = [
         description: "Today's date"
       },
       {
-        name: 'convertToJalali',
-        signature: 'convertToJalali(date: Day): Day',
-        description: 'Convert a Gregorian date to Jalali'
-      },
-      {
-        name: 'convertToGregorian',
-        signature: 'convertToGregorian(date: Day): Day',
-        description: 'Convert a Jalali date to Gregorian'
-      },
-      {
         name: 'gregorianToJalali',
         signature: 'gregorianToJalali(date: Day): Day',
-        description: 'Same as convertToJalali'
+        description: 'Convert a Gregorian date to Jalali'
       },
       {
         name: 'jalaliToGregorian',
         signature: 'jalaliToGregorian(date: Day): Day',
-        description: 'Same as convertToGregorian'
-      },
-      {
-        name: 'convertToFa',
-        signature: 'convertToFa(date: Day, divider?: string): string',
-        description:
-          'Convert a Gregorian date to Jalali text, such as 1403/10/05'
-      },
-      {
-        name: 'convertToEn',
-        signature: 'convertToEn(date: Day, divider?: string): string',
-        description:
-          'Convert a Jalali date to Gregorian text, such as 2024/12/25'
+        description: 'Convert a Jalali date to Gregorian'
       }
     ]
   },

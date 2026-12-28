@@ -16,8 +16,8 @@ import {
   addMonths,
   addYears,
   getDifferenceInDays,
-  convertToJalali,
-  convertToGregorian,
+  gregorianToJalali,
+  jalaliToGregorian,
   startOfDay,
   endOfDay,
   startOfMonth,
@@ -1117,12 +1117,12 @@ export default function Utilities() {
             <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
               <div className='border border-border rounded-lg p-4 bg-bg-tertiary'>
                 <h4 className='font-medium text-gray-900 dark:text-white mb-2'>
-                  {content.sections.calendarConversion.convertToJalali.title}
+                  {content.sections.calendarConversion.gregorianToJalali.title}
                 </h4>
                 <CodeBlock
                   language='typescript'
                   code={
-                    content.sections.calendarConversion.convertToJalali.code
+                    content.sections.calendarConversion.gregorianToJalali.code
                   }
                   customStyle={{
                     borderRadius: '0.25rem',
@@ -1134,7 +1134,7 @@ export default function Utilities() {
                 />
                 <p className='text-sm text-gray-700 dark:text-gray-300 mb-2'>
                   {
-                    content.sections.calendarConversion.convertToJalali
+                    content.sections.calendarConversion.gregorianToJalali
                       .description
                   }
                 </p>
@@ -1145,7 +1145,7 @@ export default function Utilities() {
                       <br />
                       <code className='text-xs'>
                         {
-                          content.sections.calendarConversion.convertToJalali
+                          content.sections.calendarConversion.gregorianToJalali
                             .functionCall
                         }
                       </code>
@@ -1161,17 +1161,17 @@ export default function Utilities() {
                     <div className='mt-2 pt-2 border-t border-border'>
                       <strong>
                         {
-                          content.sections.calendarConversion.convertToJalali
+                          content.sections.calendarConversion.gregorianToJalali
                             .resultLabel
                         }
                       </strong>{' '}
-                      {dayToString(convertToJalali(selectedDate), '/')}
+                      {dayToString(gregorianToJalali(selectedDate), '/')}
                     </div>
                   </div>
                 ) : (
                   <div className='mt-2 p-2 bg-bg-secondary rounded text-xs text-gray-700 dark:text-gray-300'>
                     {
-                      content.sections.calendarConversion.convertToJalali
+                      content.sections.calendarConversion.gregorianToJalali
                         .noDateMessage
                     }
                   </div>
@@ -1180,12 +1180,12 @@ export default function Utilities() {
 
               <div className='border border-border rounded-lg p-4 bg-bg-tertiary'>
                 <h4 className='font-medium text-gray-900 dark:text-white mb-2'>
-                  {content.sections.calendarConversion.convertToGregorian.title}
+                  {content.sections.calendarConversion.jalaliToGregorian.title}
                 </h4>
                 <CodeBlock
                   language='typescript'
                   code={
-                    content.sections.calendarConversion.convertToGregorian.code
+                    content.sections.calendarConversion.jalaliToGregorian.code
                   }
                   customStyle={{
                     borderRadius: '0.25rem',
@@ -1197,7 +1197,7 @@ export default function Utilities() {
                 />
                 <p className='text-sm text-gray-700 dark:text-gray-300 mb-2'>
                   {
-                    content.sections.calendarConversion.convertToGregorian
+                    content.sections.calendarConversion.jalaliToGregorian
                       .description
                   }
                 </p>
@@ -1208,7 +1208,7 @@ export default function Utilities() {
                       <br />
                       <code className='text-xs'>
                         {
-                          content.sections.calendarConversion.convertToGregorian
+                          content.sections.calendarConversion.jalaliToGregorian
                             .functionCall
                         }
                       </code>
@@ -1218,7 +1218,7 @@ export default function Utilities() {
                       <br />
                       <span className='text-gray-700 dark:text-gray-300'>
                         jalaliDate ={' '}
-                        {dayToString(convertToJalali(selectedDate), '/')}{' '}
+                        {dayToString(gregorianToJalali(selectedDate), '/')}{' '}
                         (converted from selectedDate)
                         <br />
                         <span className='text-xs'>
@@ -1229,12 +1229,12 @@ export default function Utilities() {
                     <div className='mt-2 pt-2 border-t border-border'>
                       <strong>
                         {
-                          content.sections.calendarConversion.convertToGregorian
+                          content.sections.calendarConversion.jalaliToGregorian
                             .resultLabel
                         }
                       </strong>{' '}
                       {dayToString(
-                        convertToGregorian(convertToJalali(selectedDate)),
+                        jalaliToGregorian(gregorianToJalali(selectedDate)),
                         '/'
                       )}
                     </div>
@@ -1242,7 +1242,7 @@ export default function Utilities() {
                 ) : (
                   <div className='mt-2 p-2 bg-bg-secondary rounded text-xs text-gray-700 dark:text-gray-300'>
                     {
-                      content.sections.calendarConversion.convertToGregorian
+                      content.sections.calendarConversion.jalaliToGregorian
                         .noDateMessage
                     }
                   </div>

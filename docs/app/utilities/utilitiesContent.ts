@@ -125,19 +125,19 @@ export const utilitiesContent = {
       title: 'Calendar Conversion',
       description:
         'Convert dates between Gregorian and Jalali calendar systems.',
-      convertToJalali: {
-        title: 'convertToJalali',
-        code: 'convertToJalali(gregorianDate)',
+      gregorianToJalali: {
+        title: 'gregorianToJalali',
+        code: 'gregorianToJalali(gregorianDate)',
         description: 'Convert Gregorian date to Jalali (Persian)',
-        functionCall: 'convertToJalali(selectedDate)',
+        functionCall: 'gregorianToJalali(selectedDate)',
         resultLabel: 'Result (Jalali):',
         noDateMessage: 'Select a date to see the result'
       },
-      convertToGregorian: {
-        title: 'convertToGregorian',
-        code: 'convertToGregorian(jalaliDate)',
+      jalaliToGregorian: {
+        title: 'jalaliToGregorian',
+        code: 'jalaliToGregorian(jalaliDate)',
         description: 'Convert Jalali date to Gregorian',
-        functionCall: 'convertToGregorian(jalaliDate)',
+        functionCall: 'jalaliToGregorian(jalaliDate)',
         resultLabel: 'Result (Gregorian):',
         noDateMessage: 'Select a date to see the result'
       }
@@ -270,16 +270,16 @@ function validateBookingDates(checkIn: Day, checkOut: Day) {
       },
       calendarConversion: {
         title: 'Calendar Conversion',
-        code: `import { convertToJalali, convertToGregorian, dayToString } from 'react-calendar-datetime-picker'
+        code: `import { gregorianToJalali, jalaliToGregorian, dayToString } from 'react-calendar-datetime-picker'
 
 // Gregorian to Jalali
 const gregorianDate = { year: 2024, month: 12, day: 25 }
-const jalaliDate = convertToJalali(gregorianDate)
+const jalaliDate = gregorianToJalali(gregorianDate)
 console.log(dayToString(jalaliDate, '/')) // "1403/10/05"
 
 // Jalali to Gregorian
 const persianDate = { year: 1403, month: 10, day: 5 }
-const gregorian = convertToGregorian(persianDate)
+const gregorian = jalaliToGregorian(persianDate)
 console.log(dayToString(gregorian, '/')) // "2024/12/25"`
       },
       ageCalculation: {
