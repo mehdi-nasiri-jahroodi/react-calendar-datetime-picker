@@ -352,26 +352,6 @@ export function getDifferenceInYears(
 }
 
 /**
- * Convert a Gregorian date to Jalali
- * Alias for gregorianToJalali for convenience
- * @param day - Day object in Gregorian calendar
- * @returns Day object in Jalali calendar
- */
-export function convertToJalali(day: Day): Day {
-  return gregorianToJalali(day)
-}
-
-/**
- * Convert a Jalali date to Gregorian
- * Alias for jalaliToGregorian for convenience
- * @param day - Day object in Jalali calendar
- * @returns Day object in Gregorian calendar
- */
-export function convertToGregorian(day: Day): Day {
-  return jalaliToGregorian(day)
-}
-
-/**
  * Get the start of day (sets time to 00:00)
  * @param day - Day object
  * @returns Day object with hour and minute set to 0

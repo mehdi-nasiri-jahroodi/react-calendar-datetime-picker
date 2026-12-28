@@ -54,7 +54,7 @@ export const migrationContent = {
         href: '/api-reference#onError'
       },
       {
-        text: 'Many more functions to compare, change and convert dates. Version 1 only had `convertToFa` and `convertToEn`.',
+        text: 'Many more functions to compare, change and convert dates. Version 1 only had `convertToFa` and `convertToEn`, which are removed after 2.0.0. See "From 2.0.0" below.',
         href: '/utilities'
       }
     ]
@@ -173,6 +173,8 @@ import 'react-calendar-datetime-picker/style.css'`,
     title: 'From 2.0.0',
     intro: 'These changes come with the first release after 2.0.0.',
     changes: [
+      '`convertToJalali` and `convertToGregorian` are removed. Use `gregorianToJalali` and `jalaliToGregorian`, which do exactly the same.',
+      '`convertToFa` and `convertToEn` are removed. Use `dayToString(gregorianToJalali(date))` and `dayToString(jalaliToGregorian(date))`. `dayToString` also takes the divider, such as `"-"`.',
       'The JavaScript dates in `onChange` are in local time. If you read them with `toISOString()` or `getUTCDate()`, use the `Day` object or `getDate()` instead.',
       'Date strings in `initValue` are read as local days. They are also read with your `dateFormat`. Strings without a clear order are not guessed, but reported by `onError`.',
       'An `initValue` outside your `constraints` is reported by `onError`.',

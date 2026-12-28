@@ -290,7 +290,7 @@ export function formatValueToString(
 }
 
 /**
- * Convert Day to string format (for utility functions like convertToFa/convertToEn)
+ * Convert Day to string format
  */
 export function dayToString(day: Day, divider = '/'): string {
   const { year, month, day: dayNum } = day

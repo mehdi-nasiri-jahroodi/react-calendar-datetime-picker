@@ -5,8 +5,8 @@ import {
   isAfter,
   addDays,
   subtractDays,
-  convertToJalali,
-  convertToGregorian,
+  gregorianToJalali,
+  jalaliToGregorian,
   getToday,
   dayToString
 } from 'react-calendar-datetime-picker'
@@ -1466,7 +1466,7 @@ const yesterday = subtractDays(selectedDate, 1, 'gregorian')`,
       }
     },
     ConvertCalendarsExample: {
-      title: 'convertToJalali / convertToGregorian',
+      title: 'gregorianToJalali / jalaliToGregorian',
       description:
         'Select a date in the Gregorian calendar to see its Jalali equivalent',
       component: 'DtCalendar',
@@ -1477,26 +1477,26 @@ const yesterday = subtractDays(selectedDate, 1, 'gregorian')`,
       },
       wrapper: 'calendar-container',
       utilityCode: `import { 
-  convertToJalali, 
-  convertToGregorian, 
+  gregorianToJalali, 
+  jalaliToGregorian, 
   dayToString 
 } from 'react-calendar-datetime-picker'
 
 const selectedDate = { year: 2025, month: 12, day: 2 } // Gregorian
-const jalaliDate = convertToJalali(selectedDate)
-const backToGregorian = convertToGregorian(jalaliDate)`,
+const jalaliDate = gregorianToJalali(selectedDate)
+const backToGregorian = jalaliToGregorian(jalaliDate)`,
       getUtilityResults: (selectedDate?: Day | null) => {
         if (!selectedDate) {
           return {
             'Select a date in the calendar to see results': null
           }
         }
-        const jalaliDate = convertToJalali(selectedDate)
-        const backToGregorian = convertToGregorian(jalaliDate)
+        const jalaliDate = gregorianToJalali(selectedDate)
+        const backToGregorian = jalaliToGregorian(jalaliDate)
         return {
           'selectedDate (Gregorian)': dayToString(selectedDate, '/'),
-          'convertToJalali(selectedDate)': dayToString(jalaliDate, '/'),
-          'convertToGregorian(jalaliDate)': dayToString(backToGregorian, '/')
+          'gregorianToJalali(selectedDate)': dayToString(jalaliDate, '/'),
+          'jalaliToGregorian(jalaliDate)': dayToString(backToGregorian, '/')
         }
       }
     }
