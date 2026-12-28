@@ -1,7 +1,7 @@
 {
   "name": "react-calendar-datetime-picker",
   "version": "2.0.0",
-  "description": "A modern, fast and small calendar for React with English and Persian (Jalali) support",
+  "description": "React date picker, date range picker and time picker with Gregorian and Jalali (Persian, Shamsi) calendars. TypeScript, right to left and six languages, without dependencies.",
   "author": "MehdiNasiri",
   "license": "MIT",
   "repository": {
@@ -33,12 +33,29 @@
   ],
   "keywords": [
     "react",
-    "calendar",
+    "react-component",
+    "datepicker",
     "date-picker",
+    "react-datepicker",
+    "react-date-picker",
+    "daterangepicker",
+    "date-range-picker",
+    "datetimepicker",
     "datetime-picker",
-    "persian",
+    "timepicker",
+    "time-picker",
+    "week-picker",
+    "calendar",
+    "react-calendar",
     "jalali",
+    "jalali-datepicker",
+    "persian",
+    "persian-calendar",
+    "persian-datepicker",
+    "shamsi",
     "gregorian",
+    "rtl",
+    "i18n",
     "typescript"
   ],
   "scripts": {
@@ -77,7 +94,8 @@
     "clean": "rimraf dist",
     "clean:all": "pnpm run clean && rimraf docs/.next && rimraf examples/dist && find . -name '*.tsbuildinfo' -delete",
     "rebuild": "pnpm run clean:all && pnpm run build && cd docs && rm -rf node_modules/react-calendar-datetime-picker && pnpm install && cd ..",
-    "prepublishOnly": "pnpm run clean && pnpm run build"
+    "pack:docs": "node docs/scripts/pack-docs.mjs",
+    "prepublishOnly": "pnpm run clean && pnpm run build && pnpm run pack:docs"
   },
   "peerDependencies": {
     "react": ">=18.0.0",

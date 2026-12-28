@@ -1,25 +1,6 @@
-import { Metadata } from 'next'
+import { pageMetadata } from '../config/pages'
 
-export const metadata: Metadata = {
-  title: 'API Reference | React Calendar DateTime Picker',
-  description:
-    'Complete API documentation for DtPicker and DtCalendar components. Detailed prop descriptions, type definitions, and component-specific props with examples.',
-  keywords: [
-    'react calendar api',
-    'dtpicker api',
-    'dtcalendar api',
-    'react date picker props',
-    'calendar component api',
-    'date picker documentation',
-    'react calendar reference'
-  ],
-  openGraph: {
-    title: 'API Reference | React Calendar DateTime Picker',
-    description:
-      'Complete API documentation for DtPicker and DtCalendar components',
-    type: 'article'
-  }
-}
+export const metadata = pageMetadata('/api-reference')
 
 export default function APIReferenceLayout({
   children

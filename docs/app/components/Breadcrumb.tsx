@@ -10,6 +10,7 @@ interface BreadcrumbProps {
 export function Breadcrumb({ children, className = '' }: BreadcrumbProps) {
   return (
     <div
+      data-md-skip
       className={`mb-4 text-sm text-gray-400 uppercase tracking-wider ${className}`}
     >
       {children}

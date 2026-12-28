@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --port 4000",
-    "build": "node scripts/sync-version.js && next build",
+    "build": "node scripts/sync-version.js && next build && node scripts/generate-llms.mjs",
     "start": "next start",
     "lint": "next lint",
     "sync:version": "node scripts/sync-version.js"

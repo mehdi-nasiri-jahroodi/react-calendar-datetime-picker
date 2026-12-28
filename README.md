@@ -1,8 +1,8 @@
 # react-calendar-datetime-picker
 
-![Calendar Preview](./docs/public/image/react-datetime-picker.png)
+A React date picker, date range picker and time picker, with Gregorian and Jalali (Persian, Shamsi) calendars.
 
-A date and time picker for React, with Gregorian and Jalali (Persian) calendars.
+![A Gregorian calendar in English next to a Jalali calendar in Persian](https://raw.githubusercontent.com/mehdi-nasiri-jahroodi/react-calendar-datetime-picker/main/docs/public/og-image.png)
 
 📚 **[Documentation and live examples](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/)**
 
@@ -54,6 +54,13 @@ function App() {
 - [API Reference](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/api-reference/)
 - [What's new in version 2](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/migration/#whats-new)
 - [Migration Guide](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/migration/): from version 1
+
+## AI coding tools
+
+The docs are also available as Markdown, for tools such as Claude Code, Cursor or Copilot:
+
+- On the website: [llms.txt](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/llms.txt)
+- In the package, for the version you installed: `node_modules/react-calendar-datetime-picker/dist/docs/llms.txt`
 
 ## Development
 

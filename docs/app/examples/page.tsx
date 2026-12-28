@@ -7,8 +7,7 @@ import { ExampleRenderer } from '../components/ExampleRenderer'
 import { CategoryContentDisplay } from '../components/CategoryContentDisplay'
 import { BasicCategoryContent } from './BasicCategoryContent'
 import { examplesContent } from './examplesContent'
-import { useSearchParams } from 'next/navigation'
-import { useEffect, Suspense } from 'react'
+import { ScrollToExample } from '../components/ScrollToExample'
 import { Note } from '../components/Note'
 import Link from 'next/link'
 
@@ -19,50 +18,12 @@ const toKebabCase = (str: string) =>
     .replace(/\s+/g, '-')
     .replace(/[^a-z0-9-]/g, '')
 
-function ExamplesContent() {
-  const searchParams = useSearchParams()
-  const categoryParam = searchParams.get('category')
-  const exampleParam = searchParams.get('example')
-
-  useEffect(() => {
-    if (categoryParam && exampleParam) {
-      // Scroll to the specific example after a brief delay to ensure DOM is rendered
-      const scrollToElement = () => {
-        const elementId = `${toKebabCase(categoryParam)}-${toKebabCase(exampleParam)}`
-        const element = document.getElementById(elementId)
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' })
-          // Highlight the element briefly
-          element.classList.add('ring-2', 'ring-accent', 'ring-opacity-50')
-          setTimeout(() => {
-            element.classList.remove('ring-2', 'ring-accent', 'ring-opacity-50')
-          }, 2000)
-          return true
-        }
-        return false
-      }
-
-      // Try immediately, then retry with increasing delays if element not found
-      let attempts = 0
-      const maxAttempts = 5
-      const attemptScroll = () => {
-        if (scrollToElement() || attempts >= maxAttempts) {
-          return
-        }
-        attempts++
-        setTimeout(attemptScroll, 200 * attempts)
-      }
-
-      // Initial delay to ensure DOM is rendered
-      const timer = setTimeout(attemptScroll, 100)
-
-      return () => clearTimeout(timer)
-    }
-  }, [categoryParam, exampleParam])
+export default function Examples() {
   return (
     <div className='max-w-6xl mx-auto px-2 sm:px-6 py-12'>
+      <ScrollToExample />
       <div className='prose prose-lg max-w-none mb-12'>
-        <h1>Features</h1>
+        <h1>Examples</h1>
 
         <p>
           Interactive examples demonstrating the features and capabilities of
@@ -136,22 +97,5 @@ function ExamplesContent() {
           ))}
       </div>
     </div>
-  )
-}
-
-export default function Examples() {
-  return (
-    <Suspense
-      fallback={
-        <div className='max-w-6xl mx-auto px-2 sm:px-6 py-12'>
-          <div className='prose prose-lg max-w-none mb-12'>
-            <h1>Features</h1>
-            <p>Loading examples...</p>
-          </div>
-        </div>
-      }
-    >
-      <ExamplesContent />
-    </Suspense>
   )
 }

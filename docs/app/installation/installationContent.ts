@@ -24,6 +24,13 @@ export const installationContent = {
     code: "import 'react-calendar-datetime-picker/style.css'"
   },
 
+  aiTools: {
+    title: 'AI Coding Tools',
+    description:
+      'These docs are also available as Markdown, for tools such as Claude Code, Cursor or Copilot. Give your tool this address:',
+    note: 'The same files are in the package, for the version you installed: `node_modules/react-calendar-datetime-picker/dist/docs/llms.txt`.'
+  },
+
   nextSteps: [
     {
       href: '/getting-started',

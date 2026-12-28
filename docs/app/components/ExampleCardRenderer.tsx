@@ -1,5 +1,6 @@
 'use client'
 
+import { LiveDemo } from './LiveDemo'
 import React, { useState, useRef } from 'react'
 import { DtPicker, DtCalendar } from 'react-calendar-datetime-picker'
 import { ExampleCard } from './ExampleCard'
@@ -299,7 +300,9 @@ ${propsCode ? propsCode + '\n' : ''}      onChange={setDate}
       description={config.description}
       component={
         <div ref={wrapperRef} className={wrapperClass}>
-          <Component {...componentProps} onChange={handleChange} />
+          <LiveDemo minHeight={config.component === 'DtCalendar' ? 400 : 44}>
+            <Component {...componentProps} onChange={handleChange} />
+          </LiveDemo>
         </div>
       }
       code={codeContent}

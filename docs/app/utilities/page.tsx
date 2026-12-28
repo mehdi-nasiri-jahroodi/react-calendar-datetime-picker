@@ -1,5 +1,6 @@
 'use client'
 
+import { LiveDemo } from '../components/LiveDemo'
 import { Fragment, useState } from 'react'
 import { CodeBlock, InfoBox, SectionHeader } from '../components'
 import {
@@ -82,7 +83,7 @@ export default function Utilities() {
 
         <p>{renderText(content.intro)}</p>
 
-        <InfoBox>
+        <InfoBox mdSkip>
           <p className='text-sm text-gray-200'>
             <strong>Interactive Examples:</strong> Select a date in the calendar
             below to see how the utility functions work with real data.
@@ -91,7 +92,10 @@ export default function Utilities() {
       </div>
 
       {/* Interactive Demo */}
-      <div className='bg-bg-secondary rounded-lg border border-border p-8 mb-12'>
+      <div
+        data-md-skip
+        className='bg-bg-secondary rounded-lg border border-border p-8 mb-12'
+      >
         <div className='mb-6'>
           <h2 className='text-2xl font-bold text-gray-900 dark:text-white mb-2'>
             {content.interactiveDemo.title}
@@ -113,13 +117,15 @@ export default function Utilities() {
             <h3 className='text-lg font-semibold text-gray-900 dark:text-white mb-4'>
               {content.interactiveDemo.selectDateTitle}
             </h3>
-            <DtCalendar
-              dark={true}
-              initValue={selectedDate}
-              onChange={(date) => setSelectedDate(date)}
-              showWeekend={true}
-              todayBtn={true}
-            />
+            <LiveDemo minHeight={400}>
+              <DtCalendar
+                dark={true}
+                initValue={selectedDate}
+                onChange={(date) => setSelectedDate(date)}
+                showWeekend={true}
+                todayBtn={true}
+              />
+            </LiveDemo>
           </div>
           <div>
             <h3 className='text-lg font-semibold text-gray-900 dark:text-white mb-4'>

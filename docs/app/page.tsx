@@ -1,5 +1,6 @@
 'use client'
 
+import { LiveDemo } from './components/LiveDemo'
 import Link from 'next/link'
 import { useState } from 'react'
 import { DtCalendar } from 'react-calendar-datetime-picker'
@@ -150,14 +151,16 @@ export default function Home() {
               A simple calendar component with light theme and English locale
             </p>
             <div className='calendar-container mb-4'>
-              <DtCalendar
-                initValue={lightDate}
-                onChange={setLightDate}
-                calendarSystem='gregorian'
-                dark={false}
-                showWeekend={true}
-                todayBtn={true}
-              />
+              <LiveDemo minHeight={400}>
+                <DtCalendar
+                  initValue={lightDate}
+                  onChange={setLightDate}
+                  calendarSystem='gregorian'
+                  dark={false}
+                  showWeekend={true}
+                  todayBtn={true}
+                />
+              </LiveDemo>
             </div>
           </div>
 
@@ -170,15 +173,17 @@ export default function Home() {
               A calendar component with dark theme and Persian (Jalali) locale
             </p>
             <div className='calendar-container mb-4'>
-              <DtCalendar
-                initValue={darkDate}
-                onChange={setDarkDate}
-                dark={true}
-                calendarSystem='jalali'
-                locale='fa'
-                showWeekend={true}
-                todayBtn={true}
-              />
+              <LiveDemo minHeight={400}>
+                <DtCalendar
+                  initValue={darkDate}
+                  onChange={setDarkDate}
+                  dark={true}
+                  calendarSystem='jalali'
+                  locale='fa'
+                  showWeekend={true}
+                  todayBtn={true}
+                />
+              </LiveDemo>
             </div>
           </div>
         </div>

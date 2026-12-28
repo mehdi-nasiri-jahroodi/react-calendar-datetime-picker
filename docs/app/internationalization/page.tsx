@@ -5,8 +5,8 @@ import { examples } from '../examples/examplesConfig'
 import { ExampleRenderer } from '../components/ExampleRenderer'
 import { TranslationCustomizationContent } from './TranslationCustomizationContent'
 import { CodeBlock } from '../components'
-import { useSearchParams } from 'next/navigation'
-import { useEffect, Suspense } from 'react'
+import { calendarAndLanguage } from './internationalizationContent'
+import { ScrollToExample } from '../components/ScrollToExample'
 
 // Helper function to convert string to kebab case for IDs
 const toKebabCase = (str: string) =>
@@ -15,47 +15,7 @@ const toKebabCase = (str: string) =>
     .replace(/\s+/g, '-')
     .replace(/[^a-z0-9-]/g, '')
 
-function InternationalizationContent() {
-  const searchParams = useSearchParams()
-  const categoryParam = searchParams.get('category')
-  const exampleParam = searchParams.get('example')
-
-  useEffect(() => {
-    if (categoryParam && exampleParam) {
-      // Scroll to the specific example after a brief delay to ensure DOM is rendered
-      const scrollToElement = () => {
-        const elementId = `${toKebabCase(categoryParam)}-${toKebabCase(exampleParam)}`
-        const element = document.getElementById(elementId)
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' })
-          // Highlight the element briefly
-          element.classList.add('ring-2', 'ring-accent', 'ring-opacity-50')
-          setTimeout(() => {
-            element.classList.remove('ring-2', 'ring-accent', 'ring-opacity-50')
-          }, 2000)
-          return true
-        }
-        return false
-      }
-
-      // Try immediately, then retry with increasing delays if element not found
-      let attempts = 0
-      const maxAttempts = 5
-      const attemptScroll = () => {
-        if (scrollToElement() || attempts >= maxAttempts) {
-          return
-        }
-        attempts++
-        setTimeout(attemptScroll, 200 * attempts)
-      }
-
-      // Initial delay to ensure DOM is rendered
-      const timer = setTimeout(attemptScroll, 100)
-
-      return () => clearTimeout(timer)
-    }
-  }, [categoryParam, exampleParam])
-
+export default function Internationalization() {
   const internationalizationGroups = Object.entries(examples).filter(
     ([groupName]) =>
       groupName === 'Locale' || groupName === 'Translation Customization'
@@ -63,6 +23,7 @@ function InternationalizationContent() {
 
   return (
     <div className='max-w-6xl mx-auto px-2 sm:px-6 py-12'>
+      <ScrollToExample />
       <div className='prose prose-lg max-w-none mb-12'>
         <h1>Internationalization</h1>
         <p>
@@ -71,6 +32,32 @@ function InternationalizationContent() {
           requirements. This page covers locale support and translation
           customization options.
         </p>
+      </div>
+
+      <div className='prose prose-lg max-w-none mb-12'>
+        <h2 id='calendar-and-language'>Calendar and language</h2>
+        <p>
+          <code>calendarSystem</code> sets the calendar and <code>locale</code>{' '}
+          sets the language. A Jalali calendar is in Persian by default.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Props</th>
+              <th>Calendar</th>
+              <th>Language</th>
+            </tr>
+          </thead>
+          <tbody>
+            {calendarAndLanguage.map((row) => (
+              <tr key={row.props}>
+                <td>{row.props ? <code>{row.props}</code> : 'None'}</td>
+                <td>{row.calendar}</td>
+                <td>{row.language}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       {/* Locales Section */}
@@ -197,22 +184,5 @@ function InternationalizationContent() {
         ))}
       </div>
     </div>
-  )
-}
-
-export default function Internationalization() {
-  return (
-    <Suspense
-      fallback={
-        <div className='max-w-6xl mx-auto px-2 sm:px-6 py-12'>
-          <div className='prose prose-lg max-w-none mb-12'>
-            <h1>Internationalization</h1>
-            <p>Loading...</p>
-          </div>
-        </div>
-      }
-    >
-      <InternationalizationContent />
-    </Suspense>
   )
 }
