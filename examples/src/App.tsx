@@ -1,18 +1,7 @@
-import { useState, type ReactNode } from 'react'
-import {
-  DtCalendar,
-  DtPicker,
-  type Day,
-  type Range
-} from 'react-calendar-datetime-picker'
+import type { ReactNode } from 'react'
+import { DtPicker } from 'react-calendar-datetime-picker'
 import 'react-calendar-datetime-picker/style.css'
 import './App.css'
-
-const pad = (value = 0) => String(value).padStart(2, '0')
-const formatDay = (day?: Day | null) =>
-  day ? `${day.year}-${pad(day.month)}-${pad(day.day)}` : 'nothing'
-const formatDayTime = (day?: Day | null) =>
-  day ? `${formatDay(day)} ${pad(day.hour)}:${pad(day.minute)}` : 'nothing'
 
 function Example(props: { title: string; steps: string; children: ReactNode }) {
   return (
@@ -24,185 +13,98 @@ function Example(props: { title: string; steps: string; children: ReactNode }) {
   )
 }
 
-function FocusExample() {
-  const [isFocused, setIsFocused] = useState(false)
-
+function MobileExample() {
   return (
-    <>
-      <pre className='result-display' style={{ margin: '0 0 12px' }}>
-        Button behind the calendar: {isFocused ? 'FOCUSED' : 'not focused'}
-      </pre>
-      <DtPicker initValue={{ year: 2026, month: 12, day: 9 }} />
-      <button
-        type='button'
-        style={{ marginTop: 12 }}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
-      >
-        Button behind the calendar
-      </button>
-    </>
-  )
-}
-
-function WeekExample() {
-  const [week, setWeek] = useState<Range | null>(null)
-
-  return (
-    <>
-      <DtCalendar
-        type='week'
-        initValue={{ year: 2026, month: 12, day: 22 }}
-        constraints={{ minDate: { year: 2026, month: 12, day: 16 } }}
-        onChange={setWeek}
-      />
-      <pre className='result-display'>
-        Selected: {formatDay(week?.from)} to {formatDay(week?.to)}
-      </pre>
-    </>
-  )
-}
-
-function YesterdayExample() {
-  const [range, setRange] = useState<Range | null>(null)
-
-  return (
-    <>
-      <DtCalendar
-        type='range'
-        withTime
-        presetRanges={{ yesterday: true }}
-        onChange={setRange}
-      />
-      <pre className='result-display'>
-        From: {formatDayTime(range?.from)}
-        {'\n'}To: {formatDayTime(range?.to)}
-      </pre>
-    </>
-  )
-}
-
-function TextExample() {
-  const [text, setText] = useState<string | null>('05/12/2026')
-
-  return (
-    <>
-      <DtCalendar
-        initValue={text}
-        dateFormat='DD/MM/YYYY HH:mm'
-        onChange={(_day, _date, value) => setText(value ?? null)}
-      />
-      <pre className='result-display'>Text: {text}</pre>
-    </>
-  )
-}
-
-function ImpossibleDateExample() {
-  const [error, setError] = useState('no error')
-
-  return (
-    <>
+    <div style={{ padding: 16 }}>
       <DtPicker
-        initValue='2024/02/31'
-        onError={(errors) => setError(errors[0].message)}
+        numberOfMonths={3}
+        initValue={{ year: 2026, month: 12, day: 9 }}
       />
-      <pre className='result-display'>onError: {error}</pre>
-    </>
+    </div>
   )
 }
 
-function NowExample() {
-  const [count, setCount] = useState(0)
-
+function OpenAboveExample() {
   return (
-    <>
-      <DtCalendar withTime initValue={new Date()} />
-      <button
-        type='button'
-        style={{ marginTop: 12 }}
-        onClick={() => setCount(count + 1)}
-      >
-        Render again ({count})
-      </button>
-    </>
+    <div style={{ padding: '540px 16px 0' }}>
+      <DtPicker initValue={{ year: 2026, month: 4, day: 9 }} />
+    </div>
+  )
+}
+
+// These examples depend on the size of the window, so each one is shown in an
+// iframe that loads this page with ?example=...
+const framedExamples: Record<string, () => ReactNode> = {
+  mobile: MobileExample,
+  above: OpenAboveExample
+}
+
+function Frame(props: { example: string; title: string; width: number }) {
+  return (
+    <iframe
+      src={`?example=${props.example}`}
+      title={props.title}
+      style={{
+        display: 'block',
+        width: props.width,
+        maxWidth: '100%',
+        height: 640,
+        border: '1px solid #999'
+      }}
+    />
   )
 }
 
 function App() {
+  const example = new URLSearchParams(window.location.search).get('example')
+  const FramedExample = example ? framedExamples[example] : undefined
+  if (FramedExample) return <FramedExample />
+
   return (
     <main className='app-main'>
       <Example
-        title='1. Tab key in an open picker'
-        steps='Click the input to open the calendar, then press Tab once. Expected: the focus stays in the calendar. Before: it moved to the button behind it.'
+        title='1. Picker inside a transformed element'
+        steps='Click the input. Expected: the calendar opens directly below it. Before: it opened too far to the right and too low, because the box has a CSS transform, like many modal dialogs.'
       >
-        <FocusExample />
+        <div
+          style={{
+            width: 340,
+            marginLeft: 200,
+            padding: 20,
+            border: '1px solid #999',
+            borderRadius: 8,
+            transform: 'translateX(0)'
+          }}
+        >
+          <DtPicker initValue={{ year: 2026, month: 12, day: 9 }} />
+        </div>
       </Example>
 
       <Example
-        title='2. Week selection with minDate'
-        steps='minDate is December 16, 2026. Click December 17. Expected: nothing happens, because the week has disabled days. December 20 still works. Before: the selection was December 13 to 19.'
+        title='2. Three months on a phone'
+        steps='The frame is 375px wide, like a phone. Click the input. Expected: all months and the Next button can be reached. Before: only the first month fit, and the Next button was outside the screen.'
       >
-        <WeekExample />
+        <Frame example='mobile' title='Three months on a phone' width={375} />
       </Example>
 
       <Example
-        title='3. Yesterday preset with time'
-        steps='Click Yesterday. Expected: from 00:00 to 23:59. Before: from 00:00 to 00:00, so the range was empty.'
+        title='3. Calendar that opens above the input'
+        steps='Click the input at the bottom of the frame, then click Next once to go from April to May 2026. Expected: the calendar stays above the input. Before: May has one more week, so the calendar grew down and covered the input.'
       >
-        <YesterdayExample />
+        <Frame
+          example='above'
+          title='Calendar that opens above the input'
+          width={375}
+        />
       </Example>
 
       <Example
-        title='4. initValue text with dateFormat'
-        steps='Both pickers use dateFormat DD/MM/YYYY. Expected: 05/12/2026 and 25/12/2026. Before: the first showed 12/05/2026 (May 12) and the second was empty.'
+        title='4. Dark picker input'
+        steps='Look at the input, then click it. Expected: the input and the calendar are both dark. Before: only the calendar was dark, and the input stayed white.'
       >
-        <p>initValue=&quot;05/12/2026&quot;</p>
-        <DtPicker initValue='05/12/2026' dateFormat='DD/MM/YYYY' />
-        <p style={{ marginTop: 12 }}>initValue=&quot;25/12/2026&quot;</p>
-        <DtPicker initValue='25/12/2026' dateFormat='DD/MM/YYYY' />
-      </Example>
-
-      <Example
-        title='5. onChange text as initValue, format with time'
-        steps='dateFormat is DD/MM/YYYY HH:mm without withTime. Expected: December 5 is selected, and other days can be selected. Before: it switched between May 12 and December 5 forever.'
-      >
-        <TextExample />
-      </Example>
-
-      <Example
-        title='6. Impossible date'
-        steps='initValue is 2024/02/31. Expected: the input is empty and onError reports it. Before: it became March 2.'
-      >
-        <ImpossibleDateExample />
-      </Example>
-
-      <Example
-        title='7. new Date() with time'
-        steps='Select another day, wait until the minute changes, then click Render again. Expected: your day stays selected. Before: it went back to today.'
-      >
-        <NowExample />
-      </Example>
-
-      <Example
-        title='8. Focus in the month and year view'
-        steps='Open the picker, click the month, then press Tab or Shift+Tab. Expected: the focus starts on December and stays in the calendar. The year view works the same way. Before: the focus was lost.'
-      >
-        <DtPicker initValue={{ year: 2026, month: 12, day: 9 }} />
-      </Example>
-
-      <Example
-        title='9. Label for the input'
-        steps='Inspect the input and look at its name in the Accessibility tab, or use a screen reader. Expected: "Birthday". Before: "Select date".'
-      >
-        <label htmlFor='birthday'>Birthday</label>
-        <DtPicker inputId='birthday' />
-      </Example>
-
-      <Example
-        title='10. Opening the picker again'
-        steps='Open the picker, go to another month or the year view, and press Escape. Then open it again. Expected: it shows December 9, 2026. Before: it showed the last month or view.'
-      >
-        <DtPicker initValue={{ year: 2026, month: 12, day: 9 }} />
+        <div style={{ padding: 20, borderRadius: 8, background: '#111827' }}>
+          <DtPicker dark initValue={{ year: 2026, month: 12, day: 9 }} />
+        </div>
       </Example>
     </main>
   )

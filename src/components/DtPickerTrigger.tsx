@@ -66,6 +66,8 @@ export interface DtPickerTriggerProps {
   translationsSelectDate?: string
   /** Customization options (for custom calendar icon) */
   customization?: CalendarCustomization
+  /** Use the dark theme for the input. A custom trigger has its own styles. */
+  dark?: boolean
 }
 
 /**
@@ -114,7 +116,8 @@ const DtPickerTriggerInner: React.FC<DtPickerTriggerProps> = ({
   translationsClear,
   translationsOpen,
   translationsSelectDate,
-  customization
+  customization,
+  dark = false
 }) => {
   // Get custom calendar icon from customization, or use default
   const CalendarIconComponent = customization?.icons?.calendar || CalendarIcon
@@ -152,7 +155,7 @@ const DtPickerTriggerInner: React.FC<DtPickerTriggerProps> = ({
   const inputWrapperClass = `calendar-picker-input-wrapper ${inputClass || ''}`
 
   return (
-    <div className={inputWrapperClass}>
+    <div className={inputWrapperClass} data-theme={dark ? 'dark' : undefined}>
       <input
         ref={(el) => {
           if (el) {
@@ -229,7 +232,8 @@ export const DtPickerTrigger = React.memo(
       prevProps.translationsClear === nextProps.translationsClear &&
       prevProps.translationsOpen === nextProps.translationsOpen &&
       prevProps.translationsSelectDate === nextProps.translationsSelectDate &&
-      prevProps.customization === nextProps.customization
+      prevProps.customization === nextProps.customization &&
+      prevProps.dark === nextProps.dark
     )
   }
 )

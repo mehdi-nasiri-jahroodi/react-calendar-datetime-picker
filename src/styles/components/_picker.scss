@@ -157,10 +157,30 @@
 
   // Adjust modal width for multiple months
   &:has(.calendar-core-multi-months) {
-    max-width: calc(
-      var(--calendar-cell-size) * 7 * 3 + 100px
-    ); // 3 months + gaps + padding
-    width: auto;
+    // 3 months + gaps + padding, or the screen with 4px on both sides
+    max-width: min(calc(var(--calendar-cell-size) * 7 * 3 + 100px), 100vw - 8px);
+    // Not auto, because that depends on the position, which depends on the width
+    width: max-content;
+  }
+
+  // Stacked months can be higher than the screen. Scroll them, and keep the
+  // header with the navigation buttons and the footer in view.
+  .calendar-core-multi-months {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+
+    > * {
+      flex-shrink: 0;
+    }
+
+    > .calendar-months-wrapper {
+      flex-shrink: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
   }
 }
 

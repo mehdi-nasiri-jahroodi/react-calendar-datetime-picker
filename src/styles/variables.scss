@@ -62,6 +62,7 @@
 }
 
 // Dark theme support
+.calendar-picker-input-wrapper[data-theme='dark'],
 .calendar-picker-modal[data-theme='dark'],
 .react-calendar-datetime-picker[data-theme='dark'] {
   // Colors - Dark theme (darker green for primary)
