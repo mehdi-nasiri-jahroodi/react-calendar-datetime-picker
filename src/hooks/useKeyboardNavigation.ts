@@ -5,9 +5,8 @@
 
 import { useEffect, useCallback, useRef, RefObject } from 'react'
 import type { Day, CalendarLocale, CalendarType } from '../types'
-import { dateToDay } from '../utils/date-conversion'
 import { getFocusableDay } from '../utils/calendar-grid'
-import { toGregorian } from '../utils/jalali'
+import { addDays } from '../utils/date-comparison'
 import { getDaysInMonth } from '../utils/validation'
 
 export interface UseKeyboardNavigationOptions {
@@ -42,30 +41,6 @@ export interface UseKeyboardNavigationOptions {
 
 // How far the arrow keys look for a selectable date
 const MAX_DAYS_TO_SKIP = 366
-
-/**
- * Add days to a date
- */
-const addDays = (
-  day: Day,
-  daysToAdd: number,
-  calendarSystem: CalendarLocale
-): Day => {
-  // Convert to Gregorian for calculation
-  let date: Date
-  if (calendarSystem === 'jalali') {
-    const gregorian = toGregorian(day)
-    date = new Date(gregorian.year, gregorian.month - 1, gregorian.day)
-  } else {
-    date = new Date(day.year, day.month - 1, day.day)
-  }
-
-  // Add days
-  date.setDate(date.getDate() + daysToAdd)
-
-  // Convert back to the correct locale
-  return dateToDay(date, calendarSystem)
-}
 
 /**
  * Custom hook for keyboard navigation in calendar
@@ -130,7 +105,11 @@ export const useKeyboardNavigation = (
       }
 
       // Skip disabled dates. Stay on the current date when there is no other.
-      let newDate = addDays(current, daysToAdd, calendarSystem)
+      let newDate = addDays(
+        { ...current, hour: 0, minute: 0 },
+        daysToAdd,
+        calendarSystem
+      )
       let skippedDays = 0
       while (isDateSelectable && !isDateSelectable(newDate)) {
         skippedDays += Math.abs(daysToAdd)

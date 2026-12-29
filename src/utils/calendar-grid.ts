@@ -4,13 +4,9 @@
  */
 
 import type { Day, CalendarLocale } from '../types'
+import { addDays } from './date-comparison'
 import { getDaysInMonth } from './validation'
-import {
-  jalaliToGregorian,
-  getToday,
-  dateToDay,
-  dayToDate
-} from './date-conversion'
+import { jalaliToGregorian, getToday, dayToDate } from './date-conversion'
 
 /**
  * Calendar day with metadata
@@ -60,23 +56,12 @@ function getDayOfWeek(
   day: number,
   calendarSystem: CalendarLocale
 ): number {
-  if (calendarSystem === 'jalali') {
-    // For Jalali, convert to Gregorian first to use JavaScript Date
-    const jalaliDay: Day = { year, month, day }
-    const gregorianDay = jalaliToGregorian(jalaliDay)
-    const date = new Date(
-      gregorianDay.year,
-      gregorianDay.month - 1,
-      gregorianDay.day
-    )
-    // Return in Gregorian format (0 = Sunday, 6 = Saturday)
-    // The grid generation will handle weekStart alignment
-    return date.getDay() // 0 = Sunday, 6 = Saturday
-  } else {
-    // Gregorian: use JavaScript Date directly
-    const date = new Date(year, month - 1, day)
-    return date.getDay() // 0 = Sunday, 6 = Saturday
-  }
+  const date =
+    calendarSystem === 'jalali'
+      ? jalaliToGregorian({ year, month, day })
+      : { year, month, day }
+  // Not in local time, because a timezone can skip a whole day
+  return new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay()
 }
 
 /**
@@ -322,46 +307,9 @@ export function getWeekBounds(
   // Calculate days to subtract to get to the start of the week
   const daysToSubtract = (dayOfWeek - firstDayOfWeek + 7) % 7
 
-  // Calculate start of week
-  let startDate: Date
-  if (calendarSystem === 'jalali') {
-    const jalaliDay: Day = { year: day.year, month: day.month, day: day.day }
-    const gregorianDay = jalaliToGregorian(jalaliDay)
-    const date = new Date(
-      gregorianDay.year,
-      gregorianDay.month - 1,
-      gregorianDay.day
-    )
-    date.setDate(date.getDate() - daysToSubtract)
-    startDate = date
-  } else {
-    const date = new Date(day.year, day.month - 1, day.day)
-    date.setDate(date.getDate() - daysToSubtract)
-    startDate = date
-  }
-
-  // Calculate end of week (6 days after start)
-  const endDate = new Date(startDate)
-  endDate.setDate(endDate.getDate() + 6)
-
-  // Convert back to Day objects
-  const weekFrom = dateToDay(startDate, calendarSystem)
-  const weekTo = dateToDay(endDate, calendarSystem)
-
-  // Preserve time from the original day if it exists
-  if (day.hour !== undefined) {
-    weekFrom.hour = day.hour
-  }
-  if (day.minute !== undefined) {
-    weekFrom.minute = day.minute
-  }
-  // For end date, use the same time as start (or can be set separately)
-  if (day.hour !== undefined) {
-    weekTo.hour = day.hour
-  }
-  if (day.minute !== undefined) {
-    weekTo.minute = day.minute
-  }
+  // Both keep the time of the day
+  const weekFrom = addDays(day, -daysToSubtract, calendarSystem)
+  const weekTo = addDays(weekFrom, 6, calendarSystem)
 
   return { from: weekFrom, to: weekTo }
 }
@@ -396,10 +344,7 @@ export function getWeekNumber(
     return weekNumber
   } else {
     // ISO week number for Gregorian
-    const date = new Date(day.year, day.month - 1, day.day)
-    const d = new Date(
-      Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
-    )
+    const d = new Date(Date.UTC(day.year, day.month - 1, day.day))
     const dayNum = d.getUTCDay() || 7
     d.setUTCDate(d.getUTCDate() + 4 - dayNum)
     const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1))
