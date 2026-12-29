@@ -34,9 +34,9 @@ pnpm run test:coverage
 
 Unit tests should:
 
-- Test individual components, hooks, and utilities in isolation
+- Test the behaviour that users of the library see, with the real components
 - Use React Testing Library for component testing
-- Mock external dependencies when necessary
+- Follow the [rules for new tests](#rules-for-new-tests)
 - Follow the naming convention: `*.test.ts` or `*.test.tsx`
 
 Example:
@@ -47,9 +47,11 @@ import { render, screen } from '@testing-library/react'
 import { DtCalendar } from '@/components/DtCalendar'
 
 describe('DtCalendar', () => {
-  it('should render correctly', () => {
-    render(<DtCalendar />)
-    expect(screen.getByRole('application')).toBeInTheDocument()
+  it('shows the month of initValue', () => {
+    render(<DtCalendar initValue={{ year: 2026, month: 12, day: 9 }} />)
+    expect(
+      screen.getByRole('grid', { name: 'December 2026' })
+    ).toBeInTheDocument()
   })
 })
 ```
@@ -118,9 +120,20 @@ Coverage reports will be available in:
 - Terminal output
 - `coverage/` directory (HTML report)
 
+## Rules for New Tests
+
+A test checks what the library **should** do, not what the code does now.
+
+- Take the expected result from the docs, a calendar or another independent source, not from the code
+- A test for a bug fix must fail without the fix
+- Do not change an expected value only to make a test pass. First decide what is right: if the code is wrong, fix it or open an issue. Explain a changed value in the PR
+- No `if` that skips the check, and no check that is always true, such as "0 or more"
+- Use fakes only for things outside the library, such as the current time
+- When an AI agent writes the code, let a different session write or review the tests, using the docs and not the code
+
 ## Best Practices
 
-1. **Unit Tests**: Test individual functions, components, and hooks in isolation
+1. **Unit Tests**: Test functions, hooks, and components without a browser
 2. **E2E Tests**: Test complete user workflows and interactions
 3. **Test Organization**: Group related tests using `describe` blocks
 4. **Test Names**: Use descriptive test names that explain what is being tested

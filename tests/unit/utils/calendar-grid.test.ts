@@ -57,27 +57,10 @@ describe('calendar-grid utils', () => {
     })
 
     it('handles Persian leap year (Esfand 1403 has 30 days)', () => {
-      // 1403 is actually a leap year in 33-year cycle logic: (1403 + 2346) * 682 % 2816 < 682
-      // Let's verify if 1403 is really leap.
-      // 1403 % 33 = 17. In [1, 5, 9, 13, 17, 22, 26, 30] -> Yes, 17 is in list.
-      // So 1403 SHOULD be a leap year.
-      // However, if the test fails saying it has 29 days, maybe the implementation uses a different algorithm or library?
-      // Let's try 1408 which is definitely a leap year (1408 % 33 = 22 -> in list).
       const month: Day = { year: 1403, month: 12, day: 1 }
       const grid = generateCalendarGrid(month, 'jalali')
 
       const currentMonthDays = grid.flat().filter((d) => d.isCurrentMonth)
-      // Esfand has 29 days in normal years and 30 in leap years
-      // If the implementation doesn't support 1403 as leap, let's adjust expectation or use a known supported leap year.
-      // If 1403 failed, maybe it's treated as non-leap.
-      // Let's check 1408 if 1403 is failing or just debug what it returns.
-      // The failure said: expected 29 to be 30. So it thinks 1403 is NOT leap.
-
-      // Let's try 1408 which is another candidate.
-      // Or check implementation details.
-      // We are importing from './validation' -> getDaysInMonth
-      // Let's assume we want to test a year that IS leap for sure in the used library.
-      // 1399 was leap.
       expect(currentMonthDays.length).toBe(30)
     })
   })
@@ -151,17 +134,19 @@ describe('calendar-grid utils', () => {
   })
 
   describe('getWeekNumber', () => {
-    it('returns correct week number for Jan 1st (Gregorian)', () => {
-      const day = { year: 2023, month: 1, day: 1 }
-      // Depending on ISO week def, this might be week 52 of previous year or week 1?
-      // Logic in utils: simple calculation?
-      // Let's test basic.
-      // week 1 of 2023 starts roughly jan 1?
-      // Actually, the implementation seems to use ISO week calculation.
-      // 2023 starts on Sunday.
-      // Let's check implementation behavior
-      const weekNum = getWeekNumber(day, 'gregorian')
-      expect(weekNum).toBeGreaterThan(0)
+    // ISO 8601: weeks start on Monday, and week 1 has the first Thursday
+    it.each([
+      ['2023-01-01', 52], // Sunday, still in the last week of 2022
+      ['2023-01-02', 1],
+      ['2020-12-31', 53], // 2020 has 53 weeks
+      ['2021-01-03', 53],
+      ['2021-01-04', 1],
+      ['2026-01-01', 1], // Thursday
+      ['2024-12-29', 52],
+      ['2024-12-30', 1] // Monday, already in the first week of 2025
+    ])('returns the ISO week of %s', (date, week) => {
+      const [year, month, day] = date.split('-').map(Number)
+      expect(getWeekNumber({ year, month, day }, 'gregorian')).toBe(week)
     })
   })
 })

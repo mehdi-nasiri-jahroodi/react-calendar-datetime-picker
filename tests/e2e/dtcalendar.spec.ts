@@ -249,28 +249,28 @@ test.describe('DtCalendar Component', () => {
     test('should navigate to today when today button is clicked', async ({
       page
     }) => {
-      const calendarSection = page.locator(
-        '[data-testid="dtcalendar-basic-section"]'
+      await page.clock.setFixedTime(new Date(2026, 11, 9, 12))
+      await page.goto('/')
+      const section = page.getByTestId('dtcalendar-basic-section')
+
+      await section.getByTitle('next').click()
+      await expect(
+        section.getByRole('grid', { name: 'January 2027' })
+      ).toBeVisible()
+
+      await section.getByRole('button', { name: 'Today', exact: true }).click()
+      const december = section.getByRole('grid', { name: 'December 2026' })
+      await expect(december).toBeVisible()
+      await expect(december.locator('[aria-current="date"]')).toHaveAttribute(
+        'aria-label',
+        '9 December 2026, Today'
       )
 
-      // Navigate to a different month first
-      const nextButton = calendarSection
-        .locator('.calendar-nav-btn.calendar-nav-next')
-        .first()
-      await nextButton.click()
-
-      // Click today button (if visible)
-      const todayButton = calendarSection
-        .locator('button[aria-label*="today" i], button[aria-label*="Today" i]')
-        .first()
-
-      if (await todayButton.isVisible()) {
-        await todayButton.click()
-
-        // Note: This test might be flaky if we're already in the current month
-        // So we just verify the button works
-        await expect(todayButton).toBeVisible()
-      }
+      // It only shows the month
+      await expect(december.locator('[aria-selected="true"]')).toHaveCount(0)
+      await expect(section.getByTestId('dtcalendar-basic-result')).toHaveCount(
+        0
+      )
     })
   })
 

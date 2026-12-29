@@ -225,6 +225,53 @@ describe('useKeyboardNavigation', () => {
     )
   })
 
+  it.each([
+    ['gregorian', 'PageDown', [2023, 11, 15], [2023, 12, 15]],
+    ['gregorian', 'PageDown', [2023, 12, 15], [2024, 1, 15]],
+    ['gregorian', 'PageUp', [2024, 1, 15], [2023, 12, 15]],
+    ['gregorian', 'PageUp', [2023, 2, 15], [2023, 1, 15]],
+    // The closest day, if the month is shorter
+    ['gregorian', 'PageDown', [2023, 1, 31], [2023, 2, 28]],
+    ['gregorian', 'PageDown', [2024, 1, 31], [2024, 2, 29]],
+    ['jalali', 'PageDown', [1403, 11, 30], [1403, 12, 30]], // Leap year
+    ['jalali', 'PageDown', [1404, 11, 30], [1404, 12, 29]],
+    ['jalali', 'PageDown', [1404, 12, 29], [1405, 1, 29]],
+    ['jalali', 'PageUp', [1404, 1, 31], [1403, 12, 30]]
+  ])('%s: %s goes from %o to %o', (calendarSystem, key, from, to) => {
+    const toDay = ([year, month, day]: number[]) => ({ year, month, day })
+    renderHook(() =>
+      useKeyboardNavigation(
+        getHookProps({ calendarSystem, focusedDate: toDay(from) })
+      )
+    )
+    containerRef.current?.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true })
+    )
+    expect(onFocusedDateChange).toHaveBeenLastCalledWith(toDay(to))
+  })
+
+  it.each([
+    ['PageUp', true],
+    ['PageDown', true],
+    ['Home', true],
+    ['End', true],
+    ['ArrowUp', true],
+    ['ArrowDown', true],
+    [' ', true],
+    // Keys the calendar doesn't use still work in the browser
+    ['Tab', false],
+    ['a', false]
+  ])('key "%s" is kept from scrolling the page: %s', (key, isPrevented) => {
+    renderHook(() => useKeyboardNavigation(getHookProps()))
+    const event = new KeyboardEvent('keydown', {
+      key,
+      bubbles: true,
+      cancelable: true
+    })
+    containerRef.current?.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(isPrevented)
+  })
+
   it('handles T key (go to today)', () => {
     renderHook(() => useKeyboardNavigation(getHookProps()))
 

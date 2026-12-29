@@ -34,6 +34,7 @@ function App() {
   const [calendarDateGregorian, setCalendarDateGregorian] =
     useState<Day | null>(null)
   const [calendarDateJalali, setCalendarDateJalali] = useState<Day | null>(null)
+  const [constrainedDate, setConstrainedDate] = useState<Day | null>(null)
   const [wheelRange, setWheelRange] = useState<Range | null>({
     from: { year: 2026, month: 12, day: 9, hour: 9, minute: 30 },
     to: { year: 2026, month: 12, day: 10, hour: 17, minute: 0 }
@@ -292,6 +293,38 @@ function App() {
               dateFormat='YYYY/MM/DD HH:mm'
             />
           </div>
+        </section>
+
+        {/* DtCalendar - Constraints */}
+        <section
+          className='test-section'
+          data-testid='dtcalendar-constraints-section'
+        >
+          <h2>DtCalendar Constraints</h2>
+          <p className='test-description'>
+            DtCalendar from 10 to 20 December 2026, without the 16th. The tests
+            set the current time to this month.
+          </p>
+          <div className='test-container'>
+            <DtCalendar
+              initValue={constrainedDate}
+              onChange={setConstrainedDate}
+              constraints={{
+                minDate: { year: 2026, month: 12, day: 10 },
+                maxDate: { year: 2026, month: 12, day: 20 },
+                disabledDates: [{ year: 2026, month: 12, day: 16 }]
+              }}
+            />
+          </div>
+          {constrainedDate && (
+            <div
+              className='test-result'
+              data-testid='dtcalendar-constraints-result'
+            >
+              <strong>Selected Date:</strong>{' '}
+              <span>{JSON.stringify(constrainedDate, null, 2)}</span>
+            </div>
+          )}
         </section>
       </main>
     </div>
