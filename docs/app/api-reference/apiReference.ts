@@ -407,7 +407,7 @@ export const types: Type[] = [
   {
     name: 'RangeDate',
     definition: `interface RangeDate {
-  from: Date | null
+  from: Date
   to: Date | null
 }`
   },

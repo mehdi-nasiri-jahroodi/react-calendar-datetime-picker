@@ -515,10 +515,11 @@ export interface SharedCalendarProps {
  */
 
 /**
- * Range of JavaScript Date objects (always Gregorian)
+ * Range of JavaScript Date objects (always Gregorian). `to` is null while only
+ * the start is picked. It can be used as initValue.
  */
 export interface RangeDate {
-  from: Date | null
+  from: Date
   to: Date | null
 }
 

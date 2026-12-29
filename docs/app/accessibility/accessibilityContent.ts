@@ -118,7 +118,7 @@ The calendar has no ARIA live region. Changing the month is not announced by its
     details: [
       {
         title: 'Persian Calendar (RTL)',
-        content: `In RTL mode, arrow keys are reversed - right arrow moves backward in time, left arrow moves forward. This matches user expectations in right-to-left languages.`
+        content: `In RTL mode, arrow keys are reversed - right arrow moves backward in time, left arrow moves forward. Ctrl with an arrow key does the same for months. This matches user expectations in right-to-left languages.`
       }
     ]
   },

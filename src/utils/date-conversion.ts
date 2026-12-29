@@ -228,7 +228,7 @@ export function convertToJsDate(
   if ((type === 'range' || type === 'week') && 'from' in value) {
     const range = value as Range
     return {
-      from: range.from ? dayToLocalDate(range.from, calendarSystem) : null,
+      from: dayToLocalDate(range.from, calendarSystem),
       to: range.to ? dayToLocalDate(range.to, calendarSystem) : null
     }
   }

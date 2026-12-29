@@ -214,21 +214,12 @@ export const useKeyboardNavigation = (
 
       let handled = false
 
-      // Ctrl+Arrow for month navigation
+      // Ctrl+Arrow for month navigation, in the same direction as the days
       if (ctrlKey) {
-        switch (key) {
-          case 'ArrowRight':
-            if (onMonthNavigate) {
-              onMonthNavigate('next')
-              handled = true
-            }
-            break
-          case 'ArrowLeft':
-            if (onMonthNavigate) {
-              onMonthNavigate('prev')
-              handled = true
-            }
-            break
+        const nextKey = textDirection === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+        if (onMonthNavigate && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+          onMonthNavigate(key === nextKey ? 'next' : 'prev')
+          handled = true
         }
         if (handled) {
           event.preventDefault()
@@ -303,6 +294,7 @@ export const useKeyboardNavigation = (
     },
     [
       enabled,
+      textDirection,
       handleArrowNavigation,
       handleHomeEnd,
       handlePageUpDown,

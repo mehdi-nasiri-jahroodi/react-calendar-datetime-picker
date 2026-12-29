@@ -11,9 +11,11 @@ import { weekReducer } from './week'
 import { multiReducer } from './multi'
 import { timeReducer } from './time'
 import { navigationReducer } from './navigation'
+import { convertToJsDate } from '../../../utils/date-conversion'
 import { resolveDisplayMonth } from '../helpers/resolveDisplayMonth'
 import {
   areNormalizedValuesEqual,
+  areValuesEqual,
   extractMonthFromValue
 } from '../../../utils/normalize'
 
@@ -68,6 +70,17 @@ export function calendarReducer(
     // pending end time
     if (areNormalizedValuesEqual(action.payload, state.selectedValue)) {
       return { state }
+    }
+
+    // The value can also come back as a JavaScript date. That changes its time
+    // when a picked day has none, or when daylight saving time skips it, so
+    // compare both as JavaScript dates.
+    const toJsDate = (value: CalendarState['selectedValue']) =>
+      convertToJsDate(value, context.type, context.calendarSystem)
+    if (
+      areValuesEqual(toJsDate(action.payload), toJsDate(state.selectedValue))
+    ) {
+      return { state: { ...state, selectedValue: action.payload } }
     }
 
     const displayMonth =

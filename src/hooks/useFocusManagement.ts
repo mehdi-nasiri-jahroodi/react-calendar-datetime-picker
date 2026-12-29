@@ -155,11 +155,26 @@ export const useFocusManagement = (
   useEffect(() => {
     if (selectedKey === prevSelectedKeyRef.current) return
     prevSelectedKeyRef.current = selectedKey
-    if (selectedDate && followSelection && !isInSelection?.(focusedDate)) {
+    // The clicked day is already focused, also when it is a new object
+    const isFocused =
+      !!selectedDate && getDateKey(selectedDate) === getDateKey(focusedDate)
+    if (
+      selectedDate &&
+      followSelection &&
+      !isFocused &&
+      !isInSelection?.(focusedDate)
+    ) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       syncFocusedDate(selectedDate)
     }
-  }, [selectedKey, selectedDate, followSelection, isInSelection, focusedDate])
+  }, [
+    selectedKey,
+    selectedDate,
+    followSelection,
+    isInSelection,
+    focusedDate,
+    getDateKey
+  ])
 
   /**
    * Focus the focused date cell when it changes, if requested

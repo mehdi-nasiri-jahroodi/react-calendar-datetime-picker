@@ -44,7 +44,8 @@ describe.each([
       await wait()
       expect(cell(16, day.month - 1)).toHaveFocus()
       fireEvent.keyDown(document.activeElement!, {
-        key: 'ArrowRight',
+        // The Jalali calendar is read from right to left
+        key: calendarSystem === 'jalali' ? 'ArrowLeft' : 'ArrowRight',
         ctrlKey: true
       })
       await wait()
