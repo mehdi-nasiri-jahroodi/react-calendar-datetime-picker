@@ -325,11 +325,11 @@ export function getDifferenceInMonths(
 }
 
 /**
- * Get the difference in years between two dates
+ * Get the difference in full years between two dates
  * @param day1 - First day
  * @param day2 - Second day
  * @param locale - Calendar locale
- * @returns Number of years difference (positive if day1 is after day2)
+ * @returns Number of full years (positive if day1 is after day2)
  */
 export function getDifferenceInYears(
   day1: Day,
@@ -340,12 +340,13 @@ export function getDifferenceInYears(
   // We can calculate the difference directly using Jalali dates
   let yearDiff = day1.year - day2.year
 
-  // Adjust if the month/day hasn't been reached yet
-  if (
-    day1.month < day2.month ||
-    (day1.month === day2.month && day1.day < day2.day)
-  ) {
+  // Only count full years: the last one is not full when the month and day are
+  // not reached yet, in either direction
+  const dayOfYearDiff = day1.month - day2.month || day1.day - day2.day
+  if (yearDiff > 0 && dayOfYearDiff < 0) {
     yearDiff--
+  } else if (yearDiff < 0 && dayOfYearDiff > 0) {
+    yearDiff++
   }
 
   return yearDiff

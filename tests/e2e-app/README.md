@@ -32,6 +32,8 @@ The app includes the following test scenarios:
 5. **DtCalendar Basic** - Basic calendar with today button
 6. **DtCalendar Gregorian** - Calendar with Gregorian system
 7. **DtCalendar Jalali** - Calendar with Jalali system (RTL)
+8. **Wheel Time Picker** - Calendar and picker with the wheel time picker
+9. **DtCalendar Constraints** - Calendar with minDate, maxDate and a disabled date
 
 ## Test IDs
 

@@ -1,304 +1,142 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+import { cell, expectValue, grid, openApp } from './test-helpers'
 
-test.describe('DtCalendar Component', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/')
-    await page.waitForLoadState('networkidle')
+const calendar = (page: Page) => page.getByTestId('dtcalendar-basic-container')
+
+test.describe('DtCalendar', () => {
+  test.beforeEach(({ page }) => openApp(page))
+
+  test('should show the current month, with its weekdays', async ({ page }) => {
+    await expect(grid(calendar(page), 'December 2026')).toBeVisible()
+    await expect(calendar(page).getByRole('columnheader')).toHaveText([
+      'Su',
+      'Mo',
+      'Tu',
+      'We',
+      'Th',
+      'Fr',
+      'Sa'
+    ])
+
+    // December 9 is a Wednesday, so it is below that name
+    const wednesday = (await calendar(page)
+      .getByRole('columnheader', { name: 'We' })
+      .boundingBox())!
+    const today = (await cell(
+      calendar(page),
+      '9 December 2026, Today'
+    ).boundingBox())!
+    expect(
+      Math.abs(wednesday.x + wednesday.width / 2 - (today.x + today.width / 2))
+    ).toBeLessThan(2)
   })
 
-  test.describe('Basic Functionality', () => {
-    test('should render DtCalendar component', async ({ page }) => {
-      const calendarSection = page.locator(
-        '[data-testid="dtcalendar-basic-section"]'
-      )
-      await expect(calendarSection).toBeVisible()
-      await expect(
-        calendarSection.locator('[data-testid="dtcalendar-basic-title"]')
-      ).toContainText('DtCalendar Basic')
+  test('should select a day', async ({ page }) => {
+    await cell(calendar(page), '15 December 2026').click()
+    await expect(calendar(page).locator('[aria-selected="true"]')).toHaveId(
+      'day-2026-12-15'
+    )
+    await expectValue(page, 'dtcalendar-basic', {
+      year: 2026,
+      month: 12,
+      day: 15
     })
 
-    test('should display calendar grid', async ({ page }) => {
-      const calendarSection = page.locator(
-        '[data-testid="dtcalendar-basic-section"]'
-      )
-      const calendarGrid = calendarSection.locator('[role="grid"]').first()
-      await expect(calendarGrid).toBeVisible()
-    })
-
-    test('should display month and year header', async ({ page }) => {
-      const calendarSection = page.locator(
-        '[data-testid="dtcalendar-basic-section"]'
-      )
-      const monthYearButton = calendarSection
-        .locator('.calendar-month-btn')
-        .first()
-      await expect(monthYearButton).toBeVisible()
-    })
-
-    test('should display weekday headers', async ({ page }) => {
-      const calendarSection = page.locator(
-        '[data-testid="dtcalendar-basic-section"]'
-      )
-      const weekdayHeaders = calendarSection.locator(
-        '[role="row"] [role="columnheader"]'
-      )
-      const count = await weekdayHeaders.count()
-      expect(count).toBeGreaterThan(0)
-    })
+    // Another day replaces it
+    await cell(calendar(page), '16 December 2026').click()
+    await expect(calendar(page).locator('[aria-selected="true"]')).toHaveId(
+      'day-2026-12-16'
+    )
   })
 
-  test.describe('Date Selection', () => {
-    test('should select a date when clicked', async ({ page }) => {
-      const calendarSection = page.locator(
-        '[data-testid="dtcalendar-basic-section"]'
-      )
-      const calendarGrid = calendarSection.locator('[role="grid"]').first()
-
-      // Select a date
-      const selectableDay = calendarGrid
-        .locator(
-          'button.calendar-day:not(.calendar-day-disabled):not([aria-disabled="true"])'
-        )
-        .first()
-      await selectableDay.click()
-
-      // Check if result display shows the selected date
-      const resultDisplay = calendarSection
-        .locator('[data-testid="dtcalendar-basic-result"], .test-result')
-        .filter({ hasText: 'Selected Date' })
-      await expect(resultDisplay).toBeVisible({ timeout: 1000 })
-    })
-
-    test('should highlight selected date', async ({ page }) => {
-      const calendarSection = page.locator(
-        '[data-testid="dtcalendar-basic-section"]'
-      )
-      const calendarGrid = calendarSection.locator('[role="grid"]').first()
-
-      // Select a date
-      const selectableDay = calendarGrid
-        .locator(
-          'button.calendar-day:not(.calendar-day-disabled):not([aria-disabled="true"])'
-        )
-        .first()
-      await selectableDay.click()
-
-      // Selected day should have selected class or aria-selected
-      const selectedDay = calendarGrid
-        .locator('button.calendar-day-selected[aria-selected="true"]')
-        .first()
-      await expect(selectedDay).toBeVisible()
-    })
+  test('should go to the months before and after', async ({ page }) => {
+    for (const month of ['January 2027', 'February 2027', 'March 2027']) {
+      await calendar(page).getByTitle('next').click()
+      await expect(grid(calendar(page), month)).toBeVisible()
+    }
+    for (const month of [
+      'February 2027',
+      'January 2027',
+      'December 2026',
+      'November 2026'
+    ]) {
+      await calendar(page).getByTitle('previous').click()
+      await expect(grid(calendar(page), month)).toBeVisible()
+    }
   })
 
-  test.describe('Calendar Navigation', () => {
-    test('should navigate to previous month', async ({ page }) => {
-      const calendarSection = page.locator(
-        '[data-testid="dtcalendar-basic-section"]'
-      )
+  test('should go to a picked year and month', async ({ page }) => {
+    await calendar(page).getByRole('button', { name: 'December' }).click()
+    await expect(cell(calendar(page), 'December')).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    await calendar(page).getByRole('button', { name: '2026' }).click()
 
-      // Get current month label
-      const monthLabel = calendarSection.locator('.calendar-month-btn').first()
-      const currentMonthText = await monthLabel.textContent()
+    // The list is long, and it scrolls to the current year
+    await expect(cell(calendar(page), '2026')).toBeInViewport()
+    await expect(cell(calendar(page), '1900')).not.toBeInViewport()
 
-      // Click previous month button
-      const prevButton = calendarSection
-        .locator('.calendar-nav-btn.calendar-nav-prev')
-        .first()
-      await prevButton.click()
-
-      // Month should have changed
-      const newMonthLabel = calendarSection
-        .locator('.calendar-month-btn')
-        .first()
-      const newMonthText = await newMonthLabel.textContent()
-      expect(newMonthText).not.toBe(currentMonthText)
-    })
-
-    test('should navigate to next month', async ({ page }) => {
-      const calendarSection = page.locator(
-        '[data-testid="dtcalendar-basic-section"]'
-      )
-
-      // Get current month label
-      const monthLabel = calendarSection.locator('.calendar-month-btn').first()
-      const currentMonthText = await monthLabel.textContent()
-
-      // Click next month button
-      const nextButton = calendarSection
-        .locator('.calendar-nav-btn.calendar-nav-next')
-        .first()
-      await nextButton.click()
-
-      // Month should have changed
-      const newMonthLabel = calendarSection
-        .locator('.calendar-month-btn')
-        .first()
-      const newMonthText = await newMonthLabel.textContent()
-      expect(newMonthText).not.toBe(currentMonthText)
-    })
-
-    test('should switch to month view', async ({ page }) => {
-      const calendarSection = page.locator(
-        '[data-testid="dtcalendar-basic-section"]'
-      )
-
-      // Click on month/year header to switch to month view
-      const monthYearButton = calendarSection
-        .locator('.calendar-month-btn')
-        .first()
-      await monthYearButton.click()
-
-      // Should show month selection grid
-      const monthGrid = calendarSection
-        .locator('.calendar-months[role="grid"]')
-        .first()
-      await expect(monthGrid).toBeVisible()
-    })
-
-    test('should switch to year view', async ({ page }) => {
-      const calendarSection = page.locator(
-        '[data-testid="dtcalendar-basic-section"]'
-      )
-
-      // Click on month button to switch to month view first
-      const monthButton = calendarSection.locator('.calendar-month-btn').first()
-      await monthButton.click()
-
-      // Wait a bit for month view
-      await page.waitForTimeout(200)
-
-      // Then click year button to switch to year view
-      const yearButton = calendarSection.locator('.calendar-year-btn').first()
-      await yearButton.click()
-
-      // Should show year selection grid
-      const yearGrid = calendarSection
-        .locator('.calendar-years[role="grid"]')
-        .first()
-      await expect(yearGrid).toBeVisible()
-    })
-
-    test('should select a month from month view', async ({ page }) => {
-      const calendarSection = page.locator(
-        '[data-testid="dtcalendar-basic-section"]'
-      )
-
-      // Switch to month view
-      const monthYearButton = calendarSection
-        .locator('.calendar-month-btn')
-        .first()
-      await monthYearButton.click()
-
-      const monthGrid = calendarSection
-        .locator('.calendar-months[role="grid"]')
-        .first()
-      await expect(monthGrid).toBeVisible()
-
-      // Select a month
-      const selectableMonth = monthGrid
-        .locator(
-          'button.calendar-month-item:not([aria-disabled="true"]), [role="gridcell"]:not([aria-disabled="true"])'
-        )
-        .first()
-      await selectableMonth.click()
-
-      // Should return to calendar grid view
-      const calendarGrid = calendarSection.locator('[role="grid"]').first()
-      await expect(calendarGrid).toBeVisible()
-    })
-
-    test('should select a year from year view', async ({ page }) => {
-      const calendarSection = page.locator(
-        '[data-testid="dtcalendar-basic-section"]'
-      )
-
-      // Switch to month view first
-      const monthButton = calendarSection.locator('.calendar-month-btn').first()
-      await monthButton.click()
-
-      // Wait for month view to appear
-      await page.waitForTimeout(200)
-
-      // Then click year button to switch to year view
-      const yearButton = calendarSection.locator('.calendar-year-btn').first()
-      await yearButton.click()
-
-      const yearGrid = calendarSection
-        .locator('.calendar-years[role="grid"]')
-        .first()
-      await expect(yearGrid).toBeVisible()
-
-      // Select a year
-      const selectableYear = yearGrid
-        .locator(
-          'button.calendar-year-item:not([aria-disabled="true"]), [role="gridcell"]:not([aria-disabled="true"])'
-        )
-        .first()
-      await selectableYear.click()
-
-      // Should switch to month view
-      const monthGrid = calendarSection
-        .locator('.calendar-months[role="grid"]')
-        .first()
-      await expect(monthGrid).toBeVisible()
+    await cell(calendar(page), '2024').click()
+    await expect(grid(calendar(page), 'Select month')).toBeVisible()
+    await cell(calendar(page), 'February').click()
+    await expect(grid(calendar(page), 'February 2024')).toBeVisible()
+    await cell(calendar(page), '29 February 2024').click()
+    await expectValue(page, 'dtcalendar-basic', {
+      year: 2024,
+      month: 2,
+      day: 29
     })
   })
 
-  test.describe('Today Button', () => {
-    test('should navigate to today when today button is clicked', async ({
-      page
-    }) => {
-      const calendarSection = page.locator(
-        '[data-testid="dtcalendar-basic-section"]'
-      )
+  test('should go to today with the today button', async ({ page }) => {
+    await calendar(page).getByTitle('next').click()
+    await expect(grid(calendar(page), 'January 2027')).toBeVisible()
 
-      // Navigate to a different month first
-      const nextButton = calendarSection
-        .locator('.calendar-nav-btn.calendar-nav-next')
-        .first()
-      await nextButton.click()
+    await calendar(page)
+      .getByRole('button', { name: 'Today', exact: true })
+      .click()
+    const december = grid(calendar(page), 'December 2026')
+    await expect(december.locator('[aria-current="date"]')).toHaveAttribute(
+      'aria-label',
+      '9 December 2026, Today'
+    )
 
-      // Click today button (if visible)
-      const todayButton = calendarSection
-        .locator('button[aria-label*="today" i], button[aria-label*="Today" i]')
-        .first()
-
-      if (await todayButton.isVisible()) {
-        await todayButton.click()
-
-        // Note: This test might be flaky if we're already in the current month
-        // So we just verify the button works
-        await expect(todayButton).toBeVisible()
-      }
-    })
+    // It only shows the month
+    await expect(december.locator('[aria-selected="true"]')).toHaveCount(0)
+    await expect(page.getByTestId('dtcalendar-basic-result')).toHaveCount(0)
   })
 
-  test.describe('Accessibility', () => {
-    test('should have proper ARIA attributes', async ({ page }) => {
-      const calendarSection = page.locator(
-        '[data-testid="dtcalendar-basic-section"]'
-      )
-      const calendarGrid = calendarSection.locator('[role="grid"]').first()
-      await expect(calendarGrid).toBeVisible()
-      await expect(calendarGrid).toHaveAttribute('aria-label', /.+/)
+  test('should follow the keyboard', async ({ page }) => {
+    await cell(calendar(page), '15 December 2026').click()
+    // The keys of the Accessibility page of the docs
+    for (const [key, day] of [
+      ['ArrowRight', '16 December 2026'],
+      ['ArrowDown', '23 December 2026'],
+      ['ArrowLeft', '22 December 2026'],
+      ['ArrowUp', '15 December 2026'],
+      ['Home', '1 December 2026'],
+      ['End', '31 December 2026'],
+      ['PageDown', '31 January 2027'],
+      ['ArrowRight', '1 February 2027'],
+      ['PageUp', '1 January 2027'],
+      ['t', '9 December 2026, Today']
+    ]) {
+      await page.keyboard.press(key)
+      await expect(cell(calendar(page), day)).toBeFocused()
+    }
+
+    // Moving the focus doesn't select
+    await expectValue(page, 'dtcalendar-basic', {
+      year: 2026,
+      month: 12,
+      day: 15
     })
-
-    test('should have accessible day cells', async ({ page }) => {
-      const calendarSection = page.locator(
-        '[data-testid="dtcalendar-basic-section"]'
-      )
-      const calendarGrid = calendarSection.locator('[role="grid"]').first()
-      const dayCells = calendarGrid.locator(
-        'button.calendar-day, [role="gridcell"]'
-      )
-      const count = await dayCells.count()
-      expect(count).toBeGreaterThan(0)
-
-      // Check that at least some cells have aria-label
-      const firstCell = dayCells.first()
-      const ariaLabel = await firstCell.getAttribute('aria-label')
-      expect(ariaLabel).toBeTruthy()
+    await page.keyboard.press('Space')
+    await expectValue(page, 'dtcalendar-basic', {
+      year: 2026,
+      month: 12,
+      day: 9
     })
   })
 })

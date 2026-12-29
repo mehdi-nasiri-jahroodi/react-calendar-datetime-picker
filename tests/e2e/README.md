@@ -10,8 +10,8 @@ The tests are organized into the following files:
 - **`dtpicker.spec.ts`** - Tests for the DtPicker component (date picker with input field)
 - **`dtcalendar.spec.ts`** - Tests for the DtCalendar component (standalone calendar)
 - **`calendar-systems.spec.ts`** - Tests for different calendar systems (Gregorian, Jalali)
-- **`calendar-features.spec.ts`** - Tests for various calendar features (navigation, today button, etc.)
-- **`integration.spec.ts`** - Integration tests covering full user flows and edge cases
+- **`calendar-features.spec.ts`** - Tests for various calendar features (weekends, constraints, etc.)
+- **`wheel-time-picker.spec.ts`** - Tests for the wheel time picker
 - **`test-helpers.ts`** - Utility functions for common test operations
 
 ## Running Tests
@@ -49,105 +49,46 @@ npx playwright test tests/e2e/dtpicker.spec.ts
 ### Run tests matching a pattern
 
 ```bash
-npx playwright test --grep "should open calendar modal"
+npx playwright test --grep "should select a day"
 ```
-
-## Test Coverage
-
-### DtPicker Component Tests
-
-- ✅ Basic rendering and visibility
-- ✅ Placeholder text display
-- ✅ Opening/closing calendar modal
-- ✅ Keyboard interactions (Enter key)
-- ✅ Date selection and input value updates
-- ✅ Clear button functionality
-- ✅ Calendar navigation (prev/next month)
-- ✅ View switching (calendar → month → year)
-- ✅ Date highlighting
-- ✅ Accessibility (ARIA attributes, keyboard navigation)
-
-### DtCalendar Component Tests
-
-- ✅ Basic rendering and calendar grid display
-- ✅ Month/year header display
-- ✅ Weekday headers
-- ✅ Date selection
-- ✅ Date highlighting
-- ✅ Calendar navigation
-- ✅ View switching
-- ✅ Month/year selection
-- ✅ Today button
-- ✅ Accessibility
-
-### Calendar Systems Tests
-
-- ✅ Jalali calendar rendering (RTL)
-- ✅ Gregorian calendar rendering (LTR)
-- ✅ Month navigation in different systems
-- ✅ Multiple calendar systems on same page
-
-### Calendar Features Tests
-
-- ✅ Today button functionality
-- ✅ Weekend display
-- ✅ Date constraints (disabled dates)
-- ✅ Month navigation through multiple months
-- ✅ View switching (calendar ↔ month ↔ year)
-- ✅ Keyboard navigation
-- ✅ Result display updates
-
-### Integration Tests
-
-- ✅ Full user flow (open → navigate → select)
-- ✅ Multiple components on same page
-- ✅ Independent state management
-- ✅ Error handling (rapid clicking, navigation during selection)
-- ✅ Responsive behavior (mobile, tablet)
 
 ## Test Helpers
 
-The `test-helpers.ts` file provides utility functions to simplify test writing:
+`test-helpers.ts` has:
 
-- `waitForCalendarModal(page)` - Wait for calendar modal to be visible
-- `getSelectableDay(calendarGrid)` - Get a selectable day from calendar
-- `selectDay(calendarGrid, dayIndex)` - Select a day in the calendar
-- `navigateToNextMonth(container)` - Navigate to next month
-- `navigateToPreviousMonth(container)` - Navigate to previous month
-- `switchToMonthView(container)` - Switch to month selection view
-- `switchToYearView(container)` - Switch to year selection view
-- `getPickerInput(page)` - Get the picker input element
-- `openPickerModal(page)` - Open the picker modal
-- `getCalendarSection(page, index)` - Get calendar section by index
-- `waitForResultDisplay(container)` - Wait for result display to appear
+- `openApp(page)` - Open the test app on December 9, 2026 (18 Azar 1405)
+- `grid(container, name)` - A month, such as "December 2026"
+- `cell(container, name)` - A day, such as "15 December 2026"
+- `expectValue(page, testId, value)` - Check the value that `onChange` gave
 
 ## Writing New Tests
 
 When writing new tests:
 
-1. **Use test helpers** - Leverage the helper functions in `test-helpers.ts` for common operations
-2. **Use semantic selectors** - Prefer ARIA attributes (`role`, `aria-label`) over CSS classes
-3. **Wait for elements** - Always wait for elements to be visible before interacting
-4. **Test user flows** - Focus on testing actual user interactions rather than implementation details
-5. **Keep tests independent** - Each test should be able to run independently
-6. **Use descriptive test names** - Test names should clearly describe what is being tested
+1. **Fix the date** - Start with `openApp`, so you know which days are shown
+2. **Check exact values** - "Something is visible" or "the text changed" also passes when the wrong day is shown. See the [rules for new tests](../README.md#rules-for-new-tests)
+3. **Use semantic selectors** - Prefer ARIA attributes (`role`, `aria-label`) over CSS classes
+4. **Wait for elements** - Always wait for elements to be visible before interacting
+5. **Test user flows** - Focus on testing actual user interactions rather than implementation details
+6. **Keep tests independent** - Each test should be able to run independently
+7. **Use descriptive test names** - Test names should clearly describe what is being tested
 
 ### Example Test
 
 ```typescript
 import { test, expect } from '@playwright/test'
-import { openPickerModal, selectDay } from './test-helpers'
+import { cell, openApp } from './test-helpers'
 
-test('should select a date and close modal', async ({ page }) => {
-  await page.goto('/')
-  await page.waitForLoadState('networkidle')
+test('should select a date and close', async ({ page }) => {
+  await openApp(page)
+  const input = page
+    .getByTestId('dtpicker-gregorian-container')
+    .getByRole('textbox')
 
-  const modal = await openPickerModal(page)
-  const calendarGrid = modal.locator('[role="grid"]').first()
-
-  await selectDay(calendarGrid)
-
-  await expect(modal).not.toBeVisible({ timeout: 2000 })
+  await input.click()
+  await cell(page.getByRole('dialog'), '15 December 2026').click()
+  await expect(input).toHaveValue('2026/12/15')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 ```
 
@@ -190,8 +131,8 @@ Tests run automatically in CI environments. The Playwright config includes:
 
 ### Tests Fail to Start
 
-- Ensure the examples app dependencies are installed: `cd examples && pnpm install`
-- Check that port 3000 is available
+- Ensure the test app dependencies are installed: `cd tests/e2e-app && pnpm install`
+- Check that port 5005 is available
 - Verify the library is built: `pnpm run build`
 
 ### Flaky Tests

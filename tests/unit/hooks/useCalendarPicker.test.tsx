@@ -127,7 +127,7 @@ describe('useCalendarPicker', () => {
     // onChange should be called with three parameters
     const call = onChange.mock.calls[0]
     expect(call[0]).toEqual(day) // normalizedValue
-    expect(call[1]).toBeInstanceOf(Date) // jsDateValue
+    expect(call[1]).toEqual(new Date(2023, 0, 20)) // jsDateValue
     expect(call[2]).toBe('2023/01/20') // formattedString
     expect(onClose).toHaveBeenCalled()
   })
@@ -163,26 +163,6 @@ describe('useCalendarPicker', () => {
       result.current.actions.selectDate(end)
     })
     expect(onClose).toHaveBeenCalled()
-  })
-
-  it('integrates constraints with displayValue', () => {
-    const { result } = renderHook(() =>
-      useCalendarPicker(
-        undefined,
-        onChange,
-        'single',
-        'gregorian',
-        false,
-        undefined,
-        false,
-        false,
-        onClose,
-        undefined,
-        1
-      )
-    )
-
-    expect(result.current.constraints).toEqual({})
   })
 
   it('formats displayValue with time when withTime is true', () => {
@@ -235,7 +215,7 @@ describe('useCalendarPicker', () => {
     // onChange should be called with three parameters
     const call = onChange.mock.calls[0]
     expect(call[0]).toEqual(expectedDay) // normalizedValue
-    expect(call[1]).toBeInstanceOf(Date) // jsDateValue
+    expect(call[1]).toEqual(new Date(2023, 0, 20, 12, 0)) // jsDateValue
     expect(call[2]).toBe('2023/01/20 12:00') // formattedString
     expect(result.current.displayValue).toBe('2023/01/20 12:00')
   })
@@ -267,7 +247,7 @@ describe('useCalendarPicker', () => {
         day: 1
       })
     ) // normalizedValue
-    expect(call[1]).toBeInstanceOf(Date) // jsDateValue
+    expect(call[1]).toEqual(new Date(2023, 0, 1)) // jsDateValue
     expect(call[2]).toBe('2023/01/01') // formattedString
   })
 

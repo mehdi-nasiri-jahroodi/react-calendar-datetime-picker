@@ -34,6 +34,13 @@ export interface UseFocusManagementOptions {
    * @default true
    */
   followSelection?: boolean
+  /**
+   * The day that tells whether the selection changed
+   * @default selectedDate
+   */
+  selectionStart?: Day | null
+  /** The focus stays on a day of the new selection, such as the clicked one */
+  isInSelection?: (date: Day) => boolean
   /** Move the browser focus to the focused date on mount */
   autoFocus?: boolean
 }
@@ -64,7 +71,9 @@ export const useFocusManagement = (
   const {
     initialDate,
     selectedDate,
+    selectionStart = selectedDate,
     followSelection = true,
+    isInSelection,
     autoFocus = false
   } = options
 
@@ -141,16 +150,16 @@ export const useFocusManagement = (
    * Update focused date when selected date changes. Compare the day, because
    * the start of a range can be a new object when only its end was picked.
    */
-  const selectedKey = selectedDate ? getDateKey(selectedDate) : null
+  const selectedKey = selectionStart ? getDateKey(selectionStart) : null
   const prevSelectedKeyRef = useRef(selectedKey)
   useEffect(() => {
     if (selectedKey === prevSelectedKeyRef.current) return
     prevSelectedKeyRef.current = selectedKey
-    if (selectedDate && followSelection) {
+    if (selectedDate && followSelection && !isInSelection?.(focusedDate)) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       syncFocusedDate(selectedDate)
     }
-  }, [selectedKey, selectedDate, followSelection])
+  }, [selectedKey, selectedDate, followSelection, isInSelection, focusedDate])
 
   /**
    * Focus the focused date cell when it changes, if requested

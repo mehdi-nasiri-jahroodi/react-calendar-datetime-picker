@@ -324,7 +324,7 @@ export const dtCalendarOnlyProps: Prop[] = [
     type: '(date: Day | Range | Multi | null) => void',
     default: 'undefined',
     description:
-      'Runs when the value changes, like onChange, but only if initValue is set.'
+      'Runs when the user changes the value, after onChange. Unlike onChange, it does not run when an initValue such as a string is converted to a Day.'
   }
 ]
 

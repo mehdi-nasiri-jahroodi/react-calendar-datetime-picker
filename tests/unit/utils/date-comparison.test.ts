@@ -178,6 +178,19 @@ describe('date-comparison utils', () => {
       const day4: Day = { year: 2023, month: 12, day: 31 } // Not quite a year
       expect(getDifferenceInYears(day3, day4)).toBe(0)
     })
+
+    it('getDifferenceInYears counts only full years for an earlier date', () => {
+      const newYear: Day = { year: 2025, month: 1, day: 1 }
+      expect(
+        getDifferenceInYears(newYear, { year: 2025, month: 1, day: 2 })
+      ).toBe(0)
+      expect(
+        getDifferenceInYears(newYear, { year: 2026, month: 6, day: 1 })
+      ).toBe(-1)
+      expect(
+        getDifferenceInYears({ ...newYear, day: 2 }, { ...newYear, year: 2026 })
+      ).toBe(0)
+    })
   })
 
   describe('boundaries', () => {

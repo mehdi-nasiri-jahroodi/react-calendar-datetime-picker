@@ -40,12 +40,71 @@ describe('week that starts in the previous month', () => {
       expect(onChange.mock.lastCall![0].from.month).not.toBe(day.month)
       expect(text('.calendar-month-btn')).toEqual([name])
 
-      // The keyboard continues from the visible end of the week
+      // One week after the first day of the month
       cell(id).focus()
       await press('ArrowDown')
-      expect(Number(focused()!.split('-')[2])).toBeLessThan(12)
+      expect(focused()).toBe(id.replace(/1$/, '8'))
     }
   )
+})
+
+// November 29, 2026 is a Sunday, and January 1, 2027 is a Friday. Aban and Azar
+// 1405 have 30 days, and 1 Azar 1405 is a Sunday.
+describe('arrow keys after clicking a week in two months', () => {
+  const days = {
+    gregorian: { year: 2026, month: 12, day: 15 },
+    jalali: { year: 1405, month: 9, day: 15 }
+  }
+
+  it.each([
+    ['gregorian', '2026-12-2', 'ArrowUp', '2026-11-25'],
+    ['gregorian', '2026-12-1', 'ArrowLeft', '2026-11-30'],
+    ['gregorian', '2026-11-30', 'ArrowUp', '2026-11-23'],
+    ['gregorian', '2026-11-29', 'ArrowLeft', '2026-11-28'],
+    ['gregorian', '2026-12-30', 'ArrowDown', '2027-1-6'],
+    ['gregorian', '2026-12-31', 'ArrowRight', '2027-1-1'],
+    ['gregorian', '2027-1-1', 'ArrowDown', '2027-1-8'],
+    ['gregorian', '2027-1-1', 'ArrowUp', '2026-12-25'],
+    ['gregorian', '2027-1-1', 'ArrowRight', '2027-1-2'],
+    ['gregorian', '2027-1-1', 'ArrowLeft', '2026-12-31'],
+    ['jalali', '1405-9-2', 'ArrowUp', '1405-8-25'],
+    ['jalali', '1405-9-29', 'ArrowDown', '1405-10-6'],
+    ['jalali', '1405-10-1', 'ArrowDown', '1405-10-8'],
+    ['jalali', '1405-10-1', 'ArrowLeft', '1405-9-30']
+  ] as const)('%s, %s and %s: %s', async (system, clicked, key, expected) => {
+    render(
+      <DtCalendar
+        calendarSystem={system}
+        locale='en'
+        type='week'
+        initValue={days[system]}
+      />
+    )
+    cell(clicked).focus()
+    fireEvent.click(cell(clicked))
+    await wait()
+    await press(key)
+    expect(focused()).toBe(expected)
+  })
+
+  it('goes on for several weeks, and selects the last one', async () => {
+    const onChange = vi.fn()
+    render(
+      <DtCalendar type='week' initValue={days.gregorian} onChange={onChange} />
+    )
+    cell('2026-12-23').focus()
+    fireEvent.click(cell('2026-12-23'))
+    await wait()
+    for (const expected of ['2026-12-30', '2027-1-6', '2027-1-13']) {
+      await press('ArrowDown')
+      expect(focused()).toBe(expected)
+    }
+    await press('Enter')
+    expect(onChange.mock.lastCall![0]).toMatchObject({
+      from: { year: 2027, month: 1, day: 10 },
+      to: { year: 2027, month: 1, day: 16 }
+    })
+  })
 })
 
 describe('week passed back by the app', () => {

@@ -134,8 +134,8 @@ describe('useCalendarState', () => {
     expect(lastCall[1]).toHaveProperty('to')
     expect((lastCall[1] as RangeDate).from).toEqual(new Date(2023, 5, 1))
     expect((lastCall[1] as RangeDate).to).toEqual(new Date(2023, 5, 5))
-    expect(lastCall[2]).toContain('2023/06/01') // formattedString
-    expect(lastCall[2]).toContain('2023/06/05')
+    // The hook has no labels here, the components pass the translated ones
+    expect(lastCall[2]).toBe('from 2023/06/01 to 2023/06/05')
   })
 
   it('selects multi dates', () => {
@@ -211,9 +211,7 @@ describe('useCalendarState', () => {
     expect(call[1]).toHaveProperty('to')
     expect((call[1] as RangeDate).from).toEqual(new Date(2023, 5, 4))
     expect((call[1] as RangeDate).to).toEqual(new Date(2023, 5, 10))
-    expect(call[2]).toContain('Week:') // formattedString
-    expect(call[2]).toContain('2023/06/04')
-    expect(call[2]).toContain('2023/06/10')
+    expect(call[2]).toBe('Week: 2023/06/04 - 2023/06/10')
   })
 
   it('navigates months', () => {
@@ -304,8 +302,8 @@ describe('useCalendarState', () => {
     expect(onChange).toHaveBeenCalledTimes(1)
     const call = onChange.mock.calls[0]
     expect(call[0]).toEqual(expected) // normalizedValue
-    expect(call[1]).toBeInstanceOf(Date) // jsDateValue
-    expect(typeof call[2]).toBe('string') // formattedString
+    expect(call[1]).toEqual(new Date(2023, 0, 1, 14, 30)) // jsDateValue
+    expect(call[2]).toBe('2023/01/01 14:30') // formattedString
   })
 
   it('adds system time if withTime is true', () => {
@@ -378,10 +376,11 @@ describe('useCalendarState', () => {
     expect(onChange).toHaveBeenCalledTimes(1)
     const call = onChange.mock.calls[0]
     expect(call[0]).toEqual(range) // normalizedValue
-    expect(call[1]).toHaveProperty('from') // jsDateValue (RangeDate)
-    expect(call[1]).toHaveProperty('to')
-    expect(call[2]).toContain('from') // formattedString
-    expect(call[2]).toContain('to')
+    expect(call[1]).toEqual({
+      from: new Date(2023, 5, 1),
+      to: new Date(2023, 5, 10)
+    })
+    expect(call[2]).toBe('from 2023/06/01 to 2023/06/10')
     // Should update display month to range start
     expect(result.current.state.displayMonth).toEqual(
       expect.objectContaining({ year: 2023, month: 6 })
@@ -549,11 +548,9 @@ describe('useCalendarState', () => {
       const call = onChange.mock.calls[0]
       expect(call).toHaveLength(3)
       expect(call[0]).toEqual(jalaliDay) // normalizedValue (Jalali)
-      expect(call[1]).toBeInstanceOf(Date) // jsDateValue (Gregorian)
-      // jsDateValue should be Gregorian even though input was Jalali
-      const jsDate = call[1] as Date
-      expect(jsDate.getFullYear()).toBeGreaterThan(2024)
-      expect(call[2]).toContain('۱۴۰۴') // formattedString (Persian numerals)
+      // 6 Azar 1404
+      expect(call[1]).toEqual(new Date(2025, 10, 27))
+      expect(call[2]).toBe('۱۴۰۴/۰۹/۰۶')
     })
 
     it('calls onChange with three parameters for range selection', () => {
@@ -584,9 +581,7 @@ describe('useCalendarState', () => {
       expect(lastCall[1]).toHaveProperty('to')
       expect((lastCall[1] as RangeDate).from).toEqual(new Date(2025, 11, 27))
       expect((lastCall[1] as RangeDate).to).toEqual(new Date(2025, 11, 31))
-      expect(lastCall[2]).toContain('from') // formattedString
-      expect(lastCall[2]).toContain('2025/12/27')
-      expect(lastCall[2]).toContain('2025/12/31')
+      expect(lastCall[2]).toBe('from 2025/12/27 to 2025/12/31')
     })
 
     it('calls onChange with three parameters for multi selection', () => {
@@ -669,10 +664,10 @@ describe('useCalendarState', () => {
       expect(call[0]).toEqual(day) // normalizedValue (with time)
       expect((call[1] as Date).getHours()).toBe(14) // jsDateValue (with time)
       expect((call[1] as Date).getMinutes()).toBe(30)
-      expect(call[2]).toContain('14:30') // formattedString (with time)
+      expect(call[2]).toBe('2025/12/27 14:30') // formattedString (with time)
     })
 
-    it('calls onCalenderChange with three parameters when initValue is provided', () => {
+    it('calls onCalenderChange with three parameters', () => {
       const { result } = renderHook(() =>
         useCalendarState({
           calendarSystem: 'gregorian',
@@ -695,7 +690,7 @@ describe('useCalendarState', () => {
         onCalenderChange.mock.calls[onCalenderChange.mock.calls.length - 1]
       expect(call).toHaveLength(3)
       expect(call[0]).toEqual(day)
-      expect(call[1]).toBeInstanceOf(Date)
+      expect(call[1]).toEqual(new Date(2025, 11, 28))
       expect(call[2]).toBe('2025/12/28')
     })
   })

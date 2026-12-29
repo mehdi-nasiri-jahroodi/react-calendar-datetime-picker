@@ -186,7 +186,11 @@ describe('constraints utils', () => {
         expect(constraints.maxDate).toBeUndefined()
         expect(constraints.minDate).toBeUndefined()
         expect(constraints.disabledDates).toBeUndefined()
-        expect(errors.length).toBeGreaterThan(0)
+        expect(errors.map(({ value }) => value)).toEqual([
+          invalidDate,
+          invalidDate,
+          invalidDate
+        ])
       })
 
       it('handles invalid date strings', () => {
@@ -213,7 +217,8 @@ describe('constraints utils', () => {
 
         expect(constraints.disabledDates).toHaveLength(1)
         expect(constraints.disabledDates?.[0]).toEqual(validDate)
-        expect(errors.length).toBeGreaterThan(0)
+        expect(errors).toHaveLength(1)
+        expect(errors[0].value).toEqual(invalidDate)
       })
     })
 

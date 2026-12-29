@@ -261,12 +261,9 @@ describe('date-conversion utils', () => {
       })
 
       it('converts Jalali Day to Gregorian Date', () => {
-        const day: Day = { year: 1404, month: 9, day: 6 } // Jalali date
+        const day: Day = { year: 1404, month: 9, day: 6 }
         const result = convertToJsDate(day, 'single', 'jalali')
-        expect(result).toBeInstanceOf(Date)
-        // Should be converted to Gregorian first
-        const date = result as Date
-        expect(date.getFullYear()).toBeGreaterThan(2024)
+        expect(result).toEqual(new Date(2025, 10, 27))
       })
 
       it('handles time in single date', () => {
@@ -311,9 +308,7 @@ describe('date-conversion utils', () => {
           to: null
         }
         const result = convertToJsDate(range, 'range', 'gregorian')
-        const rangeDate = result as { from: Date | null; to: Date | null }
-        expect(rangeDate.from).toBeInstanceOf(Date)
-        expect(rangeDate.to).toBeNull()
+        expect(result).toEqual({ from: new Date(2025, 11, 27), to: null })
       })
 
       it('converts Jalali range to Gregorian RangeDate', () => {
@@ -322,9 +317,10 @@ describe('date-conversion utils', () => {
           to: { year: 1404, month: 9, day: 10 }
         }
         const result = convertToJsDate(range, 'range', 'jalali')
-        const rangeDate = result as { from: Date | null; to: Date | null }
-        expect(rangeDate.from).toBeInstanceOf(Date)
-        expect(rangeDate.to).toBeInstanceOf(Date)
+        expect(result).toEqual({
+          from: new Date(2025, 10, 27),
+          to: new Date(2025, 11, 1)
+        })
       })
     })
 
@@ -372,10 +368,7 @@ describe('date-conversion utils', () => {
           { year: 1404, month: 9, day: 7 }
         ]
         const result = convertToJsDate(multi, 'multi', 'jalali')
-        const dates = result as Date[]
-        expect(dates).toHaveLength(2)
-        expect(dates[0]).toBeInstanceOf(Date)
-        expect(dates[1]).toBeInstanceOf(Date)
+        expect(result).toEqual([new Date(2025, 10, 27), new Date(2025, 10, 28)])
       })
     })
   })

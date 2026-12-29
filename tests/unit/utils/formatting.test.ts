@@ -676,7 +676,7 @@ describe('formatting utils', () => {
       })
 
       it('validates Jalali leap year correctly (Esfand 30)', () => {
-        // 1402 is a leap year in Jalali calendar
+        // 1403 is a leap year in the Jalali calendar
         const result = parseAndValidateDate('1403/12/30', 'jalali')
         expect(result.success).toBe(true)
         expect(result.data).toEqual({
@@ -687,7 +687,7 @@ describe('formatting utils', () => {
       })
 
       it('returns error for non-leap year Esfand 30', () => {
-        // 1403 is not a leap year in Jalali calendar
+        // 1402 is not a leap year in the Jalali calendar
         const result = parseAndValidateDate('1402/12/30', 'jalali')
         expect(result.success).toBe(false)
         expect(result.error).toBeDefined()
@@ -1078,10 +1078,9 @@ describe('formatting utils', () => {
           from: { year: 2025, month: 12, day: 22 },
           to: { year: 2025, month: 12, day: 28 }
         }
-        const result = formatValueToString(range, 'week', 'latin', false)
-        expect(result).toContain('Week:')
-        expect(result).toContain('2025/12/22')
-        expect(result).toContain('2025/12/28')
+        expect(formatValueToString(range, 'week', 'latin', false)).toBe(
+          'Week: 2025/12/22 - 2025/12/28'
+        )
       })
     })
 

@@ -255,8 +255,15 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
   } = useFocusManagement({
     initialDate: displayMonth,
     selectedDate: getSelectedDate(),
+    // The selected date of a week depends on the displayed month, its start doesn't
+    selectionStart:
+      type === 'week' ? (selectedValue as Week | null)?.from : undefined,
     // The first of multiple dates says nothing about the last picked one
     followSelection: type !== 'multi',
+    // A week starts before the clicked day, and the keyboard continues from it
+    isInSelection: (day) =>
+      type === 'week' &&
+      isDaySelected(day, selectedValue, type, calendarSystem),
     autoFocus
   })
 
@@ -266,7 +273,10 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
   // Sync focused date when displayMonth changes (e.g., after month navigation)
   React.useEffect(() => {
     const clicked = clickedRef.current
-    if (clicked?.day === focusedDate && clicked.displayMonth === displayMonth) {
+    if (
+      clicked?.day === focusedDate &&
+      isSameMonth(clicked.displayMonth, displayMonth)
+    ) {
       return
     }
     // If focused date is not in a displayed month, adjust it
@@ -513,18 +523,8 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                         // The keyboard continues from the clicked day
                         clickedRef.current = { day, displayMonth }
                         syncFocusedDate(day)
-                        // For week type, select the entire week containing this day
-                        if (type === 'week') {
-                          const weekBounds = getWeekBounds(
-                            day,
-                            calendarSystem,
-                            weekStart
-                          )
-                          // Select the first day of the week (the week selection logic will handle the rest)
-                          selectDay(weekBounds.from)
-                        } else {
-                          selectDay(day)
-                        }
+                        // For a week, the state selects all days of its week
+                        selectDay(day)
                       }
                     }
 

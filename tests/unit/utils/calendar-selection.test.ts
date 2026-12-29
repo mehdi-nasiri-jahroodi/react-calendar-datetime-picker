@@ -65,6 +65,25 @@ describe('calendar-selection utils', () => {
       })
     })
 
+    describe('week selection', () => {
+      const week = {
+        from: { year: 2023, month: 1, day: 29 },
+        to: { year: 2023, month: 2, day: 4 }
+      }
+
+      it.each([
+        [1, 28, false],
+        [1, 29, true],
+        [1, 31, true],
+        [2, 1, true],
+        [2, 4, true],
+        [2, 5, false]
+      ])('for 2023/%i/%i is %s', (month, day, expected) => {
+        const date = { year: 2023, month, day }
+        expect(isDaySelected(date, week, 'week')).toBe(expected)
+      })
+    })
+
     describe('multi selection', () => {
       const multi: Multi = [
         { year: 2023, month: 1, day: 10 },

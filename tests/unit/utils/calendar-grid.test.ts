@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import {
   generateCalendarGrid,
   getWeekBounds,
@@ -19,11 +19,12 @@ describe('calendar-grid utils', () => {
       expect(grid.length).toBe(6) // Always returns 6 weeks
       expect(grid[0].length).toBe(7)
 
-      // First day should be 1
-      const firstWeek = grid[0]
-      const firstDay = firstWeek.find((d) => d.day === 1 && d.isCurrentMonth)
-      expect(firstDay).toBeDefined()
-      expect(firstDay?.day).toBe(1)
+      expect(grid[0][0]).toMatchObject({
+        year: 2023,
+        month: 1,
+        day: 1,
+        isCurrentMonth: true
+      })
 
       // Check total days in current month
       const currentMonthDays = grid.flat().filter((d) => d.isCurrentMonth)
@@ -31,11 +32,21 @@ describe('calendar-grid utils', () => {
     })
 
     it('generates correct grid for Farvardin 1402 (Persian)', () => {
-      // 1 Farvardin 1402 is roughly 21 March 2023
+      // 1 Farvardin 1402 is Tuesday, 21 March 2023, and the week starts on
+      // Saturday
       const month: Day = { year: 1402, month: 1, day: 1 }
       const grid = generateCalendarGrid(month, 'jalali')
 
       expect(grid.length).toBe(6)
+      expect(grid[0].map(({ month, day }) => [month, day])).toEqual([
+        [12, 27],
+        [12, 28],
+        [12, 29],
+        [1, 1],
+        [1, 2],
+        [1, 3],
+        [1, 4]
+      ])
       const currentMonthDays = grid.flat().filter((d) => d.isCurrentMonth)
       expect(currentMonthDays.length).toBe(31) // Farvardin has 31 days
     })
@@ -57,27 +68,10 @@ describe('calendar-grid utils', () => {
     })
 
     it('handles Persian leap year (Esfand 1403 has 30 days)', () => {
-      // 1403 is actually a leap year in 33-year cycle logic: (1403 + 2346) * 682 % 2816 < 682
-      // Let's verify if 1403 is really leap.
-      // 1403 % 33 = 17. In [1, 5, 9, 13, 17, 22, 26, 30] -> Yes, 17 is in list.
-      // So 1403 SHOULD be a leap year.
-      // However, if the test fails saying it has 29 days, maybe the implementation uses a different algorithm or library?
-      // Let's try 1408 which is definitely a leap year (1408 % 33 = 22 -> in list).
       const month: Day = { year: 1403, month: 12, day: 1 }
       const grid = generateCalendarGrid(month, 'jalali')
 
       const currentMonthDays = grid.flat().filter((d) => d.isCurrentMonth)
-      // Esfand has 29 days in normal years and 30 in leap years
-      // If the implementation doesn't support 1403 as leap, let's adjust expectation or use a known supported leap year.
-      // If 1403 failed, maybe it's treated as non-leap.
-      // Let's check 1408 if 1403 is failing or just debug what it returns.
-      // The failure said: expected 29 to be 30. So it thinks 1403 is NOT leap.
-
-      // Let's try 1408 which is another candidate.
-      // Or check implementation details.
-      // We are importing from './validation' -> getDaysInMonth
-      // Let's assume we want to test a year that IS leap for sure in the used library.
-      // 1399 was leap.
       expect(currentMonthDays.length).toBe(30)
     })
   })
@@ -103,6 +97,24 @@ describe('calendar-grid utils', () => {
   })
 
   describe('getWeekBounds', () => {
+    // 24 Azar 1405 is Tuesday, December 15, 2026
+    it.each([
+      [undefined, 21, 27],
+      [6, 21, 27],
+      [0, 22, 28],
+      [2, 24, 30],
+      [3, 18, 24]
+    ])(
+      'returns the bounds of a Jalali week with weekStart %s',
+      (weekStart, from, to) => {
+        const azar = (day: number) => ({ year: 1405, month: 9, day })
+        expect(getWeekBounds(azar(24), 'jalali', weekStart)).toEqual({
+          from: expect.objectContaining(azar(from)),
+          to: expect.objectContaining(azar(to))
+        })
+      }
+    )
+
     it('returns correct bounds for a week in Jan 2023 (English)', () => {
       // Jan 4 2023 is Wednesday. Week starts Sunday Jan 1
       const day = { year: 2023, month: 1, day: 4 }
@@ -131,17 +143,26 @@ describe('calendar-grid utils', () => {
   })
 
   describe('getYearRange', () => {
-    it('returns range for Gregorian', () => {
-      const years = getYearRange(2023, 12, 'gregorian')
-      expect(years[0]).toBe(1900)
-      expect(years.length).toBeGreaterThan(100)
+    beforeEach(() => {
+      vi.useFakeTimers()
+      // 24 Azar 1405
+      vi.setSystemTime(new Date(2026, 11, 15, 12))
+    })
+    afterEach(() => {
+      vi.useRealTimers()
     })
 
-    it('returns range for Jalali', () => {
-      const years = getYearRange(1402, 12, 'jalali')
-      expect(years[0]).toBe(1300)
-      expect(years.length).toBeGreaterThan(100)
-    })
+    it.each([
+      ['gregorian', 1900, 2056],
+      ['jalali', 1300, 1435]
+    ] as const)(
+      'has every %s year from %i until 30 years from now',
+      (calendarSystem, first, last) => {
+        expect(getYearRange(first, 12, calendarSystem)).toEqual(
+          Array.from({ length: last - first + 1 }, (_, i) => first + i)
+        )
+      }
+    )
   })
 
   describe('getMonths', () => {
@@ -151,17 +172,19 @@ describe('calendar-grid utils', () => {
   })
 
   describe('getWeekNumber', () => {
-    it('returns correct week number for Jan 1st (Gregorian)', () => {
-      const day = { year: 2023, month: 1, day: 1 }
-      // Depending on ISO week def, this might be week 52 of previous year or week 1?
-      // Logic in utils: simple calculation?
-      // Let's test basic.
-      // week 1 of 2023 starts roughly jan 1?
-      // Actually, the implementation seems to use ISO week calculation.
-      // 2023 starts on Sunday.
-      // Let's check implementation behavior
-      const weekNum = getWeekNumber(day, 'gregorian')
-      expect(weekNum).toBeGreaterThan(0)
+    // ISO 8601: weeks start on Monday, and week 1 has the first Thursday
+    it.each([
+      ['2023-01-01', 52], // Sunday, still in the last week of 2022
+      ['2023-01-02', 1],
+      ['2020-12-31', 53], // 2020 has 53 weeks
+      ['2021-01-03', 53],
+      ['2021-01-04', 1],
+      ['2026-01-01', 1], // Thursday
+      ['2024-12-29', 52],
+      ['2024-12-30', 1] // Monday, already in the first week of 2025
+    ])('returns the ISO week of %s', (date, week) => {
+      const [year, month, day] = date.split('-').map(Number)
+      expect(getWeekNumber({ year, month, day }, 'gregorian')).toBe(week)
     })
   })
 })

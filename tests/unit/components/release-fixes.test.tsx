@@ -57,6 +57,34 @@ describe('week with disabled days', () => {
     expect(onChange).toHaveBeenCalledTimes(1)
     expect(onChange.mock.lastCall?.[0]).toMatchObject({ from: december(20) })
   })
+
+  it('can not be picked with any of its days when one is disabled', () => {
+    const onChange = vi.fn()
+    const onDateSelect = vi.fn()
+    const { container } = render(
+      <DtCalendar
+        type='week'
+        initValue={{ from: december(6), to: december(12) }}
+        constraints={{ disabledDates: [december(16)] }}
+        onChange={onChange}
+        onDateSelect={onDateSelect}
+      />
+    )
+    // The week of Wednesday 16 is from Sunday 13 to Saturday 19
+    for (const day of [13, 14, 15, 16, 17, 18, 19]) {
+      expect(getDay(container, day)).toBeDisabled()
+      fireEvent.click(getDay(container, day))
+    }
+    expect(onChange).not.toHaveBeenCalled()
+    expect(onDateSelect).not.toHaveBeenCalled()
+
+    fireEvent.click(getDay(container, 22))
+    expect(onDateSelect.mock.calls).toEqual([[december(22)]])
+    expect(onChange.mock.lastCall?.[0]).toMatchObject({
+      from: december(20),
+      to: december(26)
+    })
+  })
 })
 
 describe('yesterday preset', () => {
