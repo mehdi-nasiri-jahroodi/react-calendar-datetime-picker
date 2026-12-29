@@ -93,4 +93,30 @@ describe('DtCalendar', () => {
     ])
     expect(selectedDays()).toEqual([])
   })
+
+  it('runs onCalenderChange without initValue', () => {
+    const onCalenderChange = vi.fn()
+    render(<DtCalendar onCalenderChange={onCalenderChange} />)
+    fireEvent.click(
+      document.querySelector('.calendar-day:not(.calendar-day-other-month)')!
+    )
+    expect(onCalenderChange).toHaveBeenCalledTimes(1)
+    expect(onCalenderChange.mock.calls[0][0]).toMatchObject({ day: 1 })
+  })
+
+  it('runs onCalenderChange only when the user changes the value', () => {
+    const onCalenderChange = vi.fn()
+    // The string is converted, which only runs onChange
+    render(
+      <DtCalendar
+        initValue='2023-05-15'
+        onCalenderChange={onCalenderChange}
+        onChange={vi.fn()}
+      />
+    )
+    expect(onCalenderChange).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('gridcell', { name: '20 May 2023' }))
+    expect(onCalenderChange).toHaveBeenCalledTimes(1)
+    expect(onCalenderChange.mock.calls[0][0]).toMatchObject({ ...day, day: 20 })
+  })
 })

@@ -29,8 +29,8 @@ import {
 
 interface DtCalendarPropsBase extends SharedCalendarProps {
   /**
-   * Callback that runs when the calendar value is changed
-   * Note: requires initValue to be provided
+   * Callback that runs when the user changes the value, after onChange.
+   * It does not run when initValue is converted.
    */
   onCalenderChange?: (date: Day | Range | Multi | null) => void
 }

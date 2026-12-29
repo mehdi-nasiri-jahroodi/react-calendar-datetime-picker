@@ -57,7 +57,7 @@ export interface UseCalendarStateOptions {
   onUserChange?: () => void
   /** Callback after onChange, unless only the time changed */
   onDaySelect?: (value: Day | Range | Multi | null) => void
-  /** Callback when calendar value changes (requires initValue) */
+  /** Callback when the user changes the value */
   onCalenderChange?: (
     normalizedValue: Day | Range | Multi | null,
     jsDateValue: Date | RangeDate | Date[] | null,
@@ -212,9 +212,7 @@ export function useCalendarState(options: UseCalendarStateOptions) {
       // Call onChange with three parameters
       onChange?.(normalizedValue, jsDateValue, formattedString)
 
-      if (onCalenderChange && initValue !== undefined) {
-        onCalenderChange(normalizedValue, jsDateValue, formattedString)
-      }
+      onCalenderChange?.(normalizedValue, jsDateValue, formattedString)
 
       if (!isTimeChangeRef.current) {
         onDaySelect?.(normalizedValue)
@@ -226,7 +224,6 @@ export function useCalendarState(options: UseCalendarStateOptions) {
     onUserChange,
     onDaySelect,
     onCalenderChange,
-    initValue,
     type,
     calendarSystem,
     withTime,
