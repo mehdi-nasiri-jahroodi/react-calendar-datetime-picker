@@ -1,21 +1,40 @@
 import { useState, type ReactNode } from 'react'
 import {
   DtCalendar,
-  dayToString,
-  getDifferenceInYears,
-  type CalendarConstraintsInput,
   type Day,
-  type Range
+  type Multi,
+  type Range,
+  type RangeDate
 } from 'react-calendar-datetime-picker'
 import 'react-calendar-datetime-picker/style.css'
 import './App.css'
 
-function Example(props: { title: string; steps: string; children: ReactNode }) {
+/**
+ * Every example has the same calendar twice. The first one gives the JavaScript
+ * date of onChange back to initValue, and the second one gives the Day object.
+ * Both must stay on the same month.
+ */
+function Example(props: {
+  id: string
+  title: string
+  steps: string
+  withDate: ReactNode
+  withDay: ReactNode
+}) {
   return (
-    <section className='example-section'>
+    <section className='example-section' data-testid={props.id}>
       <h2>{props.title}</h2>
       <p className='description'>{props.steps}</p>
-      {props.children}
+      <div className='compare'>
+        <div data-testid='date'>
+          <h3>Stores the JavaScript Date</h3>
+          {props.withDate}
+        </div>
+        <div data-testid='day'>
+          <h3>Stores the Day object</h3>
+          {props.withDay}
+        </div>
+      </div>
     </section>
   )
 }
@@ -26,122 +45,106 @@ const day = (year: number, month: number, day: number): Day => ({
   day
 })
 
-const toText = (date: Day | null | undefined) => {
-  if (!date) return '-'
-  const weekday = new Date(
-    date.year,
-    date.month - 1,
-    date.day
-  ).toLocaleDateString('en', { weekday: 'long' })
-  return `${weekday}, ${dayToString(date)}`
-}
-
-// Sunday to Saturday
-const firstWeek: Range = { from: day(2026, 12, 6), to: day(2026, 12, 12) }
-
-function WeekCalendar(props: { constraints?: CalendarConstraintsInput }) {
-  const [picked, setPicked] = useState<Day | null>(null)
-  const [week, setWeek] = useState<Range | null>(firstWeek)
-
+function MultiWithDate() {
+  const [dates, setDates] = useState<Date[] | null>([new Date(2026, 0, 5)])
   return (
-    <>
-      <DtCalendar
-        type='week'
-        initValue={week}
-        constraints={props.constraints}
-        onDateSelect={setPicked}
-        onChange={setWeek}
-      />
-      <table className='check-table'>
-        <tbody>
-          <tr>
-            <th>onDateSelect: the day you picked</th>
-            <td data-testid='picked'>{toText(picked)}</td>
-          </tr>
-          <tr>
-            <th>onChange: from</th>
-            <td data-testid='from'>{toText(week?.from)}</td>
-          </tr>
-          <tr>
-            <th>onChange: to</th>
-            <td data-testid='to'>{toText(week?.to)}</td>
-          </tr>
-        </tbody>
-      </table>
-    </>
+    <DtCalendar
+      type='multi'
+      initValue={dates}
+      onChange={(_value, jsDates) => setDates(jsDates ?? null)}
+    />
   )
 }
 
-/** Shows which day has the focus, from its id such as day-2026-12-16 */
-function WeekKeyboard() {
-  const [focused, setFocused] = useState<Day | null>(null)
+function MultiWithDay() {
+  const [days, setDays] = useState<Multi | null>([day(2026, 1, 5)])
+  return <DtCalendar type='multi' initValue={days} onChange={setDays} />
+}
 
+function SingleWithDate() {
+  const [date, setDate] = useState<Date | null>(new Date(2026, 0, 5))
   return (
-    <div
-      onFocus={({ target }) => {
-        const [name, year, month, number] = target.id.split('-')
-        setFocused(name === 'day' ? day(+year, +month, +number) : null)
-      }}
-    >
-      <DtCalendar type='week' initValue={firstWeek} onChange={() => {}} />
-      <table className='check-table'>
-        <tbody>
-          <tr>
-            <th>The focused day</th>
-            <td data-testid='focused'>{toText(focused)}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <DtCalendar
+      initValue={date}
+      onChange={(_value, jsDate) => setDate(jsDate ?? null)}
+    />
   )
 }
 
-// The expected years are counted by hand
-const differences: [Day, Day, number, string][] = [
-  [day(2026, 5, 10), day(2000, 5, 10), 26, 'An age, on the birthday'],
-  [
-    day(2026, 5, 9),
-    day(2000, 5, 10),
-    25,
-    'An age, one day before the birthday'
-  ],
-  [day(2000, 5, 10), day(2026, 5, 10), -26, 'The same birthday, reversed'],
-  [day(2000, 5, 10), day(2026, 5, 9), -25, 'One day before it, reversed'],
-  [day(2025, 1, 2), day(2025, 1, 1), 0, 'One day later'],
-  [day(2025, 1, 1), day(2025, 1, 2), 0, 'One day earlier. It was -1 before'],
-  [day(2025, 1, 1), day(2024, 12, 31), 0, 'One day later, in another year'],
-  [day(2024, 12, 31), day(2025, 1, 1), 0, 'One day earlier, in another year']
-]
+function SingleWithDay() {
+  const [date, setDate] = useState<Day | null>(day(2026, 1, 5))
+  return <DtCalendar initValue={date} onChange={setDate} />
+}
 
-function YearDifferences() {
+function RangeWithDate(props: {
+  from?: Date
+  to: Date | null
+  numberOfMonths?: 1 | 2
+  withTime?: boolean
+}) {
+  const [range, setRange] = useState<RangeDate | null>({
+    from: props.from ?? new Date(2026, 11, 10),
+    to: props.to
+  })
   return (
-    <table className='check-table'>
-      <thead>
-        <tr>
-          <th>date1</th>
-          <th>date2</th>
-          <th>Expected</th>
-          <th>Result</th>
-          <th>What it is</th>
-        </tr>
-      </thead>
-      <tbody>
-        {differences.map(([date1, date2, expected, reason]) => {
-          const result = getDifferenceInYears(date1, date2)
-          return (
-            <tr key={reason}>
-              <td>{dayToString(date1)}</td>
-              <td>{dayToString(date2)}</td>
-              <td>{expected}</td>
-              <td data-testid='years'>
-                {result} {result === expected ? '✅' : '❌'}
-              </td>
-              <td>{reason}</td>
-            </tr>
-          )
-        })}
-      </tbody>
-    </table>
+    <DtCalendar
+      type='range'
+      numberOfMonths={props.numberOfMonths}
+      withTime={props.withTime}
+      initValue={range}
+      onChange={(_value, jsRange) => setRange(jsRange ?? null)}
+    />
+  )
+}
+
+function RangeWithDay(props: {
+  from?: Day
+  to: Day | null
+  numberOfMonths?: 1 | 2
+  withTime?: boolean
+}) {
+  const [range, setRange] = useState<Range | null>({
+    from: props.from ?? day(2026, 12, 10),
+    to: props.to
+  })
+  return (
+    <DtCalendar
+      type='range'
+      numberOfMonths={props.numberOfMonths}
+      withTime={props.withTime}
+      initValue={range}
+      onChange={setRange}
+    />
+  )
+}
+
+function WeekWithDate() {
+  const [week, setWeek] = useState<RangeDate | null>({
+    from: new Date(2026, 11, 28),
+    to: new Date(2027, 0, 3)
+  })
+  return (
+    <DtCalendar
+      type='week'
+      numberOfMonths={2}
+      initValue={week}
+      onChange={(_value, jsRange) => setWeek(jsRange ?? null)}
+    />
+  )
+}
+
+function WeekWithDay() {
+  const [week, setWeek] = useState<Range | null>({
+    from: day(2026, 12, 28),
+    to: day(2027, 1, 3)
+  })
+  return (
+    <DtCalendar
+      type='week'
+      numberOfMonths={2}
+      initValue={week}
+      onChange={setWeek}
+    />
   )
 }
 
@@ -149,32 +152,66 @@ function App() {
   return (
     <main className='app-main'>
       <Example
-        title='1. The picked day of a week'
-        steps='Click on Wednesday, 16 December. The whole week is selected, from Sunday 13 to Saturday 19, and onDateSelect must give Wednesday 16. Before the fix it gave Sunday 13.'
-      >
-        <WeekCalendar />
-      </Example>
+        id='multi'
+        title='1. Multiple dates'
+        steps='5 January is selected. Go to March with the next button and click on 10 March. The calendar must stay on March. Before the fix, the first one jumped back to January.'
+        withDate={<MultiWithDate />}
+        withDay={<MultiWithDay />}
+      />
 
       <Example
-        title='2. A week with a disabled day'
-        steps='Only Wednesday, 16 December is disabled, but no day from 13 to 19 December can be picked, because that would select the disabled day too. Click on Tuesday 15: nothing must change. Click on Tuesday 22: that week is selected.'
-      >
-        <WeekCalendar constraints={{ disabledDates: [day(2026, 12, 16)] }} />
-      </Example>
+        id='range'
+        title='2. The end of a range in the next month'
+        steps='The range starts on 10 December. Go to January with the next button and click on 12 January. The calendar must stay on January. Before the fix, the first one jumped back to December.'
+        withDate={<RangeWithDate to={null} />}
+        withDay={<RangeWithDay to={null} />}
+      />
 
       <Example
-        title='3. getDifferenceInYears(date1, date2)'
-        steps='The number of full years from date2 to date1. It is negative when date1 is the earlier date.'
-      >
-        <YearDifferences />
-      </Example>
+        id='two-months'
+        title='3. A new range in the second of two months'
+        steps='December and January are shown. Click on 20 January to start a new range. Both months must stay in place. Before the fix, the first one moved to January and February.'
+        withDate={
+          <RangeWithDate to={new Date(2026, 11, 12)} numberOfMonths={2} />
+        }
+        withDay={<RangeWithDay to={day(2026, 12, 12)} numberOfMonths={2} />}
+      />
 
       <Example
-        title='4. The arrow keys after clicking a day of a week'
-        steps='Click on Wednesday, 16 December, and then press the down arrow key. The focus must move to Wednesday 23. Before the fix it moved to Sunday 20, because the keyboard continued from the first day of the week.'
-      >
-        <WeekKeyboard />
-      </Example>
+        id='single'
+        title='4. A single date in another month'
+        steps='5 January is selected. Go to March with the next button and click on 10 March. The calendar must stay on March. Before the fix, the first one jumped back to January.'
+        withDate={<SingleWithDate />}
+        withDay={<SingleWithDay />}
+      />
+
+      <Example
+        id='week-two-months'
+        title='5. A week across two months'
+        steps='The week from 28 December to 3 January 2027 is selected, with December and January shown. Click on 1 January. The calendar must stay on December and January, and the whole week must stay selected.'
+        withDate={<WeekWithDate />}
+        withDay={<WeekWithDay />}
+      />
+
+      <Example
+        id='dst-with-time'
+        title='6. A range with time on a day without midnight'
+        steps='Open this in the Africa/Cairo timezone, where 24 April 2026 starts at 01:00 instead of 00:00. The range is 10 to 12 March 2026, both at 00:00. Click on 10 March to start a new range, go to April and click on 24 April. The first calendar jumps back to March because the returned end time is 01:00; the second stays on April. In a timezone with midnight on 24 April, both stay on April.'
+        withDate={
+          <RangeWithDate
+            from={new Date(2026, 2, 10, 0, 0)}
+            to={new Date(2026, 2, 12, 0, 0)}
+            withTime
+          />
+        }
+        withDay={
+          <RangeWithDay
+            from={{ ...day(2026, 3, 10), hour: 0, minute: 0 }}
+            to={{ ...day(2026, 3, 12), hour: 0, minute: 0 }}
+            withTime
+          />
+        }
+      />
     </main>
   )
 }
