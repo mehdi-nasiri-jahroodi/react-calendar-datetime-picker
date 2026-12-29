@@ -46,6 +46,7 @@ export const TranslationCustomizationContent: React.FC = () => {
     selectDate?: string
     selectDateRange?: string
     selectMultipleDates?: string
+    week?: string
     selectWeek?: string
     openCalendar?: string
     hour?: string
@@ -308,6 +309,18 @@ customization?: {
               <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
                 Multiple dates dialog aria-label (accessibility only) - DtPicker
                 only
+              </td>
+            </tr>
+            <tr>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2 font-mono text-sm'>
+                labels.week
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                string
+              </td>
+              <td className='border border-gray-300 dark:border-gray-700 px-4 py-2'>
+                Word before a selected week, in the input and in the text of
+                onChange
               </td>
             </tr>
             <tr>

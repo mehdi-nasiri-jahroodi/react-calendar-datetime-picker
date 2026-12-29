@@ -156,7 +156,8 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
           withTime,
           props.dateFormat,
           fromLabel,
-          toLabel
+          toLabel,
+          translations?.labels?.week
         )
 
         // Call onChange with three parameters

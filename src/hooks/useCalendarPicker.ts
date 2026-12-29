@@ -96,7 +96,8 @@ export function useCalendarPicker(
           withTime,
           dateFormat,
           fromLabel,
-          toLabel
+          toLabel,
+          translations?.labels?.week
         )
 
         // Call onChange with three parameters
@@ -159,7 +160,8 @@ export function useCalendarPicker(
       showTimeInput && withTime,
       fromLabel,
       toLabel,
-      dateFormat
+      dateFormat,
+      translations?.labels?.week
     )
   }, [
     state.selectedValue,

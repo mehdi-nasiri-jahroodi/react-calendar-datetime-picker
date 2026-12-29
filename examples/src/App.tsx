@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import * as library from 'react-calendar-datetime-picker'
-import { DtCalendar, type Day } from 'react-calendar-datetime-picker'
+import { DtCalendar, DtPicker, type Day } from 'react-calendar-datetime-picker'
+import { de, fr } from 'react-calendar-datetime-picker/locales'
 import 'react-calendar-datetime-picker/style.css'
 import './App.css'
 
@@ -259,6 +260,57 @@ function Helpers() {
   ))
 }
 
+const week = { from: day(2026, 4, 5), to: day(2026, 4, 11) }
+
+const weekPickers = [
+  { language: 'English', locale: 'en', expected: 'Week' },
+  { language: 'Persian', locale: 'fa', expected: 'هفته' },
+  { language: 'German', locale: de, expected: 'Woche' },
+  { language: 'French', locale: fr, expected: 'Semaine' }
+] as const
+
+function WeekText() {
+  return (
+    <table className='check-table'>
+      <thead>
+        <tr>
+          <th>Language</th>
+          <th>The input should start with</th>
+          <th>What it shows</th>
+        </tr>
+      </thead>
+      <tbody>
+        {weekPickers.map(({ language, locale, expected }) => (
+          <tr key={language}>
+            <td>{language}</td>
+            <td>{expected}</td>
+            <td>
+              <DtPicker
+                type='week'
+                locale={locale}
+                initValue={week}
+                onChange={() => {}}
+              />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function SkippedDay() {
+  return (
+    <>
+      <p>
+        Your browser uses the timezone{' '}
+        <strong>{Intl.DateTimeFormat().resolvedOptions().timeZone}</strong>.
+      </p>
+      <DtCalendar initValue={day(2011, 12, 31)} onChange={() => {}} />
+    </>
+  )
+}
+
 function App() {
   return (
     <main className='app-main'>
@@ -275,6 +327,20 @@ function App() {
         steps='What each helper function gets and returns. The results are calculated on this page. Some examples use a day that does not exist on purpose, such as 29 February 2027, to show the error.'
       >
         <Helpers />
+      </Example>
+
+      <Example
+        title='3. The word "Week" in the input'
+        steps='Every input has a selected week. The word at the start must be in the language of the calendar.'
+      >
+        <WeekText />
+      </Example>
+
+      <Example
+        title='4. Arrow keys on a day that a timezone skipped'
+        steps='Samoa skipped 30 December 2011. In the Sensors tab of Chrome DevTools, choose Other as the location and type Pacific/Apia in the field Timezone ID. Reload the page: the timezone below must be Pacific/Apia. Click on 31 December and press the left arrow key. The focus must move to 30 December.'
+      >
+        <SkippedDay />
       </Example>
     </main>
   )

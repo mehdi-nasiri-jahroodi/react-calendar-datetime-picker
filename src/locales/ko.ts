@@ -37,6 +37,7 @@ export const ko: CalendarTranslations = {
     selectDate: '날짜 선택',
     selectDateRange: '날짜 범위 선택',
     selectMultipleDates: '여러 날짜 선택',
+    week: '주간',
     selectWeek: '주 선택',
     openCalendar: '달력 열기',
     hour: '시',

@@ -37,6 +37,7 @@ export const de: CalendarTranslations = {
     selectDate: 'Datum auswählen',
     selectDateRange: 'Zeitraum auswählen',
     selectMultipleDates: 'Mehrere Daten auswählen',
+    week: 'Woche',
     selectWeek: 'Woche auswählen',
     openCalendar: 'Kalender öffnen',
     hour: 'Stunde',

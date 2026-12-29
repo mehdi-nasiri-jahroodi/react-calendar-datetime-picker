@@ -184,6 +184,7 @@ import 'react-calendar-datetime-picker/style.css'`,
       '`autoClose` is off by default when you use `withTime`.',
       'A week that contains a disabled day cannot be selected.',
       'The language of a Jalali calendar follows `locale`. For example, a Jalali calendar in German no longer shows Persian text.',
+      'With `type="week"`, the word before the dates is in the language of `locale`, such as "Woche" in German instead of "Week". This is also in the text that `onChange` gets.',
       'The `dark` prop also changes the input of `DtPicker`.',
       'Multiple months stack when they do not fit next to each other.',
       'The library no longer changes `box-sizing` for your whole page. Check your layout if it depended on this.'

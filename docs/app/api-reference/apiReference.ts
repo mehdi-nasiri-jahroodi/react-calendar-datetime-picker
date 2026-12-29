@@ -682,7 +682,7 @@ export const utilityCategories: UtilityCategory[] = [
       {
         name: 'formatDateForInput',
         signature:
-          "formatDateForInput(value: Day | Range | Multi | Week | null, numberSystem: 'latin' | 'persian', type: CalendarType, showTime?: boolean, fromLabel?: string, toLabel?: string, dateFormat?: string): string",
+          "formatDateForInput(value: Day | Range | Multi | Week | null, numberSystem: 'latin' | 'persian', type: CalendarType, showTime?: boolean, fromLabel?: string, toLabel?: string, dateFormat?: string, weekLabel?: string): string",
         description: 'The text that DtPicker shows in its input'
       },
       {
