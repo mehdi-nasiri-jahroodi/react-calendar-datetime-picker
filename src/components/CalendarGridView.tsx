@@ -185,7 +185,10 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
 
   // The server can render on another day, or in another timezone. React doesn't
   // fix different attributes, so leave out today until the page is hydrated.
+  // Selected and disabled days can differ too, but they have to be in the HTML.
+  // A new key after hydration replaces their elements.
   const isHydrating = useIsHydrating()
+  const hydrationKey = isHydrating ? 'server' : 'client'
 
   // 🟢 Memoize expensive calendar grid generation - only recompute when dependencies change
   const calendarGrids = useMemo(() => {
@@ -251,7 +254,8 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     setFocusedDate,
     syncFocusedDate,
     requestFocus,
-    getCellRef
+    getCellRef,
+    focusDate
   } = useFocusManagement({
     initialDate: displayMonth,
     selectedDate: getSelectedDate(),
@@ -298,6 +302,20 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     syncFocusedDate
   ]) // Only when month/year changes
 
+  // Picking a day of another month can display that month, which removes the
+  // focused button. Only the render right after picking counts, and the focus
+  // stays where it is when it already moved somewhere else.
+  const pickedInMonthRef = useRef<Day | null>(null)
+  React.useEffect(() => {
+    const pickedInMonth = pickedInMonthRef.current
+    pickedInMonthRef.current = null
+    if (!pickedInMonth || isSameMonth(pickedInMonth, displayMonth)) return
+
+    const active = document.activeElement
+    const isFocusLost = !active || active === document.body
+    if (isFocusLost && isMonthVisible(focusedDate)) focusDate(focusedDate)
+  })
+
   // Wrapper for onGoToToday that also updates focused date
   const handleGoToToday = React.useCallback(() => {
     if (onGoToToday) {
@@ -311,8 +329,11 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
   // Picking a day never sets a time. Drop the 00:00 that date math leaves on
   // focused days and week bounds, so the selected time can be kept.
   const selectDay = React.useCallback(
-    ({ year, month, day }: Day) => onDateSelect({ year, month, day }),
-    [onDateSelect]
+    ({ year, month, day }: Day) => {
+      pickedInMonthRef.current = displayMonth
+      onDateSelect({ year, month, day })
+    },
+    [onDateSelect, displayMonth]
   )
 
   // Changing the month replaces the focused day, so focus the new one
@@ -432,7 +453,11 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                 .join(' ')
 
               return (
-                <div key={weekIndex} className={weekClassNames} role='row'>
+                <div
+                  key={`${hydrationKey}-${weekIndex}`}
+                  className={weekClassNames}
+                  role='row'
+                >
                   {week.map((calendarDay, dayIndex) => {
                     const day: Day = calendarDay.dayObject
 
@@ -626,7 +651,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
       {(todayBtn ||
         (withTime && type !== 'multi' && onTimeChange) ||
         (presetRanges && type === 'range')) && (
-        <div className='calendar-footer'>
+        <div key={hydrationKey} className='calendar-footer'>
           {/* Time Selector - Only for single, range, and week modes, not multi */}
           {withTime && type !== 'multi' && onTimeChange && (
             <div className='calendar-time-selector'>
