@@ -68,6 +68,7 @@ import { de } from 'react-calendar-datetime-picker/locales'
     selectDate?: string
     selectDateRange?: string
     selectMultipleDates?: string
+    week?: string
     selectWeek?: string
     openCalendar?: string
     hour?: string
@@ -110,6 +111,7 @@ customization?: {
 • labels.selectDate - Default input placeholder and label, and single date dialog label
 • labels.selectDateRange - Date range dialog aria-label (accessibility only) - DtPicker only
 • labels.selectMultipleDates - Multiple dates dialog aria-label (accessibility only) - DtPicker only
+• labels.week - Word before a selected week, in the input and in the text of onChange
 • labels.selectWeek - Week dialog aria-label (accessibility only) - DtPicker only
 • labels.openCalendar - Calendar icon button aria-label (accessibility only) - DtPicker only
 • labels.hour - Hour selector aria-label (accessibility only)

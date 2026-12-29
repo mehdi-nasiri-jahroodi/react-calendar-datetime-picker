@@ -216,7 +216,8 @@ export function formatDateForInput(
   showTime = false,
   fromLabel = 'from',
   toLabel = 'to',
-  dateFormat?: string
+  dateFormat?: string,
+  weekLabel = numberSystem === 'persian' ? 'هفته' : 'Week'
 ): string {
   if (!value) return ''
 
@@ -242,7 +243,6 @@ export function formatDateForInput(
     const week = value as Week
     const fromStr = fmt(week.from)
     const toStr = fmt(week.to)
-    const weekLabel = numberSystem === 'persian' ? 'هفته' : 'Week'
     return `${weekLabel}: ${fromStr} - ${toStr}`
   }
 
@@ -270,7 +270,8 @@ export function formatValueToString(
   withTime: boolean,
   dateFormat?: string,
   fromLabel = 'from',
-  toLabel = 'to'
+  toLabel = 'to',
+  weekLabel?: string
 ): string | null {
   if (value === null) {
     return null
@@ -283,7 +284,8 @@ export function formatValueToString(
     withTime,
     fromLabel,
     toLabel,
-    dateFormat
+    dateFormat,
+    weekLabel
   )
 
   return formatted || null

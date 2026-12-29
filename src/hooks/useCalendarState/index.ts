@@ -203,7 +203,8 @@ export function useCalendarState(options: UseCalendarStateOptions) {
         withTime,
         dateFormat,
         fromLabel,
-        toLabel
+        toLabel,
+        translations?.labels?.week
       )
 
       onUserChange?.()

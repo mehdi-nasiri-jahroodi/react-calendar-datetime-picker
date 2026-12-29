@@ -128,6 +128,8 @@ export interface CalendarTranslations {
     selectDateRange?: string
     /** Multiple dates dialog label (accessibility only) - DtPicker only */
     selectMultipleDates?: string
+    /** Word before a selected week, such as "Week: 2026/04/05 - 2026/04/11" */
+    week?: string
     /** Week dialog label (accessibility only) - DtPicker only */
     selectWeek?: string
     /** Calendar icon button label (accessibility only) - DtPicker only */

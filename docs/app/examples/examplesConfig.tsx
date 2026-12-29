@@ -63,6 +63,7 @@ const dari: CalendarTranslations = {
     selectDate: 'انتخاب تاریخ',
     selectDateRange: 'انتخاب بازه تاریخ',
     selectMultipleDates: 'انتخاب چند تاریخ',
+    week: 'هفته',
     selectWeek: 'انتخاب هفته',
     openCalendar: 'باز کردن تقویم',
     hour: 'ساعت',

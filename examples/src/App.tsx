@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import * as library from 'react-calendar-datetime-picker'
-import { DtCalendar, type Day } from 'react-calendar-datetime-picker'
+import { DtCalendar, DtPicker, type Day } from 'react-calendar-datetime-picker'
+import { de, fr } from 'react-calendar-datetime-picker/locales'
 import 'react-calendar-datetime-picker/style.css'
 import './App.css'
 
@@ -259,6 +260,45 @@ function Helpers() {
   ))
 }
 
+const week = { from: day(2026, 4, 5), to: day(2026, 4, 11) }
+
+const weekPickers = [
+  { language: 'English', locale: 'en', expected: 'Week' },
+  { language: 'Persian', locale: 'fa', expected: 'هفته' },
+  { language: 'German', locale: de, expected: 'Woche' },
+  { language: 'French', locale: fr, expected: 'Semaine' }
+] as const
+
+function WeekText() {
+  return (
+    <table className='check-table'>
+      <thead>
+        <tr>
+          <th>Language</th>
+          <th>The input should start with</th>
+          <th>What it shows</th>
+        </tr>
+      </thead>
+      <tbody>
+        {weekPickers.map(({ language, locale, expected }) => (
+          <tr key={language}>
+            <td>{language}</td>
+            <td>{expected}</td>
+            <td>
+              <DtPicker
+                type='week'
+                locale={locale}
+                initValue={week}
+                onChange={() => {}}
+              />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 function App() {
   return (
     <main className='app-main'>
@@ -275,6 +315,13 @@ function App() {
         steps='What each helper function gets and returns. The results are calculated on this page. Some examples use a day that does not exist on purpose, such as 29 February 2027, to show the error.'
       >
         <Helpers />
+      </Example>
+
+      <Example
+        title='3. The word "Week" in the input'
+        steps='Every input has a selected week. The word at the start must be in the language of the calendar.'
+      >
+        <WeekText />
       </Example>
     </main>
   )
