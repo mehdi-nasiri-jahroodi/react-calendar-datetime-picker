@@ -170,8 +170,8 @@ function App() {
       </Example>
 
       <Example
-        title='4. Known bug: the arrow keys after clicking a day of a week'
-        steps='Not fixed yet. Click on Wednesday, 16 December, and then press the down arrow key. The focus should move to Wednesday 23, but it moves to Sunday 20. The keyboard continues from the first day of the week, not from the clicked day.'
+        title='4. The arrow keys after clicking a day of a week'
+        steps='Click on Wednesday, 16 December, and then press the down arrow key. The focus must move to Wednesday 23. Before the fix it moved to Sunday 20, because the keyboard continued from the first day of the week.'
       >
         <WeekKeyboard />
       </Example>

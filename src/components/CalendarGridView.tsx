@@ -257,6 +257,10 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     selectedDate: getSelectedDate(),
     // The first of multiple dates says nothing about the last picked one
     followSelection: type !== 'multi',
+    // A week starts before the clicked day, and the keyboard continues from it
+    isInSelection: (day) =>
+      type === 'week' &&
+      isDaySelected(day, selectedValue, type, calendarSystem),
     autoFocus
   })
 

@@ -112,6 +112,44 @@ describe('keyboard after a mouse click', () => {
   })
 })
 
+describe('keyboard after picking a day of a week', () => {
+  const show = (from: number, to: number) => (
+    <DtCalendar
+      type='week'
+      initValue={{ from: december(from), to: december(to) }}
+    />
+  )
+
+  // December 16, 2026 is a Wednesday
+  it.each([
+    ['ArrowDown', 23],
+    ['ArrowUp', 9],
+    ['ArrowRight', 17],
+    ['ArrowLeft', 15]
+  ])('continues from the clicked day with %s', async (key, expected) => {
+    render(show(6, 12))
+    await click(cell(16))
+    await press(key)
+    expect(cell(expected)).toHaveFocus()
+  })
+
+  it('continues from the day picked with Enter', async () => {
+    render(show(6, 12))
+    await click(cell(16))
+    await press('ArrowDown')
+    await press('Enter')
+    await press('ArrowRight')
+    expect(cell(24)).toHaveFocus()
+  })
+
+  it('starts at the first day of another week from the app', async () => {
+    const { rerender } = render(show(6, 12))
+    rerender(show(20, 26))
+    await wait()
+    expect(cell(20)).toHaveAttribute('tabindex', '0')
+  })
+})
+
 describe('arrow keys with disabled days', () => {
   const setup = async (
     day: Day,
