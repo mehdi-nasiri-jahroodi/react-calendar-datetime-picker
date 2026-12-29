@@ -160,6 +160,11 @@ jobs:
           NEXT_PUBLIC_CLARITY_PROJECT_ID: ${{ secrets.CLARITY_PROJECT_ID }}
         run: pnpm run build:docs
 
+      - name: Build the docs of version 2
+        env:
+          NEXT_PUBLIC_CLARITY_PROJECT_ID: ${{ secrets.CLARITY_PROJECT_ID }}
+        run: pnpm run build:docs:v2
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

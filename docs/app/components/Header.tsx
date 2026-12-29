@@ -215,7 +215,7 @@ export function Header() {
                   >
                     {currentVersion}
                   </button>
-                  {/* Not a page of this app: a finished build in public/v2 */}
+                  {/* Not a page of this app: built by scripts/build-v2-docs.sh */}
                   {!currentVersion.startsWith('2.') && (
                     <a
                       href={`${BASE_PATH}/v2/`}

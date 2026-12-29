@@ -5,9 +5,7 @@ module.exports = {
     './app/**/*.{js,jsx,ts,tsx}',
     './legacy/**/*.{js,jsx,ts,tsx}',
     './Component/**/*.{js,jsx,ts,tsx}',
-    './public/**/*.html',
-    // The built docs of version 2 have their own CSS
-    '!./public/v2/**'
+    './public/**/*.html'
   ],
   theme: {
     extend: {
