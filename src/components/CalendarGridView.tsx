@@ -513,18 +513,8 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                         // The keyboard continues from the clicked day
                         clickedRef.current = { day, displayMonth }
                         syncFocusedDate(day)
-                        // For week type, select the entire week containing this day
-                        if (type === 'week') {
-                          const weekBounds = getWeekBounds(
-                            day,
-                            calendarSystem,
-                            weekStart
-                          )
-                          // Select the first day of the week (the week selection logic will handle the rest)
-                          selectDay(weekBounds.from)
-                        } else {
-                          selectDay(day)
-                        }
+                        // For a week, the state selects all days of its week
+                        selectDay(day)
                       }
                     }
 

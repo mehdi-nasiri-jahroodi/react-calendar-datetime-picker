@@ -87,6 +87,17 @@ describe.each([
       expect(onDateSelect.mock.calls.map(([day]) => day.day)).toEqual([1, 2])
     })
 
+    it('runs onDateSelect with the clicked day of a week', () => {
+      const onDateSelect = vi.fn()
+      setup({
+        type: 'week',
+        initValue: { from: december(6), to: december(12) },
+        onDateSelect
+      } as Partial<Props>)
+      fireEvent.click(cell(16))
+      expect(onDateSelect.mock.calls).toEqual([[december(16)]])
+    })
+
     it('runs the events of the month and year view', () => {
       const onViewChange = vi.fn()
       const onMonthSelect = vi.fn()
