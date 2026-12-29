@@ -1,14 +1,14 @@
 /** Shared by the tests that show the real DtCalendar on December 9, 2026. */
 import type { ComponentProps } from 'react'
 import { afterEach, beforeEach, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, type RenderResult } from '@testing-library/react'
 import { DtCalendar } from '@/components/DtCalendar'
 import type { Day } from '@/types'
 
 export type Props = Partial<ComponentProps<typeof DtCalendar>>
 
 export const december = (day: number): Day => ({ year: 2026, month: 12, day })
-export const setup = (props: Props = {}) =>
+export const setup = (props: Props = {}): RenderResult =>
   render(
     <DtCalendar
       {...({ initValue: december(9), ...props } as ComponentProps<
