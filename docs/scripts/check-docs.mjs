@@ -51,12 +51,13 @@ const server = http.createServer((request, response) => {
 await new Promise((resolve) => server.listen(0, resolve))
 const origin = `http://localhost:${server.address().port}`
 
-// The legacy pages are frozen, and the playground loads code from the internet
+// The legacy pages and the docs of version 2 are frozen, and the playground
+// loads code from the internet
 const pages = fs
   .readdirSync(out, { withFileTypes: true })
   .filter((entry) => fs.existsSync(path.join(out, entry.name, 'index.html')))
   .map((entry) => entry.name)
-  .filter((name) => !['404', 'legacy', 'playground'].includes(name))
+  .filter((name) => !['404', 'legacy', 'playground', 'v2'].includes(name))
 pages.unshift('')
 
 fs.rmSync(examplesDir, { recursive: true, force: true })

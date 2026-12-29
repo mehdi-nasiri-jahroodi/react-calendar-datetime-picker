@@ -1,0 +1,715 @@
+diff --git a/docs/app/api-reference/page.tsx b/docs/app/api-reference/page.tsx
+index a9ec66d..556c837 100644
+--- a/docs/app/api-reference/page.tsx
++++ b/docs/app/api-reference/page.tsx
+@@ -16,7 +16,7 @@ const typeLinks: Record<string, string> = {
+   Week: '/types#week',
+   Time: '/types#time',
+   TimeRange: '/types#timerange',
+-  CalendarLocale: '/types#calendarlocale',
++  CalendarLocale: '/api-reference#calendarlocale',
+   CalendarSystem: '/types#calendarsystem',
+   CalendarType: '/types#calendartype',
+   DateInput: '/types#dateinput',
+@@ -53,13 +53,13 @@ export default function APIReference() {
+         <p>{apiReferenceContent.Components.details[0].content}</p>
+         <PropsTable props={sharedProps} typeLinks={typeLinks} />
+ 
+-        <h3>DtPicker Only</h3>
++        <h3 id='dtpicker'>DtPicker Only</h3>
+         <p>{apiReferenceContent.Components.details[1].content}</p>
+         <PropsTable props={dtPickerOnlyProps} typeLinks={typeLinks} />
+ 
+         {dtCalendarOnlyProps.length > 0 && (
+           <>
+-            <h3>DtCalendar Only</h3>
++            <h3 id='dtcalendar'>DtCalendar Only</h3>
+             <p>{apiReferenceContent.Components.details[2].content}</p>
+             <PropsTable props={dtCalendarOnlyProps} typeLinks={typeLinks} />
+           </>
+diff --git a/docs/app/components/ClientOnly.tsx b/docs/app/components/ClientOnly.tsx
+new file mode 100644
+index 0000000..b7463cd
+--- /dev/null
++++ b/docs/app/components/ClientOnly.tsx
+@@ -0,0 +1,16 @@
++'use client'
++
++import { useEffect, useState, type ReactNode } from 'react'
++
++/**
++ * Render calendars only in the browser. These docs are built once, so a
++ * calendar in the HTML would always show the day of the build as today.
++ */
++export function ClientOnly({ children }: { children: ReactNode }) {
++  const [isMounted, setIsMounted] = useState(false)
++
++  useEffect(() => setIsMounted(true), [])
++
++  // About the height of a calendar, so links to a section stay in place
++  return isMounted ? <>{children}</> : <div style={{ minHeight: 400 }} />
++}
+diff --git a/docs/app/components/ExampleRenderer.tsx b/docs/app/components/ExampleRenderer.tsx
+index 5b86b98..4fbff9e 100644
+--- a/docs/app/components/ExampleRenderer.tsx
++++ b/docs/app/components/ExampleRenderer.tsx
+@@ -1,5 +1,6 @@
+ 'use client'
+ 
++import { ClientOnly } from './ClientOnly'
+ import React, { useState, useRef } from 'react'
+ import { DtPicker, DtCalendar } from 'react-calendar-datetime-picker'
+ import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
+@@ -707,7 +708,9 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
+             </div>
+           )}
+           <div ref={wrapperRef} className={wrapperClass}>
+-            <Component {...componentProps} onChange={typedOnChange} />
++            <ClientOnly>
++              <Component {...componentProps} onChange={typedOnChange} />
++            </ClientOnly>
+           </div>
+           {/* Display errors visually for Invalid Range Value example only */}
+           {isErrorExample &&
+diff --git a/docs/app/components/Header.tsx b/docs/app/components/Header.tsx
+index 43f4e4e..6aae0d0 100644
+--- a/docs/app/components/Header.tsx
++++ b/docs/app/components/Header.tsx
+@@ -12,7 +12,7 @@ import {
+   type SearchResult
+ } from '../data/searchData'
+ import { CURRENT_VERSION } from '../config/version'
+-import { BASE_PATH } from '../config/basePath'
++import { BASE_PATH, MAIN_SITE_PATH } from '../config/basePath'
+ 
+ export function Header() {
+   const [searchQuery, setSearchQuery] = useState('')
+@@ -215,8 +215,8 @@ export function Header() {
+                   >
+                     {currentVersion}
+                   </button>
+-                  <Link
+-                    href='/legacy'
++                  <a
++                    href={`${MAIN_SITE_PATH}/legacy/`}
+                     onClick={(e) => {
+                       e.stopPropagation()
+                       setIsVersionDropdownOpen(false)
+@@ -224,7 +224,7 @@ export function Header() {
+                     className='block w-full text-left px-3 py-3 text-xs text-gray-900 dark:text-white hover:bg-bg-tertiary transition-colors rounded-b-md border-t border-border'
+                   >
+                     1.7.5
+-                  </Link>
++                  </a>
+                 </div>
+               )}
+             </div>
+diff --git a/docs/app/components/LayoutWrapper.tsx b/docs/app/components/LayoutWrapper.tsx
+index 0099171..d406133 100644
+--- a/docs/app/components/LayoutWrapper.tsx
++++ b/docs/app/components/LayoutWrapper.tsx
+@@ -5,6 +5,7 @@ import { useEffect } from 'react'
+ import { Header } from './Header'
+ import { Sidebar } from './Sidebar'
+ import { SearchModal } from './SearchModal'
++import { MAIN_SITE_PATH } from '../config/basePath'
+ import { useSidebar } from '../contexts/SidebarContext'
+ 
+ function MobileMenuButton() {
+@@ -46,6 +47,20 @@ function MobileMenuButton() {
+   )
+ }
+ 
++function OldVersionMessage() {
++  return (
++    <div
++      role='note'
++      className='px-4 py-3 text-center text-sm bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100'
++    >
++      You are reading the docs of version 2.{' '}
++      <a href={`${MAIN_SITE_PATH}/`} className='font-semibold underline'>
++        Go to the current docs
++      </a>
++    </div>
++  )
++}
++
+ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
+   const pathname = usePathname()
+   const isLegacyRoute = pathname?.startsWith('/legacy')
+@@ -99,6 +114,7 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
+             isSidebarOpen && !isLegacyRoute ? 'lg:ml-80' : ''
+           }`}
+         >
++          <OldVersionMessage />
+           {children}
+         </main>
+         {/* Search Modal - Rendered outside header to overlay sidebar */}
+diff --git a/docs/app/components/PropsTable.tsx b/docs/app/components/PropsTable.tsx
+index 3066e00..e4f5c45 100644
+--- a/docs/app/components/PropsTable.tsx
++++ b/docs/app/components/PropsTable.tsx
+@@ -63,6 +63,7 @@ export function PropsTable({ props, typeLinks = {} }: PropsTableProps) {
+           {props.map((prop, index) => (
+             <tr
+               key={prop.name}
++              id={prop.name}
+               className={index % 2 === 0 ? '' : 'bg-bg-tertiary'}
+             >
+               <td className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white'>
+diff --git a/docs/app/components/Sidebar.tsx b/docs/app/components/Sidebar.tsx
+index e60ea81..c0f5c51 100644
+--- a/docs/app/components/Sidebar.tsx
++++ b/docs/app/components/Sidebar.tsx
+@@ -356,7 +356,7 @@ const navigation = [
+   {
+     title: 'ACCESSIBILITY',
+     items: [
+-      { name: 'Keyboard Navigation', href: '/accessibility#keyboard' },
++      { name: 'Keyboard Navigation', href: '/accessibility#keyboard-navigation' },
+       {
+         name: 'ARIA & Screen Readers',
+         href: '/accessibility#aria-support-and-screen-readers'
+diff --git a/docs/app/config/basePath.ts b/docs/app/config/basePath.ts
+index 70da09c..d6159fb 100644
+--- a/docs/app/config/basePath.ts
++++ b/docs/app/config/basePath.ts
+@@ -1,3 +1,6 @@
+ // Base path for GitHub Pages deployment
+ // This matches the basePath in next.config.js
+-export const BASE_PATH = '/react-calendar-datetime-picker'
++export const BASE_PATH = '/react-calendar-datetime-picker/v2'
++
++// The website with the docs of the current version and of version 1
++export const MAIN_SITE_PATH = '/react-calendar-datetime-picker'
+diff --git a/docs/app/customization/customizationConfig.tsx b/docs/app/customization/customizationConfig.tsx
+index 8ab731d..486a133 100644
+--- a/docs/app/customization/customizationConfig.tsx
++++ b/docs/app/customization/customizationConfig.tsx
+@@ -387,7 +387,7 @@ function InputWithIconTrigger({ onChange, ...props }) {
+         title: 'Key Points',
+         items: [
+           '• <strong>Editable Input:</strong> Users can type dates directly in the input field',
+-          '• <strong>Automatic Parsing:</strong> Uses <code><a href="/react-calendar-datetime-picker/utilities/#parseandvalidatedate" class="text-blue-600 dark:text-blue-400 hover:underline">parseAndValidateDate</a></code> to parse and validate date strings in one step',
++          '• <strong>Automatic Parsing:</strong> Uses <code><a href="/react-calendar-datetime-picker/v2/utilities/#parseandvalidatedate" class="text-blue-600 dark:text-blue-400 hover:underline">parseAndValidateDate</a></code> to parse and validate date strings in one step',
+           "• <strong>Date Validation:</strong> Validates dates in three steps: 1) Parses the date string format, 2) Checks if the year is within the calendar's year range (Gregorian: 1900 to current year + 30, Jalali: 1300 to current year + 30), 3) Validates the date structure (month and day validity)",
+           "• <strong>Year Range Validation:</strong> Dates with years outside the calendar's supported range will return an error with code <code>YEAR_OUT_OF_RANGE</code>",
+           '• <strong>Icon Trigger:</strong> Clicking the icon opens the calendar modal',
+@@ -478,9 +478,12 @@ function App() {
+       component: 'DtPicker',
+       props: {},
+       codeOnly: true,
+-      customCode: `import { DtPicker } from 'react-calendar-datetime-picker'
++      customCode: `import { useState } from 'react'
++import { DtPicker } from 'react-calendar-datetime-picker'
+ 
+ function App() {
++  const [date, setDate] = useState(null)
++
+   return (
+     <DtPicker
+       triggerElement={
+@@ -575,7 +578,8 @@ import { Controller } from 'react-hook-form'
+         todayBtn: true
+       },
+       wrapper: 'calendar-container',
+-      customCode: `import { DtPicker } from 'react-calendar-datetime-picker'
++      customCode: `import { useState } from 'react'
++import { DtPicker } from 'react-calendar-datetime-picker'
+ 
+ // Custom navigation icons (for both DtCalendar and DtPicker)
+ const CustomPrevIcon = ({ className }) => (
+diff --git a/docs/app/customization/page.tsx b/docs/app/customization/page.tsx
+index 40ba171..97ee3e6 100644
+--- a/docs/app/customization/page.tsx
++++ b/docs/app/customization/page.tsx
+@@ -1,5 +1,6 @@
+ 'use client'
+ 
++import { ClientOnly } from '../components/ClientOnly'
+ import { useState } from 'react'
+ import { DtCalendar, DtPicker } from '../../../src/components'
+ import type { Day } from 'react-calendar-datetime-picker'
+@@ -326,7 +327,9 @@ export default function Customization() {
+                         </h3>
+                         <div className={config.wrapper || 'calendar-container'}>
+                           {/* TypeScript needs a known prop shape to avoid type errors; cast as any */}
+-                          <Component {...(componentProps as any)} />
++                          <ClientOnly>
++                            <Component {...(componentProps as any)} />
++                          </ClientOnly>
+                         </div>
+                       </div>
+ 
+diff --git a/docs/app/data/searchData.ts b/docs/app/data/searchData.ts
+index 3d70119..9572d36 100644
+--- a/docs/app/data/searchData.ts
++++ b/docs/app/data/searchData.ts
+@@ -178,7 +178,7 @@ const apiItems: SearchItem[] = [
+       id: `type-${type.name}`,
+       title: type.name,
+       description: type.definition,
+-      href: `/types#${anchorId}`,
++      href: `/api-reference#${anchorId}`,
+       category: 'api' as const,
+       tags
+     }
+@@ -217,7 +217,7 @@ const exampleItems: SearchItem[] = [
+     id: 'customization-custom-button-trigger',
+     title: 'Custom Button Trigger',
+     description: 'Calendar modal triggered by a custom styled button',
+-    href: '/customization#custombuttontrigger',
++    href: '/customization#custom-trigger-elements-custombuttontrigger',
+     category: 'example' as const,
+     tags: [
+       'trigger',
+@@ -233,7 +233,7 @@ const exampleItems: SearchItem[] = [
+     title: 'Custom Div with Icon',
+     description:
+       'Calendar triggered by a beautifully styled div element with icon and gradient',
+-    href: '/customization#customdivtrigger',
++    href: '/customization#custom-trigger-elements-customdivtrigger',
+     category: 'example' as const,
+     tags: [
+       'trigger',
+@@ -250,7 +250,7 @@ const exampleItems: SearchItem[] = [
+     title: 'Custom Styled Input',
+     description:
+       'Date picker with custom styled input field using inline styles',
+-    href: '/customization#customstyledinput',
++    href: '/customization#custom-trigger-elements-customstyledinput',
+     category: 'example' as const,
+     tags: [
+       'input',
+@@ -274,7 +274,7 @@ const exampleItems: SearchItem[] = [
+     id: 'customization-light-theme',
+     title: 'Light Theme',
+     description: 'Calendar with light theme (default)',
+-    href: '/customization#lighttheme',
++    href: '/customization#themes-lighttheme',
+     category: 'example' as const,
+     tags: [
+       'theme',
+@@ -289,7 +289,7 @@ const exampleItems: SearchItem[] = [
+     id: 'customization-dark-theme',
+     title: 'Dark Theme',
+     description: 'Calendar with dark theme enabled using the dark prop',
+-    href: '/customization#darktheme',
++    href: '/customization#themes-darktheme',
+     category: 'example' as const,
+     tags: ['theme', 'dark', 'night', 'styling', 'appearance', 'customization']
+   },
+@@ -298,7 +298,7 @@ const exampleItems: SearchItem[] = [
+     title: 'Blue Example',
+     description:
+       'Calendar customized with blue color scheme using CSS variables',
+-    href: '/customization#blue-example',
++    href: '/customization#css-variables-blueexample',
+     category: 'example' as const,
+     tags: [
+       'css',
+@@ -315,7 +315,7 @@ const exampleItems: SearchItem[] = [
+     title: 'Brown Example',
+     description:
+       'Calendar customized with brown color scheme using CSS variables',
+-    href: '/customization#brown-example',
++    href: '/customization#css-variables-brownexample',
+     category: 'example' as const,
+     tags: [
+       'css',
+@@ -332,7 +332,7 @@ const exampleItems: SearchItem[] = [
+     title: 'Smaller Calendar Example',
+     description:
+       'Demonstrates how to create a smaller, more compact calendar using CSS variables',
+-    href: '/customization#smaller-calendar-example',
++    href: '/customization#css-variables-smallercalendarexample',
+     category: 'example' as const,
+     tags: [
+       'css',
+@@ -349,7 +349,7 @@ const exampleItems: SearchItem[] = [
+     title: 'Larger Calendar Example',
+     description:
+       'Shows how to create a larger calendar with bigger elements using CSS variables',
+-    href: '/customization#larger-calendar-example',
++    href: '/customization#css-variables-largercalendarexample',
+     category: 'example' as const,
+     tags: [
+       'css',
+@@ -365,7 +365,7 @@ const exampleItems: SearchItem[] = [
+     id: 'customization-custom-arrow-icons',
+     title: 'Custom Arrow Icons',
+     description: 'Calendar with custom arrow icons for navigation',
+-    href: '/customization#customarrowicons',
++    href: '/customization#icons-labels',
+     category: 'example' as const,
+     tags: ['icons', 'arrows', 'navigation', 'customization', 'styling']
+   },
+@@ -374,7 +374,7 @@ const exampleItems: SearchItem[] = [
+     title: 'French Month and Weekday Names',
+     description:
+       'Calendar with French month and weekday names - example of localization using customization prop',
+-    href: '/customization#custommonthandweekdaynames',
++    href: '/internationalization#locale-frenchcalendar',
+     category: 'example' as const,
+     tags: [
+       'french',
+@@ -391,7 +391,7 @@ const exampleItems: SearchItem[] = [
+     title: 'Spanish Month and Weekday Names',
+     description:
+       'Calendar with Spanish month and weekday names - example of localization using customization prop',
+-    href: '/customization#customnamesspanish',
++    href: '/internationalization#locales',
+     category: 'example' as const,
+     tags: [
+       'spanish',
+@@ -407,7 +407,7 @@ const exampleItems: SearchItem[] = [
+     id: 'customization-custom-preset-labels',
+     title: 'Custom Preset Labels',
+     description: 'Date range picker with custom labels for preset date ranges',
+-    href: '/customization#preset-ranges',
++    href: '/internationalization#preset-ranges',
+     category: 'example' as const,
+     tags: ['preset', 'ranges', 'labels', 'customization', 'date', 'range']
+   }
+diff --git a/docs/app/examples/examplesConfig.tsx b/docs/app/examples/examplesConfig.tsx
+index 0bc107f..f9828ad 100644
+--- a/docs/app/examples/examplesConfig.tsx
++++ b/docs/app/examples/examplesConfig.tsx
+@@ -270,8 +270,7 @@ function App() {
+   return (
+     <DtCalendar
+       calendarSystem={"jalali"}
+-      locale={"fa"}
+-      {/* the default value for the locale with calendarSystem={"jalali"} is fa */}
++      locale={"fa"} // The default for calendarSystem={"jalali"}
+       showWeekend={true}
+       todayBtn={true}
+       onChange={setDate}
+@@ -613,7 +612,8 @@ function App() {
+       },
+       wrapper: 'calendar-container',
+       showConsoleLog: false,
+-      customCode: `import { DtCalendar } from 'react-calendar-datetime-picker'
++      customCode: `import React from 'react'
++import { DtCalendar } from 'react-calendar-datetime-picker'
+ import type { Day } from 'react-calendar-datetime-picker'
+ 
+ function App() {
+@@ -646,7 +646,7 @@ function App() {
+       />
+       {selectedDate && (
+         <p style={{ marginTop: '1rem' }}>
+-          Selected: {selectedDate.toLocaleDateString()}
++          Selected: {selectedDate.year}/{selectedDate.month}/{selectedDate.day}
+         </p>
+       )}
+       {/* 
+@@ -966,12 +966,12 @@ function App() {
+       wrapper: 'calendar-container',
+       showConsoleLog: true,
+       customCode: `import { DtCalendar } from 'react-calendar-datetime-picker'
+-import type { Range, RangeDate } from 'react-calendar-datetime-picker'
++import type { Range } from 'react-calendar-datetime-picker'
+ import React, { useState } from 'react'
+ 
+ function App() {
+   const [range, setRange] = useState<Range | null>(null)
+-  const [jsDateRange, setJsDateRange] = useState<RangeDate | null>(null)
++  const [jsDateRange, setJsDateRange] = useState<{ from: Date | null; to: Date | null } | null>(null)
+   const [formatted, setFormatted] = useState<string | null>(null)
+ 
+   const handleRangeChange = (normalizedValue, jsDate, formattedString) => {
+@@ -1568,7 +1568,8 @@ function App() {
+       },
+       wrapper: 'calendar-container',
+       showConsoleLog: true,
+-      customCode: `import { DtCalendar } from 'react-calendar-datetime-picker'
++      customCode: `import React from 'react'
++import { DtCalendar } from 'react-calendar-datetime-picker'
+ import type { CalendarError } from 'react-calendar-datetime-picker'
+ 
+ function App() {
+@@ -1673,7 +1674,8 @@ function App() {
+       },
+       wrapper: 'picker-container',
+       showConsoleLog: true,
+-      customCode: `import { DtPicker } from 'react-calendar-datetime-picker'
++      customCode: `import React from 'react'
++import { DtPicker } from 'react-calendar-datetime-picker'
+ import type { CalendarError, Day } from 'react-calendar-datetime-picker'
+ 
+ function App() {
+diff --git a/docs/app/getting-started/gettingStartedContent.ts b/docs/app/getting-started/gettingStartedContent.ts
+index 93fb97b..d0a6fe1 100644
+--- a/docs/app/getting-started/gettingStartedContent.ts
++++ b/docs/app/getting-started/gettingStartedContent.ts
+@@ -16,7 +16,7 @@ export const gettingStartedContent = {
+       code: `import React, { useState } from 'react'
+ import { DtPicker } from 'react-calendar-datetime-picker'
+ import type { Day } from 'react-calendar-datetime-picker'
+-import 'react-calendar-datetime-picker/dist/style.css'
++import 'react-calendar-datetime-picker/style.css'
+ 
+ function App() {
+   const [date, setDate] = useState<Day | null>(null)
+@@ -37,7 +37,7 @@ function App() {
+       code: `import React, { useState } from 'react'
+ import { DtCalendar } from 'react-calendar-datetime-picker'
+ import type { Day } from 'react-calendar-datetime-picker'
+-import 'react-calendar-datetime-picker/dist/style.css'
++import 'react-calendar-datetime-picker/style.css'
+ 
+ function App() {
+   const [date, setDate] = useState<Day | null>(null)
+diff --git a/docs/app/installation/installationContent.ts b/docs/app/installation/installationContent.ts
+index 7109643..fe58fbd 100644
+--- a/docs/app/installation/installationContent.ts
++++ b/docs/app/installation/installationContent.ts
+@@ -12,9 +12,9 @@ export const installationContent = {
+     title: 'Package Managers',
+     description: 'Install the package using npm, yarn, or pnpm:',
+     commands: {
+-      npm: 'npm install react-calendar-datetime-picker',
+-      yarn: 'yarn add react-calendar-datetime-picker',
+-      pnpm: 'pnpm add react-calendar-datetime-picker'
++      npm: 'npm install react-calendar-datetime-picker@2',
++      yarn: 'yarn add react-calendar-datetime-picker@2',
++      pnpm: 'pnpm add react-calendar-datetime-picker@2'
+     }
+   },
+ 
+@@ -22,7 +22,7 @@ export const installationContent = {
+     title: 'Import Styles',
+     description:
+       'Import the CSS file to ensure the calendar displays correctly. You can import it in your main entry file or component:',
+-    code: "import 'react-calendar-datetime-picker/dist/style.css'",
++    code: "import 'react-calendar-datetime-picker/style.css'",
+     note: {
+       title: 'Note:',
+       content:
+diff --git a/docs/app/layout.tsx b/docs/app/layout.tsx
+index daa5262..ab40f57 100644
+--- a/docs/app/layout.tsx
++++ b/docs/app/layout.tsx
+@@ -15,6 +15,9 @@ import { BASE_PATH } from './config/basePath'
+ import './globals.css'
+ 
+ export const metadata: Metadata = {
++  metadataBase: new URL('https://mehdi-nasiri-jahroodi.github.io'),
++  // Search engines should show the docs of the current version
++  robots: { index: false },
+   title: {
+     default: 'React Calendar DateTime Picker',
+     template: '%s | React Calendar DateTime Picker'
+@@ -45,9 +48,9 @@ export const metadata: Metadata = {
+     type: 'website',
+     images: [
+       {
+-        url: `${BASE_PATH}/react-datetime-picker.png`,
+-        width: 1200,
+-        height: 630,
++        url: `${BASE_PATH}/image/react-datetime-picker.png`,
++        width: 307,
++        height: 461,
+         alt: 'React Calendar DateTime Picker'
+       }
+     ]
+@@ -57,7 +60,7 @@ export const metadata: Metadata = {
+     title: 'React Calendar DateTime Picker',
+     description:
+       'A modern, fast and small calendar for React with English and Persian (Jalali) support',
+-    images: [`${BASE_PATH}/react-datetime-picker.png`]
++    images: [`${BASE_PATH}/image/react-datetime-picker.png`]
+   },
+   icons: {
+     icon: [
+@@ -80,7 +83,7 @@ export const metadata: Metadata = {
+       }
+     ]
+   },
+-  manifest: '/favicon/site.webmanifest'
++  manifest: `${BASE_PATH}/favicon/site.webmanifest`
+ }
+ 
+ export default function RootLayout({
+diff --git a/docs/app/migration/migrationContent.ts b/docs/app/migration/migrationContent.ts
+index 4f4e821..5de1fd3 100644
+--- a/docs/app/migration/migrationContent.ts
++++ b/docs/app/migration/migrationContent.ts
+@@ -43,7 +43,7 @@ export const migrationContent = {
+     items: [
+       {
+         title: 'Update Package Version',
+-        code: 'npm install react-calendar-datetime-picker@latest'
++        code: 'npm install react-calendar-datetime-picker@2'
+       },
+       {
+         title: 'Check for Breaking Changes',
+diff --git a/docs/app/page.tsx b/docs/app/page.tsx
+index a1acc7b..01f1d75 100644
+--- a/docs/app/page.tsx
++++ b/docs/app/page.tsx
+@@ -1,5 +1,6 @@
+ 'use client'
+ 
++import { ClientOnly } from './components/ClientOnly'
+ import Link from 'next/link'
+ import { useState } from 'react'
+ import { DtCalendar } from 'react-calendar-datetime-picker'
+@@ -189,14 +190,16 @@ export default function Home() {
+               A simple calendar component with light theme and English locale
+             </p>
+             <div className='calendar-container mb-4'>
+-              <DtCalendar
+-                initValue={lightDate}
+-                onChange={setLightDate}
+-                calendarSystem='gregorian'
+-                dark={false}
+-                showWeekend={true}
+-                todayBtn={true}
+-              />
++              <ClientOnly>
++                <DtCalendar
++                  initValue={lightDate}
++                  onChange={setLightDate}
++                  calendarSystem='gregorian'
++                  dark={false}
++                  showWeekend={true}
++                  todayBtn={true}
++                />
++              </ClientOnly>
+             </div>
+           </div>
+ 
+@@ -209,15 +212,17 @@ export default function Home() {
+               A calendar component with dark theme and Persian (Jalali) locale
+             </p>
+             <div className='calendar-container mb-4'>
+-              <DtCalendar
+-                initValue={darkDate}
+-                onChange={setDarkDate}
+-                dark={true}
+-                calendarSystem='jalali'
+-                locale='fa'
+-                showWeekend={true}
+-                todayBtn={true}
+-              />
++              <ClientOnly>
++                <DtCalendar
++                  initValue={darkDate}
++                  onChange={setDarkDate}
++                  dark={true}
++                  calendarSystem='jalali'
++                  locale='fa'
++                  showWeekend={true}
++                  todayBtn={true}
++                />
++              </ClientOnly>
+             </div>
+           </div>
+         </div>
+diff --git a/docs/app/types/typesContent.ts b/docs/app/types/typesContent.ts
+index 0a5a077..6732e8c 100644
+--- a/docs/app/types/typesContent.ts
++++ b/docs/app/types/typesContent.ts
+@@ -428,7 +428,7 @@ const presetRanges: PresetRangesConfig = {
+ <DtCalendar type="range" presetRanges={presetRanges} />`,
+       note: "Preset ranges are only available when `type='range'`. To customize the labels of preset range buttons, see the",
+       link: {
+-        href: '/customization#preset-ranges',
++        href: '/internationalization#preset-ranges',
+         text: 'Customization'
+       },
+       linkSuffix: 'documentation.'
+@@ -466,7 +466,8 @@ const presetRanges: PresetRangesConfig = {
+     title: 'Type Safety',
+     description:
+       "The library is fully typed with TypeScript, so you'll get type checking and autocomplete support:",
+-    code: `import { DtPicker } from 'react-calendar-datetime-picker'
++    code: `import { useState } from 'react'
++import { DtPicker } from 'react-calendar-datetime-picker'
+ import type { Day } from 'react-calendar-datetime-picker'
+ 
+ function App() {
+diff --git a/docs/app/utilities/page.tsx b/docs/app/utilities/page.tsx
+index 6939edf..d245445 100644
+--- a/docs/app/utilities/page.tsx
++++ b/docs/app/utilities/page.tsx
+@@ -1,5 +1,6 @@
+ 'use client'
+ 
++import { ClientOnly } from '../components/ClientOnly'
+ import { useState } from 'react'
+ import { DtCalendar } from '../../../src/components/DtCalendar'
+ import { CodeBlock, InfoBox, SectionHeader } from '../components'
+@@ -42,7 +43,7 @@ const typeLinks: Record<string, string> = {
+   Week: '/types#week',
+   Time: '/types#time',
+   TimeRange: '/types#timerange',
+-  CalendarLocale: '/types#calendarlocale',
++  CalendarLocale: '/api-reference#calendarlocale',
+   CalendarType: '/types#calendartype',
+   DateInput: '/types#dateinput'
+ }
+@@ -176,13 +177,15 @@ export default function Utilities() {
+             <h3 className='text-lg font-semibold text-gray-900 dark:text-white mb-4'>
+               {content.interactiveDemo.selectDateTitle}
+             </h3>
+-            <DtCalendar
+-              dark={true}
+-              initValue={selectedDate}
+-              onChange={(date) => setSelectedDate(date)}
+-              showWeekend={true}
+-              todayBtn={true}
+-            />
++            <ClientOnly>
++              <DtCalendar
++                dark={true}
++                initValue={selectedDate}
++                onChange={(date) => setSelectedDate(date)}
++                showWeekend={true}
++                todayBtn={true}
++              />
++            </ClientOnly>
+           </div>
+           <div>
+             <h3 className='text-lg font-semibold text-gray-900 dark:text-white mb-4'>
+diff --git a/docs/app/utilities/utilitiesContent.ts b/docs/app/utilities/utilitiesContent.ts
+index 5d78b74..e46b1ba 100644
+--- a/docs/app/utilities/utilitiesContent.ts
++++ b/docs/app/utilities/utilitiesContent.ts
+@@ -351,7 +351,7 @@ export const utilitiesContent = {
+       description: 'Common patterns and real-world usage examples.',
+       dateRangeValidation: {
+         title: 'Date Range Validation',
+-        code: `import { isBefore, isAfter, addDays } from 'react-calendar-datetime-picker'
++        code: `import { isBefore, isAfter, addDays, getToday } from 'react-calendar-datetime-picker'
+ 
+ function validateBookingDates(checkIn, checkOut) {
+   const today = getToday('gregorian')
+diff --git a/docs/next.config.js b/docs/next.config.js
+index eb80414..d67262f 100644
+--- a/docs/next.config.js
++++ b/docs/next.config.js
+@@ -6,7 +6,7 @@ const isProd = process.env.NODE_ENV === 'production'
+ const nextConfig = {
+   // Static export for GitHub Pages
+   output: 'export',
+-  basePath: '/react-calendar-datetime-picker',
++  basePath: '/react-calendar-datetime-picker/v2',
+   trailingSlash: true,
+   // Disable server-side image optimization (Required for static export)
+   images: {
+diff --git a/docs/public/favicon/site.webmanifest b/docs/public/favicon/site.webmanifest
+index ed23988..985ed95 100644
+--- a/docs/public/favicon/site.webmanifest
++++ b/docs/public/favicon/site.webmanifest
+@@ -3,7 +3,7 @@
+   "short_name": "Calendar Picker",
+   "icons": [
+     {
+-      "src": "/favicon/android-chrome-96x96.png",
++      "src": "android-chrome-96x96.png",
+       "sizes": "96x96",
+       "type": "image/png"
+     }

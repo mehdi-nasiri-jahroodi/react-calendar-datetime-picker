@@ -215,6 +215,15 @@ export function Header() {
                   >
                     {currentVersion}
                   </button>
+                  {/* Not a page of this app: a finished build in public/v2 */}
+                  {!currentVersion.startsWith('2.') && (
+                    <a
+                      href={`${BASE_PATH}/v2/`}
+                      className='block w-full text-left px-3 py-3 text-xs text-gray-900 dark:text-white hover:bg-bg-tertiary transition-colors border-t border-border'
+                    >
+                      2.0.0
+                    </a>
+                  )}
                   <Link
                     href='/legacy'
                     onClick={(e) => {

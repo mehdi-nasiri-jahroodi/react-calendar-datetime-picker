@@ -5,3 +5,5 @@ coverage
 package-lock.json
 yarn.lock
 pnpm-lock.yaml
+# The built docs of version 2
+docs/public/v2

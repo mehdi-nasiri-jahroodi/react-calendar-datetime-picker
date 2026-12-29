@@ -7,3 +7,5 @@
 *.scss text eol=lf
 *.css text eol=lf
 *.md text eol=lf
+# The built docs of version 2, see docs-dev/VERSION_2_DOCS.md
+docs/public/v2/** -text linguist-generated

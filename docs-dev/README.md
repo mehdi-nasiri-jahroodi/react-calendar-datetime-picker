@@ -10,6 +10,7 @@ This directory contains documentation for developers working on the library.
 - **[MDX_EVALUATION.md](./MDX_EVALUATION.md)** - Proposal for writing website docs in MDX (not implemented)
 - **[MONOREPO.md](./MONOREPO.md)** - Monorepo structure and setup
 - **[VERSIONING.md](./VERSIONING.md)** - Version management guide
+- **[VERSION_2_DOCS.md](./VERSION_2_DOCS.md)** - How the version 2 docs at `/v2/` were built
 
 ## 🔗 Quick Links
 
