@@ -41,6 +41,10 @@ jobs:
       - name: Build docs
         run: pnpm run build:docs
 
+      # Finds problems with this old build before a deploy
+      - name: Build the docs of version 2
+        run: pnpm run build:docs:v2
+
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 

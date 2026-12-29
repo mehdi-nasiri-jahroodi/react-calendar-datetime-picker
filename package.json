@@ -90,6 +90,7 @@
     "dev:docs:fresh": "pnpm run clean && pnpm run build && cd docs && rm -rf node_modules/react-calendar-datetime-picker && pnpm install && pnpm dev",
     "dev:docs:watch": "concurrently -n build,docs -c yellow,green \"pnpm run build:watch\" \"cd docs && pnpm dev\"",
     "build:docs": "cd docs && pnpm build",
+    "build:docs:v2": "bash docs/scripts/build-v2-docs.sh",
     "check:docs": "node docs/scripts/check-docs.mjs",
     "start:docs": "cd docs && pnpm start",
     "test": "vitest run",
