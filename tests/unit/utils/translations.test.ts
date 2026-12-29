@@ -105,6 +105,27 @@ describe.each(languages)('%s', (language, locale, translations) => {
   )
 })
 
+it.each([
+  ['en', enTranslations, 'AM', 'PM', 'From', 'To'],
+  ['fa', faTranslations, 'ق.ظ', 'ب.ظ', 'از', 'تا'],
+  ['de', de, 'AM', 'PM', 'Von', 'Bis'],
+  ['es', es, 'AM', 'PM', 'Desde', 'Hasta'],
+  ['fr', fr, 'AM', 'PM', 'De', 'À'],
+  ['ko', ko, '오전', '오후', '시작', '종료']
+] as const)(
+  '%s has its words for the time and for a range',
+  (_language, { labels }, am, pm, from, to) => {
+    expect(labels).toMatchObject({
+      am,
+      pm,
+      from,
+      to,
+      timeFrom: from,
+      timeTo: to
+    })
+  }
+)
+
 describe('getTranslations', () => {
   it('returns English by default', () => {
     expect(getTranslations()).toBe(enTranslations)

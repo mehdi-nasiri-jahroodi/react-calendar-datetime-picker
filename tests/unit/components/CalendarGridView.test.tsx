@@ -1,43 +1,23 @@
-/**
- * The day, month and year views, with the real components. December 1, 2026 is
- * a Tuesday, and 1 Azar 1405 is Sunday, November 22, 2026.
+/** The days of the calendar, their weekdays and the time, with the real
+ * components. December 1, 2026 is a Tuesday, and 1 Azar 1405 is Sunday,
+ * November 22, 2026.
  */
-import type { ComponentProps } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { DtCalendar } from '@/components/DtCalendar'
 import type { Day } from '@/types'
+import {
+  cell,
+  december,
+  ids,
+  mockToday,
+  names,
+  range,
+  setup,
+  type Props
+} from './calendar-helpers'
 
-type Props = Partial<ComponentProps<typeof DtCalendar>>
-
-const december = (day: number): Day => ({ year: 2026, month: 12, day })
-const setup = (props: Props = {}) =>
-  render(
-    <DtCalendar
-      {...({ initValue: december(9), ...props } as ComponentProps<
-        typeof DtCalendar
-      >)}
-    />
-  )
-const cell = (day: number, month = 12, year = 2026) =>
-  document.getElementById(`day-${year}-${month}-${day}`)!
-const button = (name: string) => screen.getByRole('button', { name })
-const names = (role: string) =>
-  screen.getAllByRole(role).map((element) => element.getAttribute('aria-label'))
-const ids = (selector: string) =>
-  Array.from(document.querySelectorAll(selector), ({ id }) => id)
-const range = (from: number, to: number) =>
-  Array.from({ length: to - from + 1 }, (_, i) => from + i)
-
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'] })
-  vi.setSystemTime(new Date(2026, 11, 9, 12))
-  // jsdom has no layout, so it can't scroll the list of years
-  Element.prototype.scrollTo = () => {}
-})
-afterEach(() => {
-  vi.useRealTimers()
-})
+mockToday()
 
 describe('the days of a month', () => {
   it('fill whole weeks in the Gregorian calendar', () => {
@@ -95,6 +75,13 @@ describe('the days of a month', () => {
     // A day is not repeated in the month before or after it
     expect(document.querySelectorAll('#day-2027-1-1')).toHaveLength(1)
     expect(ids('button[role=gridcell]')).toHaveLength(31 + 31 + 28)
+  })
+
+  it('have the class of customization', () => {
+    setup({ customization: { classes: { days: 'my-days' } } })
+    expect(screen.getByRole('grid', { name: 'December 2026' })).toHaveClass(
+      'my-days'
+    )
   })
 })
 
@@ -236,119 +223,37 @@ describe('type week', () => {
   })
 })
 
-describe('the header', () => {
-  it('goes to the month and year before and after', () => {
-    setup()
-    fireEvent.click(button('next'))
-    expect(names('grid')).toEqual(['January 2027'])
-    fireEvent.click(button('previous'))
-    fireEvent.click(button('previous'))
-    expect(names('grid')).toEqual(['November 2026'])
-  })
-
-  it('goes past the last month of a Jalali year', () => {
-    setup({
-      calendarSystem: 'jalali',
-      initValue: { year: 1405, month: 12, day: 1 }
-    })
-    fireEvent.click(button('بعدی'))
-    expect(names('grid')).toEqual(['فروردین ۱۴۰۶'])
-  })
-})
-
-describe('the month view', () => {
-  it('shows a month after it is picked', () => {
-    setup()
-    fireEvent.click(button('December'))
-    expect(names('grid')).toEqual(['Select month'])
-    expect(names('gridcell')).toHaveLength(12)
-    expect(
-      screen.getByRole('gridcell', { selected: true })
-    ).toHaveAccessibleName('December')
-
-    fireEvent.click(screen.getByRole('gridcell', { name: 'March' }))
-    expect(names('grid')).toEqual(['March 2026'])
-  })
-
-  it('goes back to the days, or on to the years', () => {
-    setup()
-    fireEvent.click(button('December'))
-    fireEvent.click(button('previous'))
-    expect(names('grid')).toEqual(['December 2026'])
-
-    fireEvent.click(button('December'))
-    fireEvent.click(button('next'))
-    expect(names('grid')).toEqual(['Select year'])
-  })
-
-  it('numbers the Jalali months', () => {
-    setup({
-      calendarSystem: 'jalali',
-      initValue: { year: 1405, month: 9, day: 1 }
-    })
-    fireEvent.click(button('آذر'))
-    const months = screen.getAllByRole('gridcell')
-    expect(months[0]).toHaveTextContent('۱. فروردین')
-    expect(months[11]).toHaveTextContent('۱۲. اسفند')
-    expect(document.querySelector('.calendar-core')).toHaveAttribute(
-      'dir',
-      'rtl'
+describe('disabled days', () => {
+  const enabled = () =>
+    ids(
+      '[role=gridcell]:not(.calendar-day-other-month):not([aria-disabled=true])'
     )
-  })
-})
-
-describe('the year view', () => {
-  it('shows the months after a year is picked, and keeps the month', () => {
-    setup()
-    fireEvent.click(button('2026'))
-    expect(names('grid')).toEqual(['Select year'])
-    expect(
-      screen.getByRole('gridcell', { selected: true })
-    ).toHaveAccessibleName('2026')
-
-    fireEvent.click(screen.getByRole('gridcell', { name: '2020' }))
-    expect(names('grid')).toEqual(['Select month'])
-    expect(
-      screen.getByRole('gridcell', { selected: true })
-    ).toHaveAccessibleName('December')
-    fireEvent.click(screen.getByRole('gridcell', { name: 'February' }))
-    // A leap year
-    expect(names('grid')).toEqual(['February 2020'])
-    expect(cell(29, 2, 2020)).toBeInTheDocument()
-  })
-
-  it('goes back to the months', () => {
-    setup()
-    fireEvent.click(button('2026'))
-    fireEvent.click(button('previous'))
-    expect(names('grid')).toEqual(['Select month'])
-  })
-
-  it('shows Jalali years in Persian', () => {
-    setup({
-      calendarSystem: 'jalali',
-      initValue: { year: 1405, month: 9, day: 1 }
-    })
-    fireEvent.click(button('۱۴۰۵'))
-    fireEvent.click(screen.getByRole('gridcell', { name: '۱۴۰۳' }))
-    fireEvent.click(screen.getByRole('gridcell', { name: 'اسفند' }))
-    // A leap year
-    expect(cell(30, 12, 1403)).toBeInTheDocument()
-  })
 
   it.each([
-    [undefined, 'calendar-years-grid'],
-    ['grid', 'calendar-years-grid'],
-    ['list', 'calendar-years-list']
-  ] as const)('with yearListStyle %s has %s', (yearListStyle, className) => {
-    setup({ yearListStyle })
-    fireEvent.click(button('2026'))
-    const { classList } = screen.getByRole('grid')
-    expect(
-      ['calendar-years-grid', 'calendar-years-list'].filter((name) =>
-        classList.contains(name)
-      )
-    ).toEqual([className])
+    [
+      'before minDate and after maxDate',
+      { minDate: december(10), maxDate: december(20) },
+      range(10, 20)
+    ],
+    [
+      'of isDateDisabled',
+      { isDateDisabled: ({ day }: Day) => day % 2 === 0 },
+      range(1, 31).filter((day) => day % 2 === 1)
+    ]
+  ])('are the days %s, and can not be clicked', (_name, constraints, days) => {
+    const onChange = vi.fn()
+    const onDateSelect = vi.fn()
+    setup({ initValue: null, constraints, onChange, onDateSelect })
+    expect(enabled()).toEqual(days.map((day) => `day-2026-12-${day}`))
+
+    fireEvent.click(cell(8))
+    fireEvent.click(cell(22))
+    expect(onChange).not.toHaveBeenCalled()
+    expect(onDateSelect).not.toHaveBeenCalled()
+
+    fireEvent.click(cell(11))
+    expect(onDateSelect.mock.calls).toEqual([[december(11)]])
+    expect(onChange).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -383,45 +288,6 @@ describe('calendarSystem', () => {
   })
 })
 
-describe('customization', () => {
-  it('adds the classes to the parts of the calendar', () => {
-    setup({
-      customization: {
-        classes: {
-          header: 'my-header',
-          days: 'my-days',
-          months: 'my-months',
-          years: 'my-years'
-        }
-      }
-    })
-    expect(document.querySelector('.my-header')).toContainElement(
-      button('next')
-    )
-    expect(screen.getByRole('grid', { name: 'December 2026' })).toHaveClass(
-      'my-days'
-    )
-    fireEvent.click(button('December'))
-    expect(screen.getByRole('grid', { name: 'Select month' })).toHaveClass(
-      'my-months'
-    )
-    fireEvent.click(button('2026'))
-    expect(screen.getByRole('grid', { name: 'Select year' })).toHaveClass(
-      'my-years'
-    )
-  })
-
-  it('shows the icons in the right buttons', () => {
-    setup({
-      customization: {
-        icons: { next: () => <i>Forward</i>, previous: () => <i>Back</i> }
-      }
-    })
-    expect(screen.getByTitle('next')).toHaveTextContent('Forward')
-    expect(screen.getByTitle('previous')).toHaveTextContent('Back')
-  })
-})
-
 describe('withTime', () => {
   const initValue = { ...december(9), hour: 14, minute: 5 }
   const select = (name: string) => screen.getByRole('combobox', { name })
@@ -438,7 +304,7 @@ describe('withTime', () => {
     }
   )
 
-  it.each(['YYYY-MM-DD hh:mm A', 'DD/MM/YYYY hh:mm a'])(
+  it.each(['YYYY-MM-DD hh:mm A', 'DD/MM/YYYY hh:mm a', 'HH:mm hh:mm A'])(
     'uses 12 hours with dateFormat %s',
     (dateFormat) => {
       setup({ withTime: true, dateFormat, initValue })
