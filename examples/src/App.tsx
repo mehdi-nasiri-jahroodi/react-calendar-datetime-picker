@@ -72,6 +72,30 @@ function WeekCalendar(props: { constraints?: CalendarConstraintsInput }) {
   )
 }
 
+/** Shows which day has the focus, from its id such as day-2026-12-16 */
+function WeekKeyboard() {
+  const [focused, setFocused] = useState<Day | null>(null)
+
+  return (
+    <div
+      onFocus={({ target }) => {
+        const [name, year, month, number] = target.id.split('-')
+        setFocused(name === 'day' ? day(+year, +month, +number) : null)
+      }}
+    >
+      <DtCalendar type='week' initValue={firstWeek} onChange={() => {}} />
+      <table className='check-table'>
+        <tbody>
+          <tr>
+            <th>The focused day</th>
+            <td data-testid='focused'>{toText(focused)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 // The expected years are counted by hand
 const differences: [Day, Day, number, string][] = [
   [day(2026, 5, 10), day(2000, 5, 10), 26, 'An age, on the birthday'],
@@ -143,6 +167,13 @@ function App() {
         steps='The number of full years from date2 to date1. It is negative when date1 is the earlier date.'
       >
         <YearDifferences />
+      </Example>
+
+      <Example
+        title='4. Known bug: the arrow keys after clicking a day of a week'
+        steps='Not fixed yet. Click on Wednesday, 16 December, and then press the down arrow key. The focus should move to Wednesday 23, but it moves to Sunday 20. The keyboard continues from the first day of the week, not from the clicked day.'
+      >
+        <WeekKeyboard />
       </Example>
     </main>
   )
