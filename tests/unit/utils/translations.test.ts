@@ -1,18 +1,20 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import {
   getTranslations,
   mergeTranslations,
   getMonthNamesByCalendarSystem,
   enTranslations,
   faTranslations,
-  deTranslations,
-  esTranslations,
-  frTranslations,
-  koTranslations,
   gregorianPersianMonths,
   jalaliEnglishMonths
 } from '@/utils/translations'
-import type { CalendarTranslations, CalendarLocale } from '@/types'
+import {
+  de as deTranslations,
+  es as esTranslations,
+  fr as frTranslations,
+  ko as koTranslations
+} from '@/locales'
+import type { CalendarTranslations, CalendarUILocale } from '@/types'
 
 describe('translations utils', () => {
   describe('CalendarTranslations interface structure', () => {
@@ -159,14 +161,29 @@ describe('translations utils', () => {
     it('should return correct translations for each locale', () => {
       expect(getTranslations('en')).toEqual(enTranslations)
       expect(getTranslations('fa')).toEqual(faTranslations)
-      expect(getTranslations('de')).toEqual(deTranslations)
-      expect(getTranslations('es')).toEqual(esTranslations)
-      expect(getTranslations('fr')).toEqual(frTranslations)
+      expect(getTranslations(deTranslations)).toEqual(deTranslations)
+      expect(getTranslations(esTranslations)).toEqual(esTranslations)
+      expect(getTranslations(frTranslations)).toEqual(frTranslations)
     })
 
     it('should fallback to English for unknown locales', () => {
-      const translations = getTranslations('unknown' as CalendarLocale)
-      expect(translations).toEqual(enTranslations)
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      // JavaScript users can still pass a language that is not built in
+      const german = 'de' as unknown as CalendarUILocale
+      expect(getTranslations(german)).toEqual(enTranslations)
+      expect(getTranslations(german)).toEqual(enTranslations)
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn.mock.calls[0][0]).toContain('locale="de" is not built in')
+      expect(warn.mock.calls[0][0]).toContain('import { de }')
+
+      getTranslations('ko' as unknown as CalendarUILocale)
+      expect(warn.mock.lastCall![0]).toContain('import { ko }')
+      expect(warn.mock.lastCall![0]).toContain('locale={ko}')
+
+      getTranslations('it' as unknown as CalendarUILocale)
+      expect(warn.mock.lastCall![0]).toContain('an object with your own texts')
+      expect(warn.mock.lastCall![0]).not.toContain('import {')
+      warn.mockRestore()
     })
 
     it('should return translations with correct structure', () => {
@@ -648,7 +665,7 @@ describe('translations utils', () => {
         const resultFr = mergeTranslations(
           frTranslations,
           undefined,
-          'fr',
+          frTranslations,
           'gregorian'
         )
         expect(resultFr.weekdays).toEqual(frTranslations.weekdays)
@@ -666,7 +683,7 @@ describe('translations utils', () => {
         const resultDe = mergeTranslations(
           deTranslations,
           undefined,
-          'de',
+          deTranslations,
           'gregorian'
         )
         expect(resultDe.weekdays).toEqual(deTranslations.weekdays)
@@ -684,7 +701,7 @@ describe('translations utils', () => {
         const resultEs = mergeTranslations(
           esTranslations,
           undefined,
-          'es',
+          esTranslations,
           'gregorian'
         )
         expect(resultEs.weekdays).toEqual(esTranslations.weekdays)
@@ -731,9 +748,18 @@ describe('translations utils', () => {
       })
 
       it('should return localized Gregorian months for gregorian calendar with other locales', () => {
-        const monthsDe = getMonthNamesByCalendarSystem('gregorian', 'de')
-        const monthsEs = getMonthNamesByCalendarSystem('gregorian', 'es')
-        const monthsFr = getMonthNamesByCalendarSystem('gregorian', 'fr')
+        const monthsDe = getMonthNamesByCalendarSystem(
+          'gregorian',
+          deTranslations
+        )
+        const monthsEs = getMonthNamesByCalendarSystem(
+          'gregorian',
+          esTranslations
+        )
+        const monthsFr = getMonthNamesByCalendarSystem(
+          'gregorian',
+          frTranslations
+        )
 
         expect(monthsDe).toEqual(deTranslations.months)
         expect(monthsEs).toEqual(esTranslations.months)
@@ -826,7 +852,7 @@ describe('translations utils', () => {
         const resultFr = mergeTranslations(
           frTranslations,
           undefined,
-          'fr',
+          frTranslations,
           'gregorian'
         )
         expect(resultFr.direction).toBe('ltr')
@@ -864,7 +890,7 @@ describe('translations utils', () => {
         const resultFr = mergeTranslations(
           frTranslations,
           undefined,
-          'fr',
+          frTranslations,
           'gregorian'
         )
         expect(resultFr.labels.today).toBe(frTranslations.labels.today)
@@ -874,7 +900,7 @@ describe('translations utils', () => {
         const resultDe = mergeTranslations(
           deTranslations,
           undefined,
-          'de',
+          deTranslations,
           'gregorian'
         )
         expect(resultDe.labels.today).toBe(deTranslations.labels.today)
@@ -916,7 +942,7 @@ describe('translations utils', () => {
         const resultFr = mergeTranslations(
           frTranslations,
           undefined,
-          'fr',
+          frTranslations,
           'gregorian'
         )
         expect(resultFr.presetRanges.yesterday).toBe(
@@ -964,8 +990,8 @@ describe('translations utils', () => {
         ['es', esTranslations],
         ['fr', frTranslations],
         ['ko', koTranslations]
-      ])('should use the %s translations for Jalali calendar', (locale, t) => {
-        const result = mergeTranslations(t, undefined, locale, 'jalali')
+      ])('should use the %s translations for Jalali calendar', (_name, t) => {
+        const result = mergeTranslations(t, undefined, t, 'jalali')
 
         expect(result).toEqual({ ...t, months: jalaliEnglishMonths })
         expect(result.direction).toBe('ltr')

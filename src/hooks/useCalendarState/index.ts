@@ -25,7 +25,6 @@ import {
 } from '../../utils/normalize'
 import { getToday, convertToJsDate } from '../../utils/date-conversion'
 import { formatValueToString } from '../../utils/formatting'
-import { getNumberSystem } from '../../utils/translations'
 import type { CalendarState, CalendarAction, ReducerContext } from './types'
 import { calendarReducer } from './reducers'
 import { createActions } from './actions'
@@ -190,7 +189,7 @@ export function useCalendarState(options: UseCalendarStateOptions) {
 
       // Determine number system from locale or translations
       const numberSystem =
-        translations?.numbers || (locale ? getNumberSystem(locale) : 'latin')
+        translations?.numbers || (locale === 'fa' ? 'persian' : 'latin')
 
       // Get from/to labels from translations
       const fromLabel = translations?.labels?.from || 'from'

@@ -33,10 +33,15 @@ export default defineConfig({
   },
   build: {
     lib: {
-      entry: path.resolve(__dirname, 'src/index.ts'),
+      entry: {
+        index: path.resolve(__dirname, 'src/index.ts'),
+        // Optional parts, so apps that don't use them don't download them
+        addons: path.resolve(__dirname, 'src/addons.ts'),
+        locales: path.resolve(__dirname, 'src/locales.ts')
+      },
       name: 'ReactCalendarDateTimePicker',
       formats: ['es', 'cjs'],
-      fileName: (format) => (format === 'es' ? 'index.mjs' : 'index.cjs')
+      fileName: (format, entry) => `${entry}.${format === 'es' ? 'mjs' : 'cjs'}`
     },
     rollupOptions: {
       // 1. OPTIMIZATION: Don't bundle peer dependencies!
@@ -52,10 +57,13 @@ export default defineConfig({
         // own file, because marking everything would stop server code from calling
         // the date utilities.
         manualChunks: (id) => {
+          const addon = /[\\/]src[\\/]addons[\\/]([^\\/]+)[\\/]/.exec(id)
+          if (addon) return `client-${addon[1]}`
           if (/[\\/]src[\\/](components|hooks)[\\/]/.test(id)) return 'client'
           if (/[\\/]src[\\/]utils[\\/]/.test(id)) return 'utils'
         },
-        banner: (chunk) => (chunk.name === 'client' ? "'use client';" : ''),
+        banner: (chunk) =>
+          chunk.name.startsWith('client') ? "'use client';" : '',
         // 2. OPTIMIZATION: Keep CSS name predictable
         assetFileNames: (assetInfo) => {
           if (assetInfo.name && assetInfo.name.endsWith('.css')) {

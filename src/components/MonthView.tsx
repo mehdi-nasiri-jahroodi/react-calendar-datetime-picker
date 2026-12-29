@@ -5,7 +5,7 @@
 
 import React, { useRef } from 'react'
 import type { Day, CalendarLocale, CalendarTranslations } from '../types'
-import type { CalendarCustomization } from '../types/calendar'
+import type { CalendarCustomization, CalendarUILocale } from '../types/calendar'
 import { formatNumber } from '../utils/formatting'
 import { CalendarHeader } from './CalendarHeader'
 import { useFocusCurrentItem } from '../hooks'
@@ -16,7 +16,7 @@ export interface MonthViewProps {
   /** Calendar system */
   calendarSystem: CalendarLocale
   /** Locale for internationalization */
-  locale: string
+  locale: CalendarUILocale
   /** Translation object */
   translations: CalendarTranslations
   /** Customization options */

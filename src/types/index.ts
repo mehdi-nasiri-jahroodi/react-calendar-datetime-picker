@@ -72,7 +72,7 @@ export interface Week {
  */
 export type CalendarListStyle = 'grid' | 'list'
 
-export type { TimePickerStyle } from './calendar'
+export type { TimeColumn, TimePickerProps } from './calendar'
 
 // Re-export calendar types
 export type {

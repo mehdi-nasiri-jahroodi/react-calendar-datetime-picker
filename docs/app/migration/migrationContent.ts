@@ -54,7 +54,7 @@ export const migrationContent = {
         href: '/api-reference#onError'
       },
       {
-        text: 'Many more functions to compare, change and convert dates. Version 1 only had `convertToFa` and `convertToEn`, which are removed after 2.0.0. See "From 2.0.0" below.',
+        text: 'Many more functions to compare, change and convert dates. Version 1 only had `convertToFa` and `convertToEn`, which are removed in version 3. See "From 2.0.0" below.',
         href: '/utilities'
       }
     ]
@@ -171,8 +171,10 @@ import 'react-calendar-datetime-picker/style.css'`,
 
   after200: {
     title: 'From 2.0.0',
-    intro: 'These changes come with the first release after 2.0.0.',
+    intro: 'These changes come with version 3.',
     changes: [
+      'German, Spanish, French and Korean are not built in anymore. Instead of `locale="de"`, use `locale={de}` with `import { de } from "react-calendar-datetime-picker/locales"`. English and Persian do not change.',
+      'The type `CalendarUILocale` is not only strings anymore: it is `"en"`, `"fa"` or an object. If your app stores a language code such as `"de"`, find the language with your own object, such as `const languages = { en: "en", fa: "fa", de, fr } as const`, and use `locale={languages[code]}`. `Record<CalendarUILocale, ...>` does not work anymore, so use your own type for the codes.',
       '`convertToJalali` and `convertToGregorian` are removed. Use `gregorianToJalali` and `jalaliToGregorian`, which do exactly the same.',
       '`convertToFa` and `convertToEn` are removed. Use `dayToString(gregorianToJalali(date))` and `dayToString(jalaliToGregorian(date))`. `dayToString` also takes the divider, such as `"-"`.',
       'The JavaScript dates in `onChange` are in local time. If you read them with `toISOString()` or `getUTCDate()`, use the `Day` object or `getDate()` instead.',
@@ -181,7 +183,7 @@ import 'react-calendar-datetime-picker/style.css'`,
       '`isRequired` now stops a form from being submitted without a date.',
       '`autoClose` is off by default when you use `withTime`.',
       'A week that contains a disabled day cannot be selected.',
-      'The language of a Jalali calendar follows `locale`. For example, `locale="de"` no longer shows Persian text.',
+      'The language of a Jalali calendar follows `locale`. For example, a Jalali calendar in German no longer shows Persian text.',
       'The `dark` prop also changes the input of `DtPicker`.',
       'Multiple months stack when they do not fit next to each other.',
       'The library no longer changes `box-sizing` for your whole page. Check your layout if it depended on this.'

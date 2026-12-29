@@ -17,8 +17,32 @@ export type DateInput = Day | Date | string | number
  */
 export type CalendarListStyle = 'grid' | 'list'
 
-/** How the time is picked: dropdowns or scrolling wheels */
-export type TimePickerStyle = 'select' | 'wheel'
+/** One part of the time: the hour, the minute, or AM and PM */
+export interface TimeColumn {
+  name: 'hour' | 'minute' | 'ampm'
+  /** Accessible name, in the language of the calendar */
+  label: string
+  options: { value: number; label: string }[]
+  /** The selected option. For AM and PM: 0 or 1 */
+  value: number
+  onChange: (value: number) => void
+}
+
+/** Props of the component in the timePicker prop, such as WheelTimePicker */
+export interface TimePickerProps {
+  /** Hour and minute, and AM/PM in the 12-hour format */
+  columns: TimeColumn[]
+  /** The selected hour (0-23), also in the 12-hour format */
+  hour: number
+  /** The selected minute (0-59) */
+  minute: number
+  /** Set the whole time at once, with the hour from 0 to 23 */
+  onTimeChange: (hour: number, minute: number) => void
+  /** Which time of a range or week this is */
+  label?: string
+  /** No date is selected yet */
+  disabled: boolean
+}
 
 /**
  * Initial value input types - accepts various formats that will be normalized
@@ -47,20 +71,10 @@ export type CalendarLocale = 'gregorian' | 'jalali'
 export type CalendarSystem = 'gregorian' | 'jalali' | 'ge' | 'ja'
 
 /**
- * Supported UI locales for internationalization
+ * Language of the calendar: 'en' or 'fa', which are built in, or a language
+ * from react-calendar-datetime-picker/locales, such as de
  */
-export type CalendarUILocale = 'en' | 'fa' | 'de' | 'es' | 'fr' | 'ko'
-
-/**
- * Locales that use Persian numerals (۰-۹)
- * These numerals are also known as Eastern Arabic numerals or Indo-Arabic numerals
- */
-export const persianArabicNumbers: CalendarUILocale[] = ['fa']
-
-/**
- * Locales that use Latin numerals (0-9)
- */
-export const latinNumbers: CalendarUILocale[] = ['en', 'de', 'es', 'fr', 'ko']
+export type CalendarUILocale = 'en' | 'fa' | CalendarTranslations
 
 /**
  * Translation object containing all text strings for a locale
@@ -68,6 +82,11 @@ export const latinNumbers: CalendarUILocale[] = ['en', 'de', 'es', 'fr', 'ko']
 export interface CalendarTranslations {
   /** Month names (12 elements, index 0-11 for months 1-12) */
   months: string[]
+  /**
+   * Month names of the Jalali calendar, for a language of your own.
+   * Without them, the names are in Latin letters, such as Farvardin
+   */
+  jalaliMonths?: string[]
   /** Weekday names (7 elements, always starting with Sunday) */
   weekdays: string[]
   /** Text direction */
@@ -135,7 +154,7 @@ export interface CalendarTranslations {
  * Missing texts come from the locale.
  */
 export type CalendarTranslationsInput = Partial<
-  Omit<CalendarTranslations, 'labels' | 'presetRanges'>
+  Omit<CalendarTranslations, 'labels' | 'presetRanges' | 'jalaliMonths'>
 > & {
   labels?: Partial<CalendarTranslations['labels']>
   presetRanges?: Partial<CalendarTranslations['presetRanges']>
@@ -324,10 +343,10 @@ export interface SharedCalendarProps {
    */
   withTime?: boolean
   /**
-   * How the time is picked: 'select' (dropdowns) or 'wheel' (scrolling wheels)
-   * @default 'select'
+   * Component that selects the time, instead of the dropdowns. For scrolling
+   * wheels, use WheelTimePicker from react-calendar-datetime-picker/addons
    */
-  timePickerStyle?: TimePickerStyle
+  timePicker?: React.ComponentType<TimePickerProps>
   /**
    * Calendar system: 'gregorian' (Gregorian) or 'jalali' (Jalali)
    * Also accepts shorthand aliases: 'ge' for 'gregorian', 'ja' for 'jalali'
@@ -335,14 +354,10 @@ export interface SharedCalendarProps {
    */
   calendarSystem?: CalendarSystem
   /**
-   * Locale for internationalization
-   * Controls language, text direction, and number system
-   * Number system is automatically determined from locale:
-   * - Persian numbers (fa, ar): use Persian numerals (۰-۹)
-   * - Latin numbers (en, de, es, fr): use Latin numerals (0-9)
-   * For jalali calendar, default locale is 'fa' (Persian numbers)
-   * For gregorian calendar, default locale is 'en' (Latin numbers)
-   * @default 'en'
+   * Language of the calendar. It also sets the text direction and numerals.
+   * 'en' and 'fa' are built in. Import other languages, for example
+   * `import { de } from 'react-calendar-datetime-picker/locales'`
+   * @default 'en', or 'fa' for the Jalali calendar
    */
   locale?: CalendarUILocale
   /**

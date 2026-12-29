@@ -26,7 +26,6 @@ import {
   formatValueToString,
   detectTimeFormatFromDateFormat
 } from '../utils/formatting'
-import { getNumberSystem } from '../utils/translations'
 
 interface DtCalendarPropsBase extends SharedCalendarProps {
   /**
@@ -61,7 +60,7 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
     onCalenderChange,
     type = 'single',
     withTime = false,
-    timePickerStyle,
+    timePicker,
     calendarSystem = 'gregorian',
     showWeekend = false,
     weekStart,
@@ -142,10 +141,8 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
           normalizedCalendarSystem
         )
 
-        // Determine number system from locale or translations
-        const numberSystem =
-          translations?.numbers ||
-          (effectiveLocale ? getNumberSystem(effectiveLocale) : 'latin')
+        // Number system of the language
+        const numberSystem = translations?.numbers || 'latin'
 
         // Get from/to labels from translations
         const fromLabel = translations?.labels?.from || 'from'
@@ -255,7 +252,7 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
         withTime={withTime}
         dateFormat={props.dateFormat}
         timeFormat={timeFormat}
-        timePickerStyle={timePickerStyle}
+        timePicker={timePicker}
         showWeekend={showWeekend}
         weekStart={effectiveWeekStart}
         todayBtn={todayBtn}

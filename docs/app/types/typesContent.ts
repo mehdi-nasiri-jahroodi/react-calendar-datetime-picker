@@ -451,15 +451,23 @@ function App() {
       id: 'locale',
       title: 'Locale',
       description:
-        'The `locale` prop specifies the user interface language and text direction for the calendar. It accepts one of the following string values. Each locale determines both the language of labels and the number system (Latin vs Persian numerals).',
-      interfaceCode: `// Accepted values for the locale prop:
+        'The `locale` prop specifies the user interface language and text direction for the calendar. English and Persian are built in, and other languages have their own import. Each locale determines both the language of labels and the number system (Latin vs Persian numerals).',
+      interfaceCode: `type CalendarUILocale = 'en' | 'fa' | CalendarTranslations
+
+// Built in:
 // 'en' - English (Latin numerals, LTR)
 // 'fa' - Persian (Persian numerals, RTL)
-// 'de' - German (Latin numerals, LTR)
-// 'es' - Spanish (Latin numerals, LTR)
-// 'fr' - French (Latin numerals, LTR)
-// 'ko' - Korean (Latin numerals, LTR)`,
-      note: "The number system (Latin vs Persian numerals) is automatically determined from the locale. Persian (`'fa'`) locale uses Persian numerals (۰-۹), while all other locales use Latin numerals (0-9)."
+
+// To import: German, Spanish, French and Korean (Latin numerals, LTR)
+import { de, es, fr, ko } from 'react-calendar-datetime-picker/locales'
+
+<DtCalendar locale={de} />`,
+      note: "The number system (Latin vs Persian numerals) is part of the language. Persian (`'fa'`) uses Persian numerals (۰-۹), and the other languages of the library use Latin numerals (0-9). Your own locale object sets them with `numbers: 'persian'` or `numbers: 'latin'`. Define your own object outside of your component, or the calendar does unnecessary work on every render. See the",
+      link: {
+        href: '/internationalization#locale-yourownlanguage',
+        text: 'complete example'
+      },
+      linkSuffix: 'of your own language.'
     },
     {
       id: 'calendarliststyle',
@@ -476,18 +484,55 @@ function App() {
       note: "The `yearListStyle` prop accepts this type. The default value is `'grid'`, which displays years in a grid layout. Use `'list'` for a vertical list layout."
     },
     {
-      id: 'timepickerstyle',
-      title: 'TimePickerStyle',
+      id: 'timepickerprops',
+      title: 'TimePickerProps',
       description:
-        'The `TimePickerStyle` type determines how the user selects the time: with dropdowns or with scrolling wheels.',
-      interfaceCode: `type TimePickerStyle = 'select' | 'wheel'`,
+        'The props of the component in the `timePicker` prop. `WheelTimePicker` uses them, and you can write your own time picker with them.',
+      interfaceCode: `interface TimePickerProps {
+  columns: TimeColumn[]  // Hour, minute and, with 12 hours, AM/PM
+  hour: number           // The selected hour, always 0-23
+  minute: number         // The selected minute, 0-59
+  onTimeChange: (hour: number, minute: number) => void // Set both at once
+  label?: string         // Which time of a range or week this is
+  disabled: boolean      // No date is selected yet
+}
+
+interface TimeColumn {
+  name: 'hour' | 'minute' | 'ampm'
+  label: string          // Accessible name, in the language of the calendar
+  options: { value: number; label: string }[]
+  value: number          // The selected option. For AM and PM: 0 or 1
+  onChange: (value: number) => void
+}`,
       exampleTitle: 'Example Usage',
-      exampleCode: `// Dropdowns (default)
+      exampleCode: `import { WheelTimePicker } from 'react-calendar-datetime-picker/addons'
+
+// Dropdowns (default)
 <DtCalendar withTime onChange={setDate} />
 
 // Wheels
-<DtCalendar withTime timePickerStyle="wheel" onChange={setDate} />`,
-      note: "The `timePickerStyle` prop accepts this type. The default value is `'select'`. It has no effect without `withTime`."
+<DtCalendar withTime timePicker={WheelTimePicker} onChange={setDate} />
+
+// Your own time picker
+function TimeInput({ hour, minute, onTimeChange, disabled }: TimePickerProps) {
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return (
+    <input
+      type="time"
+      aria-label="Time"
+      value={\`\${pad(hour)}:\${pad(minute)}\`}
+      disabled={disabled}
+      onChange={(event) => {
+        if (!event.target.value) return
+        const [newHour, newMinute] = event.target.value.split(':').map(Number)
+        onTimeChange(newHour, newMinute)
+      }}
+    />
+  )
+}
+
+<DtCalendar withTime timePicker={TimeInput} onChange={setDate} />`,
+      note: 'The `timePicker` prop has no effect without `withTime`. Define your own time picker outside of your component, or it starts again on every render.'
     }
   ] as TypeSection[],
   typeSafety: {

@@ -5,19 +5,11 @@
  */
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import {
-  WheelMotion,
-  WHEEL_FACES,
-  WHEEL_ITEM_HEIGHT
-} from '../utils/wheel-motion'
-
-export interface WheelOption {
-  value: number
-  label: string
-}
+import type { TimeColumn } from '../../types/calendar'
+import { WheelMotion, WHEEL_FACES, WHEEL_ITEM_HEIGHT } from './wheel-motion'
 
 export interface WheelColumnProps {
-  options: WheelOption[]
+  options: TimeColumn['options']
   value: number
   /** Accessible name */
   label: string

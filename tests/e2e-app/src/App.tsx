@@ -15,6 +15,7 @@ import {
   Day,
   Range
 } from 'react-calendar-datetime-picker'
+import { WheelTimePicker } from 'react-calendar-datetime-picker/addons'
 // Import the library styles
 import 'react-calendar-datetime-picker/style.css'
 import './App.css'
@@ -279,7 +280,7 @@ function App() {
               initValue={wheelRange}
               onChange={setWheelRange}
               withTime
-              timePickerStyle='wheel'
+              timePicker={WheelTimePicker}
               dateFormat='YYYY/MM/DD hh:mm A'
             />
           </div>
@@ -287,7 +288,7 @@ function App() {
             <DtPicker
               withTime
               showTimeInput
-              timePickerStyle='wheel'
+              timePicker={WheelTimePicker}
               dateFormat='YYYY/MM/DD HH:mm'
             />
           </div>

@@ -54,14 +54,17 @@ function App() {
         text: 'Do not allow dates before today.'
       },
       { code: 'calendarSystem="jalali"', text: 'Use the Jalali calendar.' },
-      { code: 'locale="de"', text: 'Show the texts in German.' },
+      {
+        code: 'locale={de}',
+        text: 'Show the texts in German. Import it first: `import { de } from "react-calendar-datetime-picker/locales"`.'
+      },
       { code: 'dark', text: 'Use the dark theme.' }
     ]
   },
 
   languageAndCalendar: {
     title: 'Language and calendar',
-    text: '`calendarSystem` sets which calendar is used. `locale` sets the language. You can combine them freely. Without `locale`, the Jalali calendar is in Persian and the Gregorian calendar in English.'
+    text: '`calendarSystem` sets which calendar is used. `locale` sets the language. You can combine them freely. Without `locale`, the Jalali calendar is in Persian and the Gregorian calendar in English. English and Persian are built in, other languages have their own import.'
   },
 
   nextSteps: [

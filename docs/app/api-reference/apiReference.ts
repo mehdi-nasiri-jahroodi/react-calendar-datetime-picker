@@ -58,11 +58,11 @@ export const sharedProps: Prop[] = [
       'Lets the user select a time too. The Day object then has hour and minute.'
   },
   {
-    name: 'timePickerStyle',
-    type: 'TimePickerStyle',
-    default: "'select'",
+    name: 'timePicker',
+    type: 'ComponentType<TimePickerProps>',
+    default: 'undefined',
     description:
-      "How the time is selected: with dropdowns ('select') or with scrolling wheels ('wheel'). Needs withTime."
+      'A component that selects the time, instead of the dropdowns. For scrolling wheels, use WheelTimePicker from react-calendar-datetime-picker/addons. Needs withTime.'
   },
   {
     name: 'calendarSystem',
@@ -76,7 +76,7 @@ export const sharedProps: Prop[] = [
     type: 'CalendarUILocale',
     default: "'en' ('fa' for Jalali)",
     description:
-      'Language of the calendar: "en", "fa", "de", "es", "fr" or "ko". It also sets the text direction and the numerals. It does not change the calendar system.'
+      'Language of the calendar: "en", "fa", or an imported language, such as de from react-calendar-datetime-picker/locales. It also sets the text direction and the numerals. It does not change the calendar system.'
   },
   {
     name: 'weekStart',
@@ -216,7 +216,7 @@ export const sharedProps: Prop[] = [
 // How the shared props are grouped on the API Reference page
 export const sharedPropGroups = [
   { title: 'Value', props: ['initValue', 'onChange', 'type'] },
-  { title: 'Time', props: ['withTime', 'timePickerStyle'] },
+  { title: 'Time', props: ['withTime', 'timePicker'] },
   {
     title: 'Calendar and language',
     props: ['calendarSystem', 'locale', 'weekStart', 'dateFormat']
@@ -402,8 +402,7 @@ export const types: Type[] = [
   },
   {
     name: 'CalendarUILocale',
-    definition:
-      "type CalendarUILocale = 'en' | 'fa' | 'de' | 'es' | 'fr' | 'ko'"
+    definition: "type CalendarUILocale = 'en' | 'fa' | CalendarTranslations"
   },
   {
     name: 'RangeDate',
@@ -441,8 +440,23 @@ export const types: Type[] = [
     definition: "type CalendarListStyle = 'grid' | 'list'"
   },
   {
-    name: 'TimePickerStyle',
-    definition: "type TimePickerStyle = 'select' | 'wheel'"
+    name: 'TimePickerProps',
+    definition: `interface TimePickerProps {
+  columns: TimeColumn[] // hour, minute and, with 12 hours, AM/PM
+  hour: number // 0-23
+  minute: number // 0-59
+  onTimeChange: (hour: number, minute: number) => void // sets both at once
+  label?: string
+  disabled: boolean
+}
+
+interface TimeColumn {
+  name: 'hour' | 'minute' | 'ampm'
+  label: string
+  options: { value: number; label: string }[]
+  value: number
+  onChange: (value: number) => void
+}`
   }
 ]
 

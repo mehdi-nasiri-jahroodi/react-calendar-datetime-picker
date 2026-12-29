@@ -17,9 +17,29 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
     },
+    "./addons": {
+      "types": "./dist/addons.d.ts",
+      "import": "./dist/addons.mjs",
+      "require": "./dist/addons.cjs"
+    },
+    "./locales": {
+      "types": "./dist/locales.d.ts",
+      "import": "./dist/locales.mjs",
+      "require": "./dist/locales.cjs"
+    },
     "./style.css": {
       "import": "./dist/style.css",
       "require": "./dist/style.css"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "addons": [
+        "./dist/addons.d.ts"
+      ],
+      "locales": [
+        "./dist/locales.d.ts"
+      ]
     }
   },
   "sideEffects": [

@@ -10,7 +10,7 @@ import type {
   CalendarListStyle,
   CalendarTranslations
 } from '../types'
-import type { CalendarCustomization } from '../types/calendar'
+import type { CalendarCustomization, CalendarUILocale } from '../types/calendar'
 import { getYearRange } from '../utils/calendar-grid'
 import { formatNumber } from '../utils/formatting'
 import { CalendarHeader } from './CalendarHeader'
@@ -22,7 +22,7 @@ export interface YearViewProps {
   /** Calendar system */
   calendarSystem: CalendarLocale
   /** Locale for internationalization */
-  locale: string
+  locale: CalendarUILocale
   /** Translation object */
   translations: CalendarTranslations
   /** Year list style */
