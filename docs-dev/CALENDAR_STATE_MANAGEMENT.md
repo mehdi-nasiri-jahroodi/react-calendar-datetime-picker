@@ -439,7 +439,7 @@ export interface CalendarSelectionRange {
 
 // RangeDate interface
 export interface RangeDate {
-  from: Date | null
+  from: Date
   to: Date | null
 }
 ```
