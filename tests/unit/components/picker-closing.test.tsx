@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render, fireEvent } from '@testing-library/react'
+import { act, render, fireEvent, screen } from '@testing-library/react'
 import { DtPicker } from '../../../src'
 
 const query = (selector: string) =>
@@ -47,5 +47,48 @@ describe.each([
       fireEvent.click(cell(15))
       expect(isOpen()).toBe(false)
     })
+  })
+})
+
+describe('the open calendar', () => {
+  // Clicks outside only count 150ms after opening
+  const wait = () =>
+    act(() => new Promise<void>((resolve) => setTimeout(resolve, 200)))
+  const open = async (props: object = {}) => {
+    render(
+      <>
+        <p>Outside</p>
+        <DtPicker
+          todayBtn
+          initValue={{ year: 2026, month: 12, day: 9 }}
+          {...props}
+        />
+      </>
+    )
+    fireEvent.click(query('.calendar-picker-input'))
+    await wait()
+  }
+
+  it('closes with a click outside it', async () => {
+    await open()
+    fireEvent.mouseDown(screen.getByText('Outside'))
+    expect(isOpen()).toBe(false)
+  })
+
+  it('stays open with a click inside it', async () => {
+    await open()
+    fireEvent.mouseDown(query('.calendar-header'))
+    expect(isOpen()).toBe(true)
+  })
+
+  it('keeps the focus inside with Tab and Shift + Tab', async () => {
+    await open()
+    const first = screen.getByTitle('previous')
+    const last = screen.getByRole('button', { name: 'Today' })
+    last.focus()
+    fireEvent.keyDown(last, { key: 'Tab' })
+    expect(first).toHaveFocus()
+    fireEvent.keyDown(first, { key: 'Tab', shiftKey: true })
+    expect(last).toHaveFocus()
   })
 })

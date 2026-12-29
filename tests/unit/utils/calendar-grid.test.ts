@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import {
   generateCalendarGrid,
   getWeekBounds,
@@ -19,11 +19,12 @@ describe('calendar-grid utils', () => {
       expect(grid.length).toBe(6) // Always returns 6 weeks
       expect(grid[0].length).toBe(7)
 
-      // First day should be 1
-      const firstWeek = grid[0]
-      const firstDay = firstWeek.find((d) => d.day === 1 && d.isCurrentMonth)
-      expect(firstDay).toBeDefined()
-      expect(firstDay?.day).toBe(1)
+      expect(grid[0][0]).toMatchObject({
+        year: 2023,
+        month: 1,
+        day: 1,
+        isCurrentMonth: true
+      })
 
       // Check total days in current month
       const currentMonthDays = grid.flat().filter((d) => d.isCurrentMonth)
@@ -31,11 +32,21 @@ describe('calendar-grid utils', () => {
     })
 
     it('generates correct grid for Farvardin 1402 (Persian)', () => {
-      // 1 Farvardin 1402 is roughly 21 March 2023
+      // 1 Farvardin 1402 is Tuesday, 21 March 2023, and the week starts on
+      // Saturday
       const month: Day = { year: 1402, month: 1, day: 1 }
       const grid = generateCalendarGrid(month, 'jalali')
 
       expect(grid.length).toBe(6)
+      expect(grid[0].map(({ month, day }) => [month, day])).toEqual([
+        [12, 27],
+        [12, 28],
+        [12, 29],
+        [1, 1],
+        [1, 2],
+        [1, 3],
+        [1, 4]
+      ])
       const currentMonthDays = grid.flat().filter((d) => d.isCurrentMonth)
       expect(currentMonthDays.length).toBe(31) // Farvardin has 31 days
     })
@@ -86,6 +97,24 @@ describe('calendar-grid utils', () => {
   })
 
   describe('getWeekBounds', () => {
+    // 24 Azar 1405 is Tuesday, December 15, 2026
+    it.each([
+      [undefined, 21, 27],
+      [6, 21, 27],
+      [0, 22, 28],
+      [2, 24, 30],
+      [3, 18, 24]
+    ])(
+      'returns the bounds of a Jalali week with weekStart %s',
+      (weekStart, from, to) => {
+        const azar = (day: number) => ({ year: 1405, month: 9, day })
+        expect(getWeekBounds(azar(24), 'jalali', weekStart)).toEqual({
+          from: expect.objectContaining(azar(from)),
+          to: expect.objectContaining(azar(to))
+        })
+      }
+    )
+
     it('returns correct bounds for a week in Jan 2023 (English)', () => {
       // Jan 4 2023 is Wednesday. Week starts Sunday Jan 1
       const day = { year: 2023, month: 1, day: 4 }
@@ -114,17 +143,26 @@ describe('calendar-grid utils', () => {
   })
 
   describe('getYearRange', () => {
-    it('returns range for Gregorian', () => {
-      const years = getYearRange(2023, 12, 'gregorian')
-      expect(years[0]).toBe(1900)
-      expect(years.length).toBeGreaterThan(100)
+    beforeEach(() => {
+      vi.useFakeTimers()
+      // 24 Azar 1405
+      vi.setSystemTime(new Date(2026, 11, 15, 12))
+    })
+    afterEach(() => {
+      vi.useRealTimers()
     })
 
-    it('returns range for Jalali', () => {
-      const years = getYearRange(1402, 12, 'jalali')
-      expect(years[0]).toBe(1300)
-      expect(years.length).toBeGreaterThan(100)
-    })
+    it.each([
+      ['gregorian', 1900, 2056],
+      ['jalali', 1300, 1435]
+    ] as const)(
+      'has every %s year from %i until 30 years from now',
+      (calendarSystem, first, last) => {
+        expect(getYearRange(first, 12, calendarSystem)).toEqual(
+          Array.from({ length: last - first + 1 }, (_, i) => first + i)
+        )
+      }
+    )
   })
 
   describe('getMonths', () => {

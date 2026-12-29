@@ -4,11 +4,6 @@ import { TimeSelector } from '@/components/TimeSelector'
 import { enTranslations, faTranslations } from '@/utils/translations'
 import type { Day } from '@/types'
 
-// Mock utils
-vi.mock('@/utils/formatting', () => ({
-  toPersianNumeral: (val: any) => `P-${val}`
-}))
-
 describe('TimeSelector', () => {
   const mockOnTimeChange = vi.fn()
   const defaultDay: Day = { year: 2023, month: 1, day: 1, hour: 14, minute: 30 } // 2:30 PM
@@ -198,10 +193,8 @@ describe('TimeSelector', () => {
       />
     )
 
-    // Check if Persian numerals are used (we mocked them as P-XX)
     const hourSelect = screen.getByLabelText('ساعت') as HTMLSelectElement
-    // 14 should be formatted
-    expect(hourSelect.options[14].text).toBe('P-14')
+    expect(hourSelect.options[14].text).toBe('۱۴')
   })
 
   it('renders Persian labels for AM/PM in 12-hour format', () => {
@@ -299,9 +292,8 @@ describe('TimeSelector', () => {
         />
       )
 
-      // Check that Persian numerals are used (mocked to add P- prefix)
-      expect(screen.getByDisplayValue('P-14')).toBeInTheDocument()
-      expect(screen.getByDisplayValue('P-30')).toBeInTheDocument()
+      expect(screen.getByLabelText('ساعت')).toHaveDisplayValue('۱۴')
+      expect(screen.getByLabelText('دقیقه')).toHaveDisplayValue('۳۰')
     })
 
     it('uses From/To labels for range time selectors', () => {

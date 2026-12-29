@@ -99,26 +99,14 @@ describe('useClickOutside', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
-  it('does not attach listener if isOpen is false', () => {
+  it('does nothing while closed', () => {
     const onClose = vi.fn()
-    const addListenerSpy = vi.spyOn(document, 'addEventListener')
-
     renderHook(() => useClickOutside(false, pickerRef, modalRef, onClose))
 
     vi.advanceTimersByTime(200)
-
-    // mousedown listener is added in the hook
-    // We expect it NOT to be added if isOpen is false
-    // But the hook implementation checks isOpen inside useEffect: if (!isOpen) return
-    // So the listener is inside a setTimeout that is created? No, wait.
-    // useEffect body: if (!isOpen) return.
-    // So the setTimeout is NOT called.
-
-    // Check calls to addEventListener. Note that renderHook might trigger other listeners from React/testing-library?
-    // Filter for 'mousedown'
-    const mousedownCalls = addListenerSpy.mock.calls.filter(
-      (call) => call[0] === 'mousedown'
-    )
-    expect(mousedownCalls.length).toBe(0)
+    document
+      .getElementById('outside')!
+      .dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    expect(onClose).not.toHaveBeenCalled()
   })
 })
