@@ -68,9 +68,13 @@ export const useFocusManagement = (
   // Only take the browser focus when the user asked for it, so a calendar on a
   // page doesn't take it away from other elements
   const focusRequestedRef = useRef(autoFocus)
+  const [focusRequestId, setFocusRequestId] = useState(0)
 
   const requestFocus = useCallback((enabled = true) => {
     focusRequestedRef.current = enabled
+    if (enabled) {
+      setFocusRequestId((id) => id + 1)
+    }
   }, [])
 
   const setFocusedDate = useCallback(
@@ -171,6 +175,7 @@ export const useFocusManagement = (
     if (element) {
       // Use a small delay to ensure DOM is ready after re-renders
       const timeoutId = setTimeout(() => {
+        if (!focusRequestedRef.current) return
         focusRequestedRef.current = false
         // Disabled days can't be focused. Their grid also handles the keyboard.
         const target = element.disabled
@@ -181,7 +186,7 @@ export const useFocusManagement = (
 
       return () => clearTimeout(timeoutId)
     }
-  }, [focusedDate, getDateKey])
+  }, [focusedDate, focusRequestId, getDateKey])
 
   return {
     focusedDate,
