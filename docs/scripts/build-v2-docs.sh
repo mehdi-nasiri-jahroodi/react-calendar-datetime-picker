@@ -38,6 +38,9 @@ pnpm run build
 # The docs use a copy of the library that was made before the build
 rm -rf docs/node_modules/react-calendar-datetime-picker/dist
 cp -R dist docs/node_modules/react-calendar-datetime-picker/
+# The version menu shows the current version, without "-beta.1"
+NEXT_PUBLIC_CURRENT_VERSION=$(node -p 'require(process.argv[1]).version.split("-")[0]' "$ROOT/package.json")
+export NEXT_PUBLIC_CURRENT_VERSION
 pnpm run build:docs
 
 # The pages use the fonts in _next, so this second copy is not needed

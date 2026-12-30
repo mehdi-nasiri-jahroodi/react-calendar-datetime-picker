@@ -56,14 +56,26 @@ import { de } from 'react-calendar-datetime-picker/locales'
 <DtPicker locale={de} onChange={setDate} />
 ```
 
+For scrolling wheels instead of the time dropdowns, import the wheel time picker:
+
+```tsx
+import { WheelTimePicker } from 'react-calendar-datetime-picker/addons'
+```
+
+```tsx
+<DtPicker withTime timePicker={WheelTimePicker} onChange={setDate} />
+```
+
 ## Learn more
 
 - [Quick Start](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/getting-started/)
 - [Common Tasks](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/common-tasks/): forms, reset, Next.js and APIs
 - [Examples](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/examples/)
 - [API Reference](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/api-reference/)
-- [What's new in version 2](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/migration/#whats-new)
-- [Migration Guide](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/migration/): from version 1
+- [What's new in version 3](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/migration/#whats-new)
+- [Migration Guide](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/migration/): from version 2 or version 1
+
+The docs of older versions stay online: [version 2](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/v2/) and [version 1](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/legacy/).
 
 ## AI coding tools
 

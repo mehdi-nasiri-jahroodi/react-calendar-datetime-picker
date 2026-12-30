@@ -22,16 +22,17 @@ const INTRO = `# react-calendar-datetime-picker
 
 > Date and time picker for React, with Gregorian and Jalali (Persian) calendars. Selects a single date, a range, multiple dates or a week.
 
-These docs are for version ${version}. Code for version 1 looks different and does not work anymore.
+These docs are for version ${version}. Code for version 1 looks different and does not work anymore. Most code for version 2 still works: the Migration Guide lists the changes.
 
 Important:
 
 - Import the styles once: \`import 'react-calendar-datetime-picker/style.css'\`. The path \`/dist/style.css\` is from version 1.
 - \`DtPicker\` is an input that opens a calendar. \`DtCalendar\` is only the calendar. Both are named exports.
 - \`calendarSystem\` sets the calendar and \`locale\` sets the language. \`calendarSystem="jalali"\` is in Persian by default; add \`locale="en"\` for English. \`locale="fa"\` alone does not change the calendar.
-- Only \`'en'\` and \`'fa'\` are strings. Import other languages: \`import { de } from 'react-calendar-datetime-picker/locales'\`, then \`locale={de}\`. Also \`es\`, \`fr\` and \`ko\`.
+- Only \`'en'\` and \`'fa'\` are strings. Import other languages: \`import { de } from 'react-calendar-datetime-picker/locales'\`, then \`locale={de}\`. Also \`es\`, \`fr\` and \`ko\`. Strings such as \`locale="de"\` are from version 2.
 - The prop \`local\` is from version 1. Use \`calendarSystem\`.
 - \`minDate\`, \`maxDate\` and \`disabledDates\` are not props. Use \`constraints={{ minDate, maxDate, disabledDates }}\`.
+- \`convertToFa\`, \`convertToEn\`, \`convertToJalali\` and \`convertToGregorian\` are removed. Use \`gregorianToJalali\` and \`jalaliToGregorian\`.
 - Dates are objects such as \`{ year: 2025, month: 12, day: 2 }\`. Months go from 1 to 12, not from 0 to 11.
 - The selected date is \`initValue\`, not \`value\`. The picker follows it when it changes, and \`null\` clears the date.
 - With \`type="range"\`, \`onChange\` also runs after the first click. Then \`to\` is \`null\`.

@@ -1,0 +1,73 @@
+# Changelog
+
+Older versions are on the [releases page](https://github.com/mehdi-nasiri-jahroodi/react-calendar-datetime-picker/releases).
+
+## 3.0.0-beta.1
+
+Version 3 has a wheel time picker, your own languages, no dependencies and many bug fixes. Most apps only need the new version. The [Migration Guide](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/migration/) has all changes with examples.
+
+```bash
+npm install react-calendar-datetime-picker@beta
+```
+
+### Breaking changes
+
+- **German, Spanish, French and Korean have their own import** (#54, #55). `locale="de"` shows English now.
+
+  ```diff
+  +import { de } from 'react-calendar-datetime-picker/locales'
+
+  -<DtPicker locale="de" />
+  +<DtPicker locale={de} />
+  ```
+
+- **Four duplicate functions are removed** (#53).
+
+  | Removed                   | Use instead                           |
+  | ------------------------- | ------------------------------------- |
+  | `convertToJalali(day)`    | `gregorianToJalali(day)`              |
+  | `convertToGregorian(day)` | `jalaliToGregorian(day)`              |
+  | `convertToFa(day)`        | `dayToString(gregorianToJalali(day))` |
+  | `convertToEn(day)`        | `dayToString(jalaliToGregorian(day))` |
+
+- **JavaScript dates in `onChange` are in local time** (#40). Do not read them with `toISOString()` or `getUTCDate()`.
+- **Date strings are read differently** (#40, #41). Strings without a time are local days, and strings in `initValue` follow `dateFormat`. Dates that do not exist or have no clear order are reported by `onError`.
+- **`isRequired` works** (#41). A form with an empty required picker cannot be submitted.
+- **`autoClose` is off by default with `withTime`** (#41).
+- **A week with a disabled day cannot be selected** (#41).
+- **A Jalali calendar follows `locale`** (#41). In German, for example, it no longer shows Persian text.
+- **`onDateSelect` gives the clicked day with `type="week"`** (#58), not the first day of the week.
+- **`getDifferenceInYears` counts only full years** (#58), also to an earlier date.
+- **`Ctrl` + arrow keys follow the reading direction** in right-to-left calendars (#60).
+- **The styles no longer change `box-sizing` for the whole page** (#41).
+
+Smaller changes, such as translated placeholders, are in the Migration Guide.
+
+### New
+
+- `WheelTimePicker` from `react-calendar-datetime-picker/addons`: select the time with scrolling wheels. The new `timePicker` prop also accepts your own component (#50, #54)
+- `showGregorianDays` shows the Gregorian days in the Jalali calendar (#52)
+- `locale` accepts an object with the texts of your own language (#54, #55)
+- Month numbers in the month list of the Jalali calendar (#52)
+- No dependencies: `jalaali-js` is replaced by a small converter (#51)
+- New functions: `isSameMonth`, `isSameYear`, `isLeapYear`, `getStartOfWeek`, `getEndOfWeek` and `getDaysInRange` (#44)
+- More exported types, such as `CalendarUILocale`, `CalendarTranslations` and `RangeDate` (#44)
+- The docs are in the package as Markdown, for AI coding tools: `dist/docs/llms.txt` (#45)
+
+### Fixed
+
+- **Selection:** picking another day keeps the selected time. Changing the end time of a range on one day no longer changes the start time (#40, #41)
+- **`initValue`:** every date format works with every `type`, and so does a range without an end. `new Date()` no longer causes a render loop (#40, #41)
+- **Months:** the calendar no longer jumps to another month when you pass the dates of `onChange` back (#60)
+- **Next.js and Node:** the components work in Server Components, the ES module loads in Node, and prerendered pages show the correct day as today (#40, #41, #60)
+- **Keyboard and screen readers:** the focus stays in the open picker, the arrow keys skip disabled days, and labels are in the language of the calendar (#40, #41, #58, #60)
+- **Position:** the picker opens at its input inside elements with a CSS transform, and stays above it when the month gets longer. Several months stack on small screens (#43)
+- **Dark theme:** `dark` also changes the input (#43)
+- **`dateFormat`:** normal text in the format is kept (#41)
+- **`DtPicker`:** closes when it is disabled while it is open (#41)
+- **Weeks:** the word "Week" is in the language of the calendar (#57)
+- **Timezones:** days that a timezone skipped can be reached and selected (#57)
+
+### Docs
+
+- [Version 2](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/v2/) and [version 1](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/legacy/) stay online (#61)

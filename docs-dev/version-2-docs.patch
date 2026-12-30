@@ -72,7 +72,7 @@ index 5b86b98..4fbff9e 100644
            {/* Display errors visually for Invalid Range Value example only */}
            {isErrorExample &&
 diff --git a/docs/app/components/Header.tsx b/docs/app/components/Header.tsx
-index 43f4e4e..6aae0d0 100644
+index 43f4e4e..8af0c13 100644
 --- a/docs/app/components/Header.tsx
 +++ b/docs/app/components/Header.tsx
 @@ -12,7 +12,7 @@ import {
@@ -84,7 +84,20 @@ index 43f4e4e..6aae0d0 100644
  
  export function Header() {
    const [searchQuery, setSearchQuery] = useState('')
-@@ -215,8 +215,8 @@ export function Header() {
+@@ -206,6 +206,12 @@ export function Header() {
+               </button>
+               {isVersionDropdownOpen && (
+                 <div className='absolute top-full left-0 mt-1 bg-bg-primary border border-border rounded-md shadow-lg z-50 min-w-[120px]'>
++                  <a
++                    href={`${MAIN_SITE_PATH}/`}
++                    className='block w-full text-left px-3 py-3 text-xs text-gray-900 dark:text-white hover:bg-bg-tertiary transition-colors rounded-t-md border-b border-border'
++                  >
++                    {process.env.NEXT_PUBLIC_CURRENT_VERSION} (latest)
++                  </a>
+                   <button
+                     onClick={(e) => {
+                       e.stopPropagation()
+@@ -215,8 +221,8 @@ export function Header() {
                    >
                      {currentVersion}
                    </button>
@@ -95,7 +108,7 @@ index 43f4e4e..6aae0d0 100644
                      onClick={(e) => {
                        e.stopPropagation()
                        setIsVersionDropdownOpen(false)
-@@ -224,7 +224,7 @@ export function Header() {
+@@ -224,7 +230,7 @@ export function Header() {
                      className='block w-full text-left px-3 py-3 text-xs text-gray-900 dark:text-white hover:bg-bg-tertiary transition-colors rounded-b-md border-t border-border'
                    >
                      1.7.5
@@ -128,7 +141,7 @@ index 0099171..d406133 100644
 +    >
 +      You are reading the docs of version 2.{' '}
 +      <a href={`${MAIN_SITE_PATH}/`} className='font-semibold underline'>
-+        Go to the current docs
++        Go to the latest docs
 +      </a>
 +    </div>
 +  )

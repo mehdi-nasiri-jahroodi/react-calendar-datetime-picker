@@ -71,7 +71,7 @@ export const pages = {
   '/migration': {
     title: 'Migration Guide',
     description:
-      'How to update from version 1, what changed, and which new features you get.'
+      'What is new in version 3, and how to update from version 2 or version 1.'
   },
   '/playground': {
     title: 'Playground',

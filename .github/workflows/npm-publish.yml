@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      id-token: write
+      id-token: write # Lets npm trust this workflow, see docs-dev/DEPLOYMENT.md
 
     steps:
       - name: Checkout code
@@ -31,9 +31,9 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          # Publishing without a token needs npm 11.5.1, which Node.js 24 has
+          node-version: '24'
           registry-url: 'https://registry.npmjs.org'
-          cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -88,9 +88,7 @@ jobs:
           fi
 
       - name: Publish to NPM
-        run: pnpm publish --no-git-checks --access public --tag ${{ steps.npm_tag.outputs.TAG }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public --tag ${{ steps.npm_tag.outputs.TAG }}
 
       - name: Commit and push version update
         if: github.event_name == 'release'
