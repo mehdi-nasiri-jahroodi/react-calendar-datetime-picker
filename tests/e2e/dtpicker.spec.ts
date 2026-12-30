@@ -155,6 +155,26 @@ test.describe('DtPicker', () => {
     })
   })
 
+  for (const [name, edge] of [
+    ['gregorian', 'right'],
+    ['jalali', 'left']
+  ] as const) {
+    test(`should keep large days on the screen at the ${edge} edge`, async ({
+      page
+    }) => {
+      await page
+        .getByTestId(`dtpicker-${name}-container`)
+        .evaluate((element, side) => {
+          element.style.cssText = `position: fixed; top: 0; ${side}: 0; width: 250px; padding: 0`
+          element.style.setProperty('--calendar-cell-size', '60px')
+        }, edge)
+      await input(page, name).click()
+      const calendar = dialog(page).locator('.calendar-core')
+      await expect(calendar).toBeInViewport({ ratio: 1 })
+      expect((await calendar.boundingBox())!.width).toBe(420)
+    })
+  }
+
   for (const [name, width, height] of [
     ['mobile', 375, 667],
     ['tablet', 768, 1024]

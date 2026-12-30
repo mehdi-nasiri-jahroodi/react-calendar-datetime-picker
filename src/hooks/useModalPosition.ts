@@ -55,7 +55,6 @@ export function useModalPosition(
       const viewportWidth = window.innerWidth
 
       let top = triggerRect.bottom + spacing
-      let left = triggerRect.left
       let position: 'below' | 'above' = 'below'
 
       const topAbove = triggerRect.top - modalHeight - spacing
@@ -72,24 +71,13 @@ export function useModalPosition(
         top = spacing
       }
 
-      // Check horizontal positioning
-      // If RTL, align to right edge of trigger
-      if (isRTL) {
-        left = triggerRect.right - modalWidth
-        // If not enough space on left, align to right edge of viewport
-        if (left < 0) {
-          left = viewportWidth - modalWidth - spacing
-        }
-      } else {
-        // LTR: align to left edge of trigger
-        left = triggerRect.left
-        // If not enough space on right, align to left edge of viewport
-        if (left + modalWidth > viewportWidth) {
-          left = viewportWidth - modalWidth - spacing
-        }
-      }
+      // Align with the start of the trigger: its right edge in RTL
+      let left = isRTL ? triggerRect.right - modalWidth : triggerRect.left
 
-      // Ensure modal doesn't go outside viewport
+      // Move the modal only as far as needed to keep it on the screen
+      if (left + modalWidth > viewportWidth) {
+        left = viewportWidth - modalWidth - spacing
+      }
       if (left < 0) {
         left = spacing
       }

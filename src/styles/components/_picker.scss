@@ -138,8 +138,8 @@
   border-radius: 8px;
   animation: slideDown 0.2s ease-out;
   z-index: 1000;
-  max-width: 310px;
-  width: 100%;
+  // As wide as the calendar, because the position depends on it
+  width: max-content;
   max-height: calc(100vh - 2rem);
   overflow: visible;
   padding: 0;
@@ -159,8 +159,6 @@
   &:has(.calendar-core-multi-months) {
     // 3 months + gaps + padding, or the screen with 4px on both sides
     max-width: min(calc(var(--calendar-cell-size) * 7 * 3 + 100px), 100vw - 8px);
-    // Not auto, because that depends on the position, which depends on the width
-    width: max-content;
   }
 
   // Stacked months can be higher than the screen. Scroll them, and keep the
