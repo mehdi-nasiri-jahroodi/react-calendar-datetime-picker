@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, fireEvent } from '@testing-library/react'
 import { DtCalendar, DtPicker } from '../../../src'
+import { dayId } from './calendar-helpers'
 
 const day = { year: 2026, month: 12, day: 9 }
 const input = () =>
@@ -40,7 +41,7 @@ it('the clear button disappears with the last of multiple days', () => {
   const clear = () => document.querySelector('.calendar-picker-clear')
   expect(clear()).not.toBeNull()
   fireEvent.click(input())
-  fireEvent.click(document.querySelector('[id="day-2026-12-9"]')!)
+  fireEvent.click(document.querySelector('[id^="day-2026-12-9-"]')!)
   expect(clear()).toBeNull()
 })
 
@@ -48,7 +49,7 @@ describe('timestamp 0', () => {
   const epoch = new Date(0)
   const id = `day-${epoch.getFullYear()}-${epoch.getMonth() + 1}-${epoch.getDate()}`
   const selected = () =>
-    Array.from(document.querySelectorAll('.calendar-day-selected'), (e) => e.id)
+    Array.from(document.querySelectorAll('.calendar-day-selected'), dayId)
 
   it('is a valid initValue', () => {
     const { unmount } = render(<DtCalendar initValue={0} />)
@@ -60,7 +61,7 @@ describe('timestamp 0', () => {
 
   it('is a valid minDate', () => {
     render(<DtCalendar initValue={0} constraints={{ minDate: 0 }} />)
-    expect(document.getElementById(id)).toBeEnabled()
+    expect(document.querySelector(`[id^="${id}-"]`)).toBeEnabled()
     fireEvent.click(document.querySelector('.calendar-nav-prev')!)
     expect(
       document.querySelectorAll('.calendar-day:not([disabled])').length

@@ -4,6 +4,7 @@ import { act, fireEvent } from '@testing-library/react'
 import { hydrateRoot, type Root } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { DtCalendar } from '../../../src'
+import { dayId } from './calendar-helpers'
 
 // The server renders at another time or in another timezone than the browser.
 // React keeps the attributes of the server, so the calendar has to fix them.
@@ -47,11 +48,9 @@ describe('hydrating HTML with other days', () => {
       () => vi.setSystemTime(new Date(2026, 11, 15, 12))
     )
   const cell = (day: number) =>
-    container.querySelector<HTMLButtonElement>(`#day-2026-12-${day}`)!
+    container.querySelector<HTMLButtonElement>(`[id^="day-2026-12-${day}-"]`)!
   const getSelected = () =>
-    [...container.querySelectorAll('.calendar-day-selected')].map(
-      ({ id }) => id
-    )
+    [...container.querySelectorAll('.calendar-day-selected')].map(dayId)
 
   it('enables the days until the current maxDate', async () => {
     await builtAndOpened(() => (

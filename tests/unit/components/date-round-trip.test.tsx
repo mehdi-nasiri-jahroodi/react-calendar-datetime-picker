@@ -12,7 +12,7 @@ const getMonth = (container: HTMLElement) =>
 const goToNextMonth = (container: HTMLElement) =>
   fireEvent.click(container.querySelector('.calendar-nav-next')!)
 const clickDay = (container: HTMLElement, day: string) =>
-  fireEvent.click(container.querySelector(`#day-${day}`)!)
+  fireEvent.click(container.querySelector(`[id^="day-${day}-"]`)!)
 const getTimes = (container: HTMLElement) =>
   [...container.querySelectorAll<HTMLSelectElement>('.time-selector-hour')].map(
     ({ value }) => value
@@ -94,7 +94,7 @@ describe('passing the JavaScript dates of onChange back to initValue', () => {
       clickDay(container, '2026-3-10')
 
       expect(getMonth(container)).toBe('2026-3')
-      expect(container.querySelector('#day-2026-3-10')).toHaveClass(
+      expect(container.querySelector('[id^="day-2026-3-10-"]')).toHaveClass(
         'calendar-day-selected'
       )
     }
@@ -122,7 +122,7 @@ describe('passing the JavaScript dates of onChange back to initValue', () => {
     clickDay(container, '2027-1-12')
 
     expect(getMonth(container)).toBe('2027-1')
-    expect(container.querySelector('#day-2027-1-12')).toHaveClass(
+    expect(container.querySelector('[id^="day-2027-1-12-"]')).toHaveClass(
       'calendar-day-range-end'
     )
   })
@@ -162,7 +162,7 @@ describe('passing the JavaScript dates of onChange back to initValue', () => {
     const { container } = render(<WeekCalendar />)
     clickDay(container, '2027-1-20')
     expect(getMonth(container)).toBe('2026-12')
-    expect(container.querySelector('#day-2027-1-17')).toHaveClass(
+    expect(container.querySelector('[id^="day-2027-1-17-"]')).toHaveClass(
       'calendar-day-range-start'
     )
   })

@@ -3,18 +3,19 @@ import { describe, it, expect, vi } from 'vitest'
 import { act, render, fireEvent } from '@testing-library/react'
 import { DtCalendar } from '../../../src'
 import type { Day, Range } from '../../../src'
+import { dayId } from './calendar-helpers'
 
 const wait = () =>
   act(() => new Promise<void>((resolve) => setTimeout(resolve, 30)))
 const cell = (id: string) =>
-  document.querySelector<HTMLElement>(`[id="day-${id}"]`)!
+  document.querySelector<HTMLElement>(`[id^="day-${id}-"]`)!
 const press = async (key: string, init = {}) => {
   fireEvent.keyDown(document.activeElement!, { key, ...init })
   // The month changes first, then the focus moves
   await wait()
   await wait()
 }
-const focused = () => document.activeElement?.id.replace('day-', '')
+const focused = () => dayId(document.activeElement)?.replace('day-', '')
 const text = (selector: string) =>
   Array.from(document.querySelectorAll(selector), (node) => node.textContent)
 

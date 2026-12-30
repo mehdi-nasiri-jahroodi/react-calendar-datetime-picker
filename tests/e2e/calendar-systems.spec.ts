@@ -51,8 +51,8 @@ test.describe('Calendar Systems', () => {
       page
         .getByTestId(`dtcalendar-${name}-container`)
         .locator('[aria-current="date"]')
-    await expect(today('gregorian')).toHaveId('day-2026-12-9')
-    await expect(today('jalali')).toHaveId('day-1405-9-18')
+    await expect(today('gregorian')).toHaveId(/^day-2026-12-9-/)
+    await expect(today('jalali')).toHaveId(/^day-1405-9-18-/)
   })
 
   test('should go to the next Jalali month and select a day', async ({

@@ -8,6 +8,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { DtCalendar } from '@/components/DtCalendar'
 import { DtPicker } from '@/components/DtPicker'
 import type { Day } from '@/types'
+import { dayId } from './calendar-helpers'
 
 type Props = ComponentProps<typeof DtCalendar>
 type PickerProps = ComponentProps<typeof DtPicker>
@@ -16,9 +17,9 @@ const december = (day: number, year = 2026): Day => ({ year, month: 12, day })
 const calendar = (props: object) => <DtCalendar {...(props as Props)} />
 const picker = (props: object) => <DtPicker {...(props as PickerProps)} />
 const cell = (day: number, month = 12, year = 2026) =>
-  document.getElementById(`day-${year}-${month}-${day}`)!
+  document.querySelector<HTMLElement>(`[id^="day-${year}-${month}-${day}-"]`)!
 const ids = (selector: string) =>
-  Array.from(document.querySelectorAll(selector), ({ id }) => id)
+  Array.from(document.querySelectorAll(selector), dayId)
 const selected = () => ids('[role=gridcell][aria-selected=true]')
 const isOpen = () => screen.queryByRole('dialog') !== null
 
@@ -147,7 +148,7 @@ describe('a parent that passes a copy of the value back', () => {
     expect(
       screen.getByRole('grid', { name: 'January 2027' })
     ).toBeInTheDocument()
-    expect(selected().filter((id) => id.includes('2027'))).toEqual(days)
+    expect(selected().filter((id) => id?.includes('2027'))).toEqual(days)
   })
 })
 

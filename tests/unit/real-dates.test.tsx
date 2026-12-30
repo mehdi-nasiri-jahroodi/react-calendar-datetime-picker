@@ -37,6 +37,7 @@ import {
 } from '../../src'
 import type { Day } from '../../src'
 import { KNOWN_DATES, toDay } from './fixtures/known-dates'
+import { dayId } from './components/calendar-helpers'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
@@ -132,7 +133,7 @@ describe.each(['UTC', 'America/New_York', 'Asia/Tehran'])('in %s', (zone) => {
       show(system, other, { onChange })
       expect(title()).toBe(date.titles[system])
 
-      const cell = document.getElementById(idOf(day))!
+      const cell = document.querySelector(`[id^="${idOf(day)}-"]`)!
       expect(cell).toHaveTextContent(String(day.day))
       const column = Array.from(cell.parentElement!.children).indexOf(cell)
       expect(headers()[column]).toBe(date.weekday)
@@ -161,10 +162,11 @@ describe.each(['UTC', 'America/New_York', 'Asia/Tehran'])('in %s', (zone) => {
         const weekdays = headers()
         compare(toText(day), weekdays[0], WEEKDAYS[weekStart])
         const all = cells()
-        const index = all.findIndex(({ id }) => id === idOf(day))
+        const index = all.findIndex((cell) => dayId(cell) === idOf(day))
         compare(`${toText(day)} is shown`, index >= 0, true)
         // Every other cell is as many days away as it is on a real calendar
-        all.forEach(({ id }, i) => {
+        all.forEach((cell, i) => {
+          const id = String(dayId(cell))
           const cellTime = time + (i - index) * DAY_MS
           compare('cell', id, idOf(realDay(cellTime, system)))
           compare(id, weekdays[i % 7], WEEKDAYS[realWeekday(cellTime)])

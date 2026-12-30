@@ -27,7 +27,9 @@ describe('showGregorianDays', () => {
 
     // Also the days of Bahman and Farvardin in the first and last week
     expect(gregorianDays()).toEqual([...range(17, 28), ...range(1, 23)])
-    expect(document.querySelector('#day-1435-12-29')).toHaveTextContent('۲۹19')
+    expect(document.querySelector('[id^="day-1435-12-29-"]')).toHaveTextContent(
+      '۲۹19'
+    )
     expect(
       screen.getByRole('gridcell', { name: '۲۹ اسفند ۱۴۳۵' })
     ).toHaveAccessibleDescription('2057/03/19')
@@ -39,7 +41,9 @@ describe('showGregorianDays', () => {
     )
     fireEvent.click(document.querySelector('.calendar-picker-input')!)
 
-    expect(document.querySelector('#day-1435-12-29')).toHaveTextContent('۲۹19')
+    expect(document.querySelector('[id^="day-1435-12-29-"]')).toHaveTextContent(
+      '۲۹19'
+    )
   })
 
   it('can be turned on and off', () => {

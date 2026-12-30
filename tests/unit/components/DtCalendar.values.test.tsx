@@ -4,6 +4,7 @@ import { render, fireEvent } from '@testing-library/react'
 import { DtCalendar } from '@/components/DtCalendar'
 import { DtPicker } from '@/components/DtPicker'
 import type { Day, Multi, Range } from '@/types'
+import { dayId } from './calendar-helpers'
 
 const day = (d: number, time: Partial<Day> = {}): Day => ({
   year: 2026,
@@ -13,17 +14,18 @@ const day = (d: number, time: Partial<Day> = {}): Day => ({
 })
 
 const click = (id: string) =>
-  fireEvent.click(document.querySelector(`#day-${id}`)!)
+  fireEvent.click(document.querySelector(`[id^="day-${id}-"]`)!)
 
 const clickDays = (...days: number[]) =>
   days.forEach((d) => click(`2026-12-${d}`))
 
 const selectedDays = () =>
   [...document.querySelectorAll('[role=gridcell][aria-selected=true]')].map(
-    (cell) => cell.id.replace('day-', '')
+    (cell) => dayId(cell)?.replace('day-', '')
   )
 
-const rangeStart = () => document.querySelector('.calendar-day-range-start')?.id
+const rangeStart = () =>
+  dayId(document.querySelector('.calendar-day-range-start'))
 
 describe('range value passed back from onChange', () => {
   const setup = (

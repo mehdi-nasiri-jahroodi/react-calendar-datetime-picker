@@ -1,13 +1,14 @@
 import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { DtCalendar } from '@/components/DtCalendar'
+import { dayId } from './calendar-helpers'
 
 const day = { year: 2023, month: 5, day: 15 }
 
 const selectedDays = () =>
   Array.from(
     document.querySelectorAll('[role=gridcell][aria-selected=true]'),
-    (cell) => cell.id
+    dayId
   )
 
 describe('DtCalendar', () => {

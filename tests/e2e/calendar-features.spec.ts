@@ -79,7 +79,9 @@ test.describe('Calendar Features', () => {
 
       const enabledDays = await grid
         .locator('.calendar-day:not([aria-disabled="true"])')
-        .evaluateAll((cells) => cells.map((cell) => cell.id))
+        .evaluateAll((cells) =>
+          cells.map((cell) => cell.id.split('-').slice(0, 4).join('-'))
+        )
       expect(enabledDays).toEqual(
         [10, 11, 12, 13, 14, 15, 17, 18, 19, 20].map((d) => `day-2026-12-${d}`)
       )

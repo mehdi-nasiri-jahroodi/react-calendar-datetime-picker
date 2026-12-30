@@ -5,7 +5,7 @@ import type { Day } from '../../../src/types'
 
 const december = (day: number): Day => ({ year: 2026, month: 12, day })
 const cell = (day: number, month = 12, year = 2026) =>
-  document.querySelector<HTMLElement>(`[id="day-${year}-${month}-${day}"]`)!
+  document.querySelector<HTMLElement>(`[id^="day-${year}-${month}-${day}-"]`)!
 const selected = () => document.querySelectorAll('.calendar-day-selected')
 const press = async (key: string) => {
   fireEvent.keyDown(document.activeElement!, { key })
@@ -112,7 +112,7 @@ describe('PageUp and PageDown', () => {
     expect(screen.getByRole('grid')).toHaveFocus()
     expect(screen.getByRole('grid')).toHaveAttribute(
       'aria-activedescendant',
-      'day-2027-2-10'
+      cell(10, 2, 2027).id
     )
     await press('Enter')
     expect(onChange).not.toHaveBeenCalled()

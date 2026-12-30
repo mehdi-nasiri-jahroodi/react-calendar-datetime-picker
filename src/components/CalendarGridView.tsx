@@ -3,7 +3,7 @@
  * Displays the calendar grid with days
  */
 
-import React, { useRef, useMemo } from 'react'
+import React, { useId, useRef, useMemo } from 'react'
 import type {
   Day,
   Range,
@@ -145,6 +145,11 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     numberOfMonths = 1,
     autoFocus = false
   } = props
+
+  // Two calendars on one page can show the same day
+  const gridId = useId()
+  const getDayId = (day: Day) =>
+    `day-${day.year}-${day.month}-${day.day}-${gridId}`
 
   // Detect time format from dateFormat if not provided
   const effectiveTimeFormat =
@@ -432,7 +437,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
           aria-label={`${monthLabel} ${yearLabel}`}
           aria-activedescendant={
             monthIndex === activeMonthIndex && !isHydrating
-              ? `day-${focusedDate.year}-${focusedDate.month}-${focusedDate.day}`
+              ? getDayId(focusedDate)
               : undefined
           }
           tabIndex={monthIndex === activeMonthIndex ? 0 : -1}
@@ -587,7 +592,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                       <button
                         key={`${weekIndex}-${dayIndex}-${day.year}-${day.month}-${day.day}`}
                         ref={getCellRef(day)}
-                        id={`day-${day.year}-${day.month}-${day.day}`}
+                        id={getDayId(day)}
                         type='button'
                         role='gridcell'
                         onClick={handleClick}

@@ -4,6 +4,7 @@ import { fireEvent, render } from '@testing-library/react'
 import { DtCalendar } from '@/components/DtCalendar'
 import { DtPicker } from '@/components/DtPicker'
 import type { Day, Range } from '@/types'
+import { dayId } from './calendar-helpers'
 
 type Props = Partial<ComponentProps<typeof DtCalendar>>
 
@@ -15,12 +16,12 @@ const azar = (day: number, hour?: number, minute?: number): Day =>
 
 const click = (...days: number[]) =>
   days.forEach((day) =>
-    fireEvent.click(document.querySelector(`#day-1405-9-${day}`)!)
+    fireEvent.click(document.querySelector(`[id^="day-1405-9-${day}-"]`)!)
   )
 
 const selectedDays = () =>
   [...document.querySelectorAll('[role=gridcell][aria-selected=true]')].map(
-    (cell) => cell.id.replace('day-', '')
+    (cell) => dayId(cell)?.replace('day-', '')
   )
 
 const setup = (props: unknown) => {
@@ -198,7 +199,7 @@ describe.each(['America/Los_Angeles', 'UTC', 'Europe/Berlin', 'Asia/Tehran'])(
         ...document.querySelectorAll<HTMLButtonElement>('[role=gridcell]')
       ]
         .filter((cell) => cell.id && !cell.disabled)
-        .map((cell) => cell.id.replace('day-1405-9-', ''))
+        .map((cell) => dayId(cell)?.replace('day-1405-9-', ''))
       expect(enabled).toEqual(
         [19, 20, 21, 22, 23, 24, 25, 27, 28, 29].map(String)
       )

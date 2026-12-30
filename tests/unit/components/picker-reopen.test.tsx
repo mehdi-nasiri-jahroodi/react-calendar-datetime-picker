@@ -27,7 +27,7 @@ describe('opening the picker again', () => {
     click('.calendar-year-btn')
     close()
     open()
-    const day = query('#day-2026-12-9')
+    const day = query('[id^="day-2026-12-9-"]')
     expect(day).toHaveClass('calendar-day-selected')
     await new Promise((resolve) => setTimeout(resolve, 30))
     expect(day).toHaveFocus()
@@ -40,7 +40,7 @@ describe('opening the picker again', () => {
     close()
     byClick()
     const { year, month, day } = getToday('gregorian')
-    expect(query(`#day-${year}-${month}-${day}`)).toBeInTheDocument()
+    expect(query(`[id^="day-${year}-${month}-${day}-"]`)).toBeInTheDocument()
   })
 
   it('keeps the months when the selected day is one of them', () => {
@@ -49,8 +49,8 @@ describe('opening the picker again', () => {
     click('.calendar-nav-prev')
     close()
     byClick()
-    expect(query('#day-2026-11-1')).toBeInTheDocument()
-    expect(query('#day-2026-12-9')).toBeInTheDocument()
+    expect(query('[id^="day-2026-11-1-"]')).toBeInTheDocument()
+    expect(query('[id^="day-2026-12-9-"]')).toBeInTheDocument()
   })
 })
 

@@ -27,7 +27,7 @@ test.describe('DtPicker', () => {
     // The selected day is marked the next time
     await input(page).click()
     await expect(dialog(page).locator('[aria-selected="true"]')).toHaveId(
-      'day-2026-12-15'
+      /^day-2026-12-15-/
     )
   })
 

@@ -15,7 +15,7 @@ const december = (day: number) => ({ year: 2026, month: 12, day })
 const query = (selector: string) =>
   document.querySelector<HTMLElement>(selector)!
 const cell = (day: number, month = 12, year = 2026) =>
-  query(`#day-${year}-${month}-${day}`)
+  query(`[id^="day-${year}-${month}-${day}-"]`)
 
 beforeAll(() => {
   // jsdom has no layout, so it can't scroll the list of years

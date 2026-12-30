@@ -7,6 +7,7 @@ Older versions are on the [releases page](https://github.com/mehdi-nasiri-jahroo
 ### Fixed
 
 - **Right-to-left pages:** a left-to-right calendar, such as an English one, no longer has mirrored arrows and the minutes before the hours
+- **Several calendars on one page:** every day has its own `id`, so a screen reader reads the day of the right calendar. If your tests or styles use `#day-2026-12-9`, change it to `[id^="day-2026-12-9-"]`
 
 ## 3.0.0-beta.1
 
