@@ -2,6 +2,7 @@
 
 import React from 'react'
 import '../../../src/styles/index.scss'
+import { HeadingLink } from '../components/HeadingLink'
 import { examples } from './examplesConfig'
 import { ExampleRenderer } from '../components/ExampleRenderer'
 import { CategoryContentDisplay } from '../components/CategoryContentDisplay'
@@ -45,6 +46,7 @@ export default function Examples() {
             <div key={groupName} id={toKebabCase(groupName)}>
               <h2 className='text-3xl font-bold text-gray-900 dark:text-white mb-8 pb-4 border-b border-border'>
                 {groupName === 'Types' ? 'Calendar Types' : groupName}
+                <HeadingLink id={toKebabCase(groupName)} />
               </h2>
               {groupName === 'Basic' ? (
                 <BasicCategoryContent />

@@ -9,6 +9,7 @@ import {
   Note,
   Important
 } from '../components'
+import { HeadingLink } from '../components/HeadingLink'
 import { typesContent } from './typesContent'
 
 export default function Types() {
@@ -30,7 +31,10 @@ export default function Types() {
 
         {sections.map((section) => (
           <div key={section.id}>
-            <h2 id={section.id}>{section.title}</h2>
+            <h2 id={section.id}>
+              {section.title}
+              <HeadingLink id={section.id} />
+            </h2>
 
             <p>{section.description}</p>
 
@@ -68,7 +72,10 @@ export default function Types() {
               <>
                 {section.subSections.map((subSection) => (
                   <div key={subSection.id}>
-                    <h3 id={subSection.id}>{subSection.title}</h3>
+                    <h3 id={subSection.id}>
+                      {subSection.title}
+                      <HeadingLink id={subSection.id} />
+                    </h3>
                     <p>{subSection.description}</p>
 
                     {subSection.interfaceCode && (
@@ -144,7 +151,10 @@ export default function Types() {
           </div>
         ))}
 
-        <h2>{typeSafety.title}</h2>
+        <h2 id='type-safety'>
+          {typeSafety.title}
+          <HeadingLink id='type-safety' />
+        </h2>
 
         <p>{typeSafety.description}</p>
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { HeadingLink } from '../components/HeadingLink'
 import { Breadcrumb, CodeBlock, FeatureList, Important } from '../components'
 import { renderText } from '../components/renderText'
 import { understandingDateValuesContent } from './understandingDateValuesContent'
@@ -42,7 +43,10 @@ export default function UnderstandingDateValues() {
 
         {sections.map((section) => (
           <section key={section.id}>
-            <h2 id={section.id}>{section.title}</h2>
+            <h2 id={section.id}>
+              {section.title}
+              <HeadingLink id={section.id} />
+            </h2>
             {section.text && <p>{renderText(section.text)}</p>}
             <CodeBlock code={section.code} className='mb-4' />
             {section.after && <p>{renderText(section.after)}</p>}

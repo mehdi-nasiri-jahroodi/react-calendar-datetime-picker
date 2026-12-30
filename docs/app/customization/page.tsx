@@ -85,7 +85,9 @@ export default function Customization() {
           className='bg-bg-secondary rounded-lg border border-border p-8'
         >
           <div className='mb-6'>
-            <SectionHeader>Custom Trigger Elements</SectionHeader>
+            <SectionHeader linkId='custom-trigger-elements'>
+              Custom Trigger Elements
+            </SectionHeader>
             <CategoryContentDisplay
               categoryName='Custom Trigger Elements'
               source='examples'
@@ -175,7 +177,7 @@ export default function Customization() {
           className='bg-bg-secondary rounded-lg border border-border p-8'
         >
           <div className='mb-6'>
-            <SectionHeader>Themes</SectionHeader>
+            <SectionHeader linkId='themes'>Themes</SectionHeader>
             <CategoryContentDisplay
               categoryName='Themes'
               source='examples'
@@ -205,7 +207,9 @@ export default function Customization() {
           className='bg-bg-secondary rounded-lg border border-border p-8'
         >
           <div className='mb-6'>
-            <SectionHeader>CSS Variables (Recommended)</SectionHeader>
+            <SectionHeader linkId='css-variables'>
+              CSS Variables (Recommended)
+            </SectionHeader>
             <CategoryContentDisplay
               categoryName='CSS Variables'
               source='examples'
@@ -312,7 +316,11 @@ export default function Customization() {
                     className='mb-8'
                   >
                     <div className='mb-6'>
-                      <SectionHeader>{config.title}</SectionHeader>
+                      <SectionHeader
+                        linkId={`css-variables-${exampleKey.toLowerCase()}`}
+                      >
+                        {config.title}
+                      </SectionHeader>
                       {config.description && (
                         <p className='text-gray-700 dark:text-gray-300'>
                           {config.description}
@@ -389,7 +397,9 @@ export default function Customization() {
           className='bg-bg-secondary rounded-lg border border-border p-8'
         >
           <div className='mb-6'>
-            <SectionHeader>Year List Style</SectionHeader>
+            <SectionHeader linkId='year-list-style'>
+              Year List Style
+            </SectionHeader>
             <p className='text-gray-700 dark:text-gray-300'>
               Control how the year selection view is displayed. Choose between a
               grid layout (default) or a vertical list layout.
@@ -417,7 +427,9 @@ export default function Customization() {
           className='bg-bg-secondary rounded-lg border border-border p-8'
         >
           <div className='mb-6'>
-            <SectionHeader>Custom CSS Classes</SectionHeader>
+            <SectionHeader linkId='custom-classes'>
+              Custom CSS Classes
+            </SectionHeader>
             <CategoryContentDisplay
               categoryName='Custom CSS Classes'
               source='examples'
@@ -480,7 +492,7 @@ export default function Customization() {
           className='bg-bg-secondary rounded-lg border border-border p-8'
         >
           <div className='mb-6'>
-            <SectionHeader>Custom Icons</SectionHeader>
+            <SectionHeader linkId='icons-labels'>Custom Icons</SectionHeader>
             <CategoryContentDisplay
               categoryName='Custom Icons'
               source='examples'

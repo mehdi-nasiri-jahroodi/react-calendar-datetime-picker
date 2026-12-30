@@ -164,7 +164,7 @@ export default function Utilities() {
         {/* Date Comparison */}
         <section className='bg-bg-secondary rounded-lg border border-border p-8'>
           <div className='mb-6'>
-            <SectionHeader>
+            <SectionHeader id='date-comparison'>
               {content.sections.dateComparison.title}
             </SectionHeader>
             <p className='text-gray-700 dark:text-gray-300'>
@@ -784,7 +784,7 @@ export default function Utilities() {
         {/* Date Manipulation */}
         <section className='bg-bg-secondary rounded-lg border border-border p-8'>
           <div className='mb-6'>
-            <SectionHeader>
+            <SectionHeader id='date-manipulation'>
               {content.sections.dateManipulation.title}
             </SectionHeader>
             <p className='text-gray-700 dark:text-gray-300'>
@@ -1105,7 +1105,7 @@ export default function Utilities() {
         {/* Calendar Conversion */}
         <section className='bg-bg-secondary rounded-lg border border-border p-8'>
           <div className='mb-6'>
-            <SectionHeader>
+            <SectionHeader id='calendar-conversion'>
               {content.sections.calendarConversion.title}
             </SectionHeader>
             <p className='text-gray-700 dark:text-gray-300'>
@@ -1255,7 +1255,7 @@ export default function Utilities() {
         {/* Date Boundaries */}
         <section className='bg-bg-secondary rounded-lg border border-border p-8'>
           <div className='mb-6'>
-            <SectionHeader>
+            <SectionHeader id='date-boundaries'>
               {content.sections.dateBoundaries.title}
             </SectionHeader>
             <p className='text-gray-700 dark:text-gray-300 mb-4'>
@@ -1714,7 +1714,7 @@ export default function Utilities() {
         {/* Range Utilities */}
         <section className='bg-bg-secondary rounded-lg border border-border p-8'>
           <div className='mb-6'>
-            <SectionHeader>
+            <SectionHeader id='range-utilities'>
               {content.sections.rangeUtilities.title}
             </SectionHeader>
             <p className='text-gray-700 dark:text-gray-300'>
@@ -1808,7 +1808,7 @@ export default function Utilities() {
         {/* Usage Examples */}
         <section className='bg-bg-secondary rounded-lg border border-border p-8'>
           <div className='mb-6'>
-            <SectionHeader>
+            <SectionHeader id='usage-examples'>
               {content.sections.usageExamples.title}
             </SectionHeader>
             <p className='text-gray-700 dark:text-gray-300'>
@@ -1852,7 +1852,7 @@ export default function Utilities() {
         {/* Function Reference */}
         <section className='bg-bg-secondary rounded-lg border border-border p-8'>
           <div className='mb-6'>
-            <SectionHeader>
+            <SectionHeader id='function-reference'>
               {content.sections.functionReference.title}
             </SectionHeader>
             <p className='text-gray-700 dark:text-gray-300'>

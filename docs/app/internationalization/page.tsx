@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import '../../../src/styles/index.scss'
+import { HeadingLink } from '../components/HeadingLink'
 import { examples } from '../examples/examplesConfig'
 import { ExampleRenderer } from '../components/ExampleRenderer'
 import { TranslationCustomizationContent } from './TranslationCustomizationContent'
@@ -36,7 +37,10 @@ export default function Internationalization() {
       </div>
 
       <div className='prose prose-lg max-w-none mb-12'>
-        <h2 id='calendar-and-language'>Calendar and language</h2>
+        <h2 id='calendar-and-language'>
+          Calendar and language
+          <HeadingLink id='calendar-and-language' />
+        </h2>
         <p>
           <code>calendarSystem</code> sets the calendar and <code>locale</code>{' '}
           sets the language. A Jalali calendar is in Persian by default.
@@ -69,6 +73,7 @@ export default function Internationalization() {
             className='text-2xl font-semibold text-gray-900 dark:text-white mb-4'
           >
             Locales
+            <HeadingLink id='locales' />
           </h2>
           <p className='text-gray-700 dark:text-gray-300 mb-4'>
             A locale determines the language and regional settings for the
@@ -198,6 +203,7 @@ import { de } from 'react-calendar-datetime-picker/locales'
           <div key={groupName} id={toKebabCase(groupName)}>
             <h2 className='text-3xl font-bold text-gray-900 dark:text-white mb-8 pb-4 border-b border-border'>
               {groupName === 'Locale' ? 'Locales' : groupName}
+              <HeadingLink id={toKebabCase(groupName)} />
             </h2>
             {groupName === 'Translation Customization' && (
               <TranslationCustomizationContent />

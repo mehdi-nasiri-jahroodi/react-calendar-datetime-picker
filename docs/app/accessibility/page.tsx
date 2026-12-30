@@ -42,7 +42,7 @@ export default function Accessibility() {
               className='bg-bg-secondary rounded-lg border border-border p-8'
             >
               <div className='mb-6'>
-                <SectionHeader id={toKebabCase(sectionName)}>
+                <SectionHeader linkId={toKebabCase(sectionName)}>
                   {sectionName}
                 </SectionHeader>
                 {/* Skip CategoryContentDisplay for ARIA Support section - we render it custom below */}
@@ -266,7 +266,9 @@ export default function Accessibility() {
         {/* Focus Management */}
         <section className='bg-bg-secondary rounded-lg border border-border p-8'>
           <div className='mb-6'>
-            <SectionHeader>Focus Management</SectionHeader>
+            <SectionHeader id='focus-management'>
+              Focus Management
+            </SectionHeader>
             <CategoryContentDisplay
               categoryName='Focus Management'
               source='accessibility'
@@ -311,7 +313,9 @@ export default function Accessibility() {
         {/* RTL Support */}
         <section className='bg-bg-secondary rounded-lg border border-border p-8'>
           <div className='mb-6'>
-            <SectionHeader>RTL (Right-to-Left) Support</SectionHeader>
+            <SectionHeader id='rtl-support'>
+              RTL (Right-to-Left) Support
+            </SectionHeader>
             <CategoryContentDisplay
               categoryName='RTL (Right-to-Left) Support'
               source='accessibility'
@@ -347,7 +351,9 @@ export default function Accessibility() {
         {/* High Contrast Support */}
         <section className='bg-bg-secondary rounded-lg border border-border p-8'>
           <div className='mb-6'>
-            <SectionHeader>High Contrast Mode</SectionHeader>
+            <SectionHeader id='high-contrast-mode'>
+              High Contrast Mode
+            </SectionHeader>
             <CategoryContentDisplay
               categoryName='High Contrast Mode'
               source='accessibility'
@@ -382,7 +388,9 @@ export default function Accessibility() {
         {/* Testing */}
         <section className='bg-bg-secondary rounded-lg border border-border p-8'>
           <div className='mb-6'>
-            <SectionHeader>Testing Accessibility</SectionHeader>
+            <SectionHeader id='testing-accessibility'>
+              Testing Accessibility
+            </SectionHeader>
             {/* Show only intro for Testing Accessibility section */}
             {accessibilityContent['Testing Accessibility']?.intro && (
               <p className='text-gray-600 dark:text-gray-400 text-lg mb-6'>

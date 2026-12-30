@@ -6,6 +6,7 @@ import {
   dtCalendarOnlyProps,
   types
 } from './apiReference'
+import { HeadingLink } from '../components/HeadingLink'
 import { PropsTable, TypeDefinition } from '../components'
 import { renderText } from '../components/renderText'
 import { apiReferenceContent } from './apiReferenceContent'
@@ -42,10 +43,16 @@ export default function APIReference() {
           components, types, and utilities.
         </p>
 
-        <h2>Components</h2>
+        <h2 id='components'>
+          Components
+          <HeadingLink id='components' />
+        </h2>
         <p>{renderText(apiReferenceContent.Components.intro)}</p>
 
-        <h3>Shared Props</h3>
+        <h3 id='shared-props'>
+          Shared Props
+          <HeadingLink id='shared-props' />
+        </h3>
         <p>{renderText(apiReferenceContent.Components.details[0].content)}</p>
         {sharedPropGroups.map((group) => (
           <Fragment key={group.title}>
@@ -59,13 +66,19 @@ export default function APIReference() {
           </Fragment>
         ))}
 
-        <h3 id='dtpicker'>DtPicker Only</h3>
+        <h3 id='dtpicker'>
+          DtPicker Only
+          <HeadingLink id='dtpicker' />
+        </h3>
         <p>{renderText(apiReferenceContent.Components.details[1].content)}</p>
         <PropsTable props={dtPickerOnlyProps} typeLinks={typeLinks} />
 
         {dtCalendarOnlyProps.length > 0 && (
           <>
-            <h3 id='dtcalendar'>DtCalendar Only</h3>
+            <h3 id='dtcalendar'>
+              DtCalendar Only
+              <HeadingLink id='dtcalendar' />
+            </h3>
             <p>
               {renderText(apiReferenceContent.Components.details[2].content)}
             </p>
@@ -73,12 +86,18 @@ export default function APIReference() {
           </>
         )}
 
-        <h2>Types</h2>
+        <h2 id='types'>
+          Types
+          <HeadingLink id='types' />
+        </h2>
 
         <div className='space-y-6 mt-6'>
           {types.map((type) => (
             <div key={type.name} id={type.name.toLowerCase()}>
-              <h3>{type.name}</h3>
+              <h3>
+                {type.name}
+                <HeadingLink id={type.name.toLowerCase()} />
+              </h3>
               <TypeDefinition definition={type.definition} />
             </div>
           ))}

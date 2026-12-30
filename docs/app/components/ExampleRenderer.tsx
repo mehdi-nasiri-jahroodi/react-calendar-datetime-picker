@@ -1,5 +1,6 @@
 'use client'
 
+import { HeadingLink } from './HeadingLink'
 import { LiveDemo } from './LiveDemo'
 import React, { useState, useRef } from 'react'
 import { DtPicker, DtCalendar } from 'react-calendar-datetime-picker'
@@ -295,13 +296,13 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
       'Custom Icons'
     ].includes(category)
 
+  const sectionId = category
+    ? `${toKebabCase(category)}-${toKebabCase(exampleKey)}`
+    : toKebabCase(exampleKey)
+
   return (
     <section
-      id={
-        category
-          ? `${toKebabCase(category)}-${toKebabCase(exampleKey)}`
-          : toKebabCase(exampleKey)
-      }
+      id={sectionId}
       className={
         isCustomizationCategory
           ? 'mb-8'
@@ -311,6 +312,7 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
       <div className='mb-6'>
         <h2 className='text-2xl font-bold text-gray-900 dark:text-white mb-2'>
           {config.title}
+          <HeadingLink id={sectionId} />
         </h2>
         {config.description && (
           <p className='text-gray-700 dark:text-gray-300'>

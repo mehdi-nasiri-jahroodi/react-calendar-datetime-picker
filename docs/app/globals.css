@@ -115,7 +115,7 @@ main {
   @apply border-l-4 border-accent pl-4 italic text-gray-600 dark:text-gray-300 mb-4;
 }
 
-.prose a {
+.prose a:not(.heading-link) {
   @apply text-green-700 dark:text-accent-light hover:text-green-800 dark:hover:text-accent-light-hover underline;
 }
 
@@ -142,6 +142,22 @@ main {
 /* Scroll offset for fixed header */
 [id] {
   scroll-margin-top: 4rem; /* 56px header + some padding */
+}
+
+/* Icon after a title that copies its link */
+.heading-link {
+  @apply inline-block align-middle ml-1 p-1 rounded text-gray-500 dark:text-gray-400;
+}
+
+.heading-link:hover,
+.heading-link:focus-visible,
+.heading-link[data-copied] {
+  @apply text-green-700 dark:text-accent-light;
+}
+
+.heading-link svg {
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 /* Component containers for examples */

@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { HeadingLink } from './HeadingLink'
 import { CodeBlock } from './CodeBlock'
 
 interface ExampleCardProps {
@@ -46,6 +47,7 @@ export function ExampleCard({
       <div className='mb-6'>
         <h2 className='text-2xl font-bold text-gray-900 dark:text-white mb-2'>
           {title}
+          {id && <HeadingLink id={id} />}
         </h2>
         {description && (
           <p className='text-gray-700 dark:text-gray-300'>{description}</p>

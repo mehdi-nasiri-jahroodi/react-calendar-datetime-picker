@@ -1,11 +1,15 @@
 'use client'
 
 import React from 'react'
+import { HeadingLink } from './HeadingLink'
 
 interface SectionHeaderProps {
   children: React.ReactNode
   level?: 1 | 2 | 3
   className?: string
+  id?: string
+  /** The id for the link icon, when the id is on the section around the title */
+  linkId?: string
 }
 
 const levelStyles = {
@@ -18,13 +22,15 @@ export function SectionHeader({
   children,
   level = 2,
   className = '',
-  id
-}: SectionHeaderProps & { id?: string }) {
+  id,
+  linkId = id
+}: SectionHeaderProps) {
   const Tag = `h${level}` as 'h1' | 'h2' | 'h3'
 
   return React.createElement(
     Tag,
     { id, className: `${levelStyles[level]} ${className}` },
-    children
+    children,
+    linkId && <HeadingLink id={linkId} />
   )
 }

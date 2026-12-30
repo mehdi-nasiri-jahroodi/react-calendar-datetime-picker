@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { HeadingLink } from '../components/HeadingLink'
 import { CodeBlock, Note } from '../components'
 import { renderText } from '../components/renderText'
 import { SITE_URL } from '../config/pages'
@@ -17,7 +18,10 @@ export default function MigrationGuide() {
         <h1>{title}</h1>
         <p>{intro}</p>
 
-        <h2 id='whats-new'>{whatsNew.title}</h2>
+        <h2 id='whats-new'>
+          {whatsNew.title}
+          <HeadingLink id='whats-new' />
+        </h2>
         <ul>
           {whatsNew.items.map((item) => (
             <li key={item.href}>
@@ -27,7 +31,10 @@ export default function MigrationGuide() {
         </ul>
 
         {/* The id is from before the release, so old links still work */}
-        <h2 id='from-2-0-0'>{fromV2.title}</h2>
+        <h2 id='from-2-0-0'>
+          {fromV2.title}
+          <HeadingLink id='from-2-0-0' />
+        </h2>
         <p>{fromV2.intro}</p>
         <CodeBlock language='bash' code={fromV2.code} className='mb-4' />
         {fromV2.groups.map((group) => (
@@ -45,7 +52,10 @@ export default function MigrationGuide() {
           <a href={`${SITE_URL}/v2/`}>{fromV2.oldDocs.linkText}</a>
         </p>
 
-        <h2 id='from-v1'>{fromV1.title}</h2>
+        <h2 id='from-v1'>
+          {fromV1.title}
+          <HeadingLink id='from-v1' />
+        </h2>
         <p>{fromV1.intro}</p>
         {fromV1.steps.map((step) => (
           <div key={step.title}>
