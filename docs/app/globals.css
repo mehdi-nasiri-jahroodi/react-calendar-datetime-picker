@@ -147,6 +147,8 @@ main {
 /* Icon after a title that copies its link */
 .heading-link {
   @apply inline-block align-middle ml-1 p-1 rounded text-gray-500 dark:text-gray-400;
+  /* Keep the height of the title, so the calendars below stay on whole pixels */
+  margin-block: -0.5rem;
 }
 
 .heading-link:hover,
@@ -158,6 +160,14 @@ main {
 .heading-link svg {
   width: 1.125rem;
   height: 1.125rem;
+}
+
+/* The popup has the font of the page, and the numbers of that font are not in
+   the center of the days. Use the font of the calendars without a popup. */
+.calendar-picker-modal {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue',
+    sans-serif;
 }
 
 /* Component containers for examples */
