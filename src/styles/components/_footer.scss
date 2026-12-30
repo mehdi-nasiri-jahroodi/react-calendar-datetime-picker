@@ -38,6 +38,14 @@
   }
 }
 
+// Two times need almost the full width, so they can use the padding
+.calendar-footer
+  .calendar-time-selector.calendar-time-selector:has(
+    .calendar-time-selector-range
+  ) {
+  width: calc(100% + 2 * var(--calendar-spacing-md) - 8px);
+}
+
 .calendar-today-btn {
   background: var(--calendar-primary);
   border: none;

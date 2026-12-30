@@ -70,6 +70,30 @@ test.describe('Calendar Features', () => {
     })
   })
 
+  for (const cellSize of [44, 32]) {
+    test(`should fit the 12-hour times of a range with days of ${cellSize}px`, async ({
+      page
+    }) => {
+      const section = page.getByTestId('time-range-section')
+      await section.evaluate(
+        (element, size) =>
+          element.style.setProperty('--calendar-cell-size', `${size}px`),
+        cellSize
+      )
+      const calendar = (await section.locator('.calendar-core').boundingBox())!
+      expect(calendar.width).toBe(cellSize * 7)
+      const boxes = section.getByRole('combobox')
+      await expect(boxes).toHaveCount(6)
+      for (const select of await boxes.all()) {
+        const box = (await select.boundingBox())!
+        expect(box.x).toBeGreaterThanOrEqual(calendar.x)
+        expect(box.x + box.width).toBeLessThanOrEqual(
+          calendar.x + calendar.width
+        )
+      }
+    })
+  }
+
   test.describe('Date Constraints', () => {
     test('should disable dates outside constraints', async ({ page }) => {
       // From 10 to 20 December 2026, without the 16th

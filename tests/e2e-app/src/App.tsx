@@ -295,6 +295,17 @@ function App() {
           </div>
         </section>
 
+        {/* DtCalendar - Range with a 12-hour time */}
+        <section className='test-section' data-testid='time-range-section'>
+          <h2>Range with Time</h2>
+          <p className='test-description'>
+            DtCalendar range with a 12-hour time.
+          </p>
+          <div className='test-container'>
+            <DtCalendar type='range' withTime dateFormat='YYYY/MM/DD hh:mm A' />
+          </div>
+        </section>
+
         {/* DtCalendar - Constraints */}
         <section
           className='test-section'

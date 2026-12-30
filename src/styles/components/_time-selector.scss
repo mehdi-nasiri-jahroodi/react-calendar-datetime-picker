@@ -13,6 +13,8 @@
     flex-direction: row;
     align-items: flex-start;
     justify-content: center;
+    // In a small calendar, the end time goes below the start time
+    flex-wrap: wrap;
     width: auto;
 
     :where(.calendar-core)[dir='rtl'] & {
@@ -151,6 +153,19 @@
         max-width: 60px !important;
       }
     }
+  }
+}
+
+// Range mode with AM/PM - too wide for one row. The label goes next to the boxes,
+// so the calendar stays low.
+.calendar-time-selector .calendar-time-selector-range:has(.time-selector-ampm) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+
+  .time-selector {
+    flex-direction: row;
+    justify-content: space-between;
   }
 }
 

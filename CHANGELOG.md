@@ -8,6 +8,9 @@ Older versions are on the [releases page](https://github.com/mehdi-nasiri-jahroo
 
 - **Right-to-left pages:** a left-to-right calendar, such as an English one, no longer has mirrored arrows and the minutes before the hours
 - **Several calendars on one page:** every day has its own `id`, so a screen reader reads the day of the right calendar. If your tests or styles use `#day-2026-12-9`, change it to `[id^="day-2026-12-9-"]`
+- **Right-to-left picker:** the calendar opens at its input when there is not enough space on the left, and not at the other side of the screen
+- **Picker with large days:** with a large `--calendar-cell-size`, the calendar stays on the screen
+- **Range with a 12-hour time:** the end time is below the start time now. The first hour and the last AM/PM were cut off. 24-hour times do the same in a small calendar
 
 ## 3.0.0-beta.1
 
