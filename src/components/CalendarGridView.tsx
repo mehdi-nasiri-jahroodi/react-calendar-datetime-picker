@@ -116,6 +116,9 @@ export interface CalendarGridViewProps {
   autoFocus?: boolean
 }
 
+const useIsomorphicLayoutEffect =
+  typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect
+
 const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
   const {
     selectedValue,
@@ -306,7 +309,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
   // focused button. Only the render right after picking counts, and the focus
   // stays where it is when it already moved somewhere else.
   const pickedInMonthRef = useRef<Day | null>(null)
-  React.useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const pickedInMonth = pickedInMonthRef.current
     pickedInMonthRef.current = null
     if (!pickedInMonth || isSameMonth(pickedInMonth, displayMonth)) return
