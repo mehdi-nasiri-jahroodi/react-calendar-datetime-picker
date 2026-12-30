@@ -117,16 +117,16 @@
 }
 
 // RTL support
-[dir='rtl'] .calendar-picker-input {
+:where(.calendar-picker)[dir='rtl'] .calendar-picker-input {
   padding: 0.5rem 0.75rem 0.5rem 2.5rem;
 }
 
-[dir='rtl'] .calendar-picker-toggle {
+:where(.calendar-picker)[dir='rtl'] .calendar-picker-toggle {
   right: auto;
   left: 0.5rem;
 }
 
-[dir='rtl'] .calendar-picker-clear {
+:where(.calendar-picker)[dir='rtl'] .calendar-picker-clear {
   right: auto;
   left: 2rem;
 }

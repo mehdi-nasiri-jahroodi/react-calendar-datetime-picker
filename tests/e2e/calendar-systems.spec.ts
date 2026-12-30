@@ -103,4 +103,29 @@ test.describe('Calendar Systems', () => {
     })
     await expect(page.getByTestId('dtcalendar-basic-result')).toHaveCount(0)
   })
+
+  test('should not mirror a left-to-right calendar on a right-to-left page', async ({
+    page
+  }) => {
+    await page.evaluate(() => (document.documentElement.dir = 'rtl'))
+
+    const arrow = (testId: string) =>
+      page.getByTestId(testId).locator('.calendar-nav-icon').first()
+    await expect(arrow('dtcalendar-gregorian-container')).toHaveCSS(
+      'transform',
+      'none'
+    )
+    await expect(arrow('dtcalendar-jalali-container')).toHaveCSS(
+      'transform',
+      'matrix(-1, 0, 0, 1, 0, 0)'
+    )
+
+    // The button to open the picker stays on the right
+    const picker = page.getByTestId('dtpicker-gregorian-container')
+    const input = (await picker.locator('input').boundingBox())!
+    const toggle = (await picker
+      .locator('.calendar-picker-toggle')
+      .boundingBox())!
+    expect(toggle.x).toBeGreaterThan(input.x + input.width / 2)
+  })
 })

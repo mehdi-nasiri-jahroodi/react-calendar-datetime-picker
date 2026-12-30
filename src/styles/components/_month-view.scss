@@ -53,13 +53,3 @@
     pointer-events: none;
   }
 }
-
-// RTL support
-[dir='rtl'] {
-  .calendar-months {
-    .calendar-month-item {
-      // RTL-specific adjustments if needed
-    }
-  }
-}
-

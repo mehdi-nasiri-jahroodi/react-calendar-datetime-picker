@@ -15,7 +15,7 @@
     justify-content: center;
     width: auto;
 
-    [dir='rtl'] & {
+    :where(.calendar-core)[dir='rtl'] & {
       flex-direction: row-reverse;
     }
   }
@@ -185,7 +185,7 @@
 }
 
 // RTL support
-[dir='rtl'] {
+:where(.calendar-core)[dir='rtl'] {
   .time-selector {
     .time-selector-inputs {
       flex-direction: row-reverse;

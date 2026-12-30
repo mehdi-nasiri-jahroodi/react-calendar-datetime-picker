@@ -130,8 +130,9 @@
 }
 
 
-// RTL support
-[dir='rtl'] {
+// RTL support. Only the direction of the calendar counts, because the page can
+// have another one. :where() keeps the selectors easy to override.
+:where(.calendar-core)[dir='rtl'] {
   .calendar-header {
     .calendar-month-year-title,
     .calendar-year-range-title {

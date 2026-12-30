@@ -2,6 +2,12 @@
 
 Older versions are on the [releases page](https://github.com/mehdi-nasiri-jahroodi/react-calendar-datetime-picker/releases).
 
+## Unreleased
+
+### Fixed
+
+- **Right-to-left pages:** a left-to-right calendar, such as an English one, no longer has mirrored arrows and the minutes before the hours
+
 ## 3.0.0-beta.1
 
 Version 3 has a wheel time picker, your own languages, no dependencies and many bug fixes. Most apps only need the new version. The [Migration Guide](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/migration/) has all changes with examples.

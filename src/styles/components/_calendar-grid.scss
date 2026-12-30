@@ -251,7 +251,7 @@
 }
 
 // RTL support
-[dir='rtl'] {
+:where(.calendar-core)[dir='rtl'] {
   .calendar-day {
     &.calendar-day-range-start {
       border-top-left-radius: 0 !important;
