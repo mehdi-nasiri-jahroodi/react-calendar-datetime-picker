@@ -1,119 +1,41 @@
 # Version Management Guide
 
-## How Versioning Works
+The library follows [semantic versioning](https://semver.org): breaking changes are a new major version, new features a minor version, and bug fixes a patch version.
 
-### Current Version
+## Publish a Version
 
-The current version in `package.json` is **2.0.0** (for the modern rewrite).
+1. Set the version in `package.json` and in `docs/package.json`. Run `pnpm --dir docs run sync:version` to update `docs/app/config/version.ts`.
+2. Add the release notes to `CHANGELOG.md`.
+3. Merge this into `main`. Merging does not publish or deploy anything.
+4. Check that the `NPM_TOKEN` secret of the repository is still valid.
+5. [Create a GitHub release](https://github.com/mehdi-nasiri-jahroodi/react-calendar-datetime-picker/releases/new) from `main`:
+   - **Tag:** `v` and the exact version of `package.json`, such as `v3.0.0-beta.1`
+   - **Description:** the notes from `CHANGELOG.md`
+   - **Set as a pre-release:** only for a beta
 
-The last published version on npm is **1.7.5** (from the old codebase).
+   Publish it directly. Saving it as a draft first can skip the workflows, because they run when a release is created.
 
-### Version Source
+The release starts "Publish to NPM", which runs the tests, builds the library and publishes it. It also starts "Deploy Documentation", see [DEPLOYMENT.md](./DEPLOYMENT.md).
 
-The npm publish workflow gets the version from:
+## Beta Versions
 
-1. **GitHub Release Tag** (automatic):
-   - When you create a GitHub Release with tag `v2.0.0` (or `2.0.0`)
-   - The workflow extracts the version from the tag
-   - Updates `package.json` to match the release tag
-   - Publishes to npm with that version
+| Version        | npm tag  | Installed with                                    |
+| -------------- | -------- | ------------------------------------------------- |
+| `3.0.0-beta.1` | `beta`   | `npm install react-calendar-datetime-picker@beta` |
+| `3.0.0`        | `latest` | `npm install react-calendar-datetime-picker`      |
 
-2. **package.json** (manual trigger):
-   - When manually triggering the workflow
-   - Uses the version currently in `package.json`
+- **A beta also replaces the live docs.** The install commands on the website then have `@beta` (`docs/app/config/packageName.ts`).
+- **Do not use `-rc` versions.** "Publish to NPM" only knows `-beta` and `-alpha`, so it would publish them as `latest`.
 
-## Publishing Process
+## Why the Tag Has to Match package.json
 
-### Step 1: Update Version in package.json
+After publishing, "Deploy Documentation" installs the version of `package.json` from npm. If the tag is `v3.0.0-beta.1` but `package.json` has `3.0.0`, it looks for a version that does not exist, and fails.
 
-Before creating a release, update the version in `package.json`:
+When you start "Publish to NPM" by hand, the version you enter only decides the npm tag. The published version is always the one in `package.json`.
 
-```bash
-# For patch version (1.7.5 → 1.7.6)
-pnpm version patch --no-git-tag-version
-
-# For minor version (1.7.5 → 1.8.0)
-pnpm version minor --no-git-tag-version
-
-# For major version (1.7.5 → 2.0.0)
-pnpm version major --no-git-tag-version
-
-# Or manually edit package.json
-```
-
-### Step 2: Commit and Push
+## Check Versions
 
 ```bash
-git add package.json
-git commit -m "chore: bump version to X.Y.Z"
-git push origin main
-```
-
-### Step 3: Create GitHub Release
-
-1. Go to: https://github.com/mehdi-nasiri-jahroodi/react-calendar-datetime-picker/releases/new
-2. **Tag version**: Enter `v2.0.0` (must match package.json version)
-3. **Release title**: `Version 2.0.0` (or descriptive title)
-4. **Description**: Add release notes
-5. Click **"Publish release"**
-
-### Step 4: Automatic Publishing
-
-The workflow will:
-
-1. Extract version from the release tag (`v2.0.0` → `2.0.0`)
-2. Update `package.json` to match (if different)
-3. Run tests
-4. Build the library
-5. Publish to npm
-
-## Version Sync
-
-The workflow ensures:
-
-- ✅ GitHub Release tag version matches package.json
-- ✅ Published npm version matches the release tag
-- ✅ Version consistency across all sources
-
-## Important Notes
-
-⚠️ **Version Conflict**: If you merge `modern-rewrite` (v2.0.0) to `main` before publishing:
-
-- The `main` branch will have v2.0.0 in package.json
-- But npm still has v1.7.5 published
-- You should publish v2.0.0 as a new major version
-
-### Recommended Approach
-
-1. **Before merging to main**:
-   - Decide on the version (2.0.0 for major rewrite)
-   - Update package.json to that version
-   - Commit and push
-
-2. **After merging to main**:
-   - Create GitHub Release with tag `v2.0.0`
-   - Workflow will publish to npm automatically
-
-3. **For future versions**:
-   - Follow semantic versioning (semver)
-   - Update package.json first
-   - Create matching GitHub Release tag
-
-## Semantic Versioning
-
-- **MAJOR** (2.0.0): Breaking changes, major rewrite
-- **MINOR** (1.8.0): New features, backward compatible
-- **PATCH** (1.7.6): Bug fixes, backward compatible
-
-## Checking Current Versions
-
-```bash
-# Check package.json version
-cat package.json | grep version
-
-# Check npm published version
-pnpm view react-calendar-datetime-picker version
-
-# Check all npm versions
-pnpm view react-calendar-datetime-picker versions
+node -p "require('./package.json').version"
+npm view react-calendar-datetime-picker dist-tags
 ```

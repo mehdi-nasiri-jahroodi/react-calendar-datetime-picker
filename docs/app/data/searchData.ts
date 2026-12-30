@@ -91,10 +91,11 @@ const navigationPages: SearchItem[] = [
   {
     id: 'migration',
     title: 'Migration Guide',
-    description: 'What is new in version 2, and how to migrate from version 1',
+    description:
+      'What is new in version 3, and how to update from version 2 or 1',
     href: '/migration',
     category: 'page',
-    tags: ['upgrade', 'breaking changes', 'migration', 'new', 'v2']
+    tags: ['upgrade', 'breaking changes', 'migration', 'new', 'v3', 'v2']
   },
   {
     id: 'types',

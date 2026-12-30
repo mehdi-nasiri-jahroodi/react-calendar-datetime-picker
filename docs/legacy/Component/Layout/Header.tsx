@@ -2,6 +2,8 @@
 
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
+import { BASE_PATH } from '../../../app/config/basePath'
+import { CURRENT_VERSION } from '../../../app/config/version'
 
 const Header = () => {
   const [isVersionDropdownOpen, setIsVersionDropdownOpen] = useState(false)
@@ -67,25 +69,32 @@ const Header = () => {
             </button>
             {isVersionDropdownOpen && (
               <div className='absolute top-full left-0 mt-1 bg-primary border border-text-lightest border-opacity-30 rounded-md shadow-lg z-50 min-w-[100px]'>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setIsVersionDropdownOpen(false)
-                  }}
-                  className='w-full text-left px-3 py-2 text-xs text-text-lightest hover:bg-white hover:bg-opacity-10 transition-colors rounded-t-md'
-                >
-                  1.7.5
-                </button>
                 <Link
                   href='/'
                   onClick={(e) => {
                     e.stopPropagation()
                     setIsVersionDropdownOpen(false)
                   }}
-                  className='block w-full text-left px-3 py-2 text-xs text-text-lightest hover:bg-white hover:bg-opacity-10 transition-colors rounded-b-md border-t border-text-lightest border-opacity-30'
+                  className='block w-full text-left px-3 py-2 text-xs text-text-lightest hover:bg-white hover:bg-opacity-10 transition-colors rounded-t-md'
+                >
+                  {CURRENT_VERSION.split('-')[0]} (latest)
+                </Link>
+                {/* Not a page of this app: built by scripts/build-v2-docs.sh */}
+                <a
+                  href={`${BASE_PATH}/v2/`}
+                  className='block w-full text-left px-3 py-2 text-xs text-text-lightest hover:bg-white hover:bg-opacity-10 transition-colors border-t border-text-lightest border-opacity-30'
                 >
                   2.0.0
-                </Link>
+                </a>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setIsVersionDropdownOpen(false)
+                  }}
+                  className='w-full text-left px-3 py-2 text-xs text-text-lightest hover:bg-white hover:bg-opacity-10 transition-colors rounded-b-md border-t border-text-lightest border-opacity-30'
+                >
+                  1.7.5
+                </button>
               </div>
             )}
           </div>

@@ -3,6 +3,8 @@
  * Pure content data extracted from page markup.
  */
 
+import { INSTALL_PACKAGE } from '../config/packageName'
+
 export const installationContent = {
   title: 'Installation',
   intro: 'You need React 18 or newer. TypeScript types are included.',
@@ -11,9 +13,9 @@ export const installationContent = {
     title: 'Package Managers',
     description: 'Install the package using npm, yarn, or pnpm:',
     commands: {
-      npm: 'npm install react-calendar-datetime-picker',
-      yarn: 'yarn add react-calendar-datetime-picker',
-      pnpm: 'pnpm add react-calendar-datetime-picker'
+      npm: `npm install ${INSTALL_PACKAGE}`,
+      yarn: `yarn add ${INSTALL_PACKAGE}`,
+      pnpm: `pnpm add ${INSTALL_PACKAGE}`
     }
   },
 

@@ -19,7 +19,8 @@ const features = [
   },
   {
     title: 'Date and time',
-    description: 'Add a time with withTime, in 12-hour or 24-hour format.'
+    description:
+      'Add a time with withTime, in 12-hour or 24-hour format, with dropdowns or scrolling wheels.'
   },
   {
     title: 'Input or calendar only',
@@ -208,21 +209,18 @@ export default function Home() {
       </div>
 
       {/* Features Section */}
-      <div
-        id='new-features-v2x'
-        className='max-w-6xl mx-auto px-4 sm:px-6 pb-16'
-      >
+      <div id='features' className='max-w-6xl mx-auto px-4 sm:px-6 pb-16'>
         <div className='text-center mb-12'>
           <h2 className='text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4 px-4'>
             Features
           </h2>
           <p className='text-gray-600 dark:text-gray-300'>
-            Do you use version 1?{' '}
+            Do you use an older version?{' '}
             <Link
               href='/migration#whats-new'
               className='text-green-700 dark:text-accent-light underline'
             >
-              See what is new in version 2
+              See what is new in version 3
             </Link>
           </p>
         </div>

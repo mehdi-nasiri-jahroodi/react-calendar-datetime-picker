@@ -42,7 +42,7 @@ git worktree remove --force "$V2"
 
 - The base path is `/react-calendar-datetime-picker/v2`.
 - Every page has a message with a link to the current docs, and `noindex` for search engines.
-- The version 1 pages are left out. The version menu links to `/legacy/`.
+- The version 1 pages are left out. The version menu links to the current docs and to `/legacy/`. The build script gives it the current version from `package.json`.
 - The style import is `react-calendar-datetime-picker/style.css`, without `/dist`.
 - The install commands use `react-calendar-datetime-picker@2`, so they do not install a newer version.
 - Calendars are only rendered in the browser (`ClientOnly`). In the HTML, they would show the day of the build as today.

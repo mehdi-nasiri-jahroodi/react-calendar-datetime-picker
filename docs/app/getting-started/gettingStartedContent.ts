@@ -3,6 +3,8 @@
  * Text between backticks is shown as code.
  */
 
+import { INSTALL_PACKAGE } from '../config/packageName'
+
 export const gettingStartedContent = {
   title: 'Quick Start',
   intro: 'Add a date picker to your React app in two steps.',
@@ -10,7 +12,7 @@ export const gettingStartedContent = {
   install: {
     title: '1. Install',
     text: 'You need React 18 or newer.',
-    code: 'npm install react-calendar-datetime-picker'
+    code: `npm install ${INSTALL_PACKAGE}`
   },
 
   firstPicker: {

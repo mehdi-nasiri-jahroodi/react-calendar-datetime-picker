@@ -25,7 +25,7 @@ The library is automatically published to npm when:
 
 - **A new GitHub Release is created** (recommended)
   - Go to: https://github.com/mehdi-nasiri-jahroodi/react-calendar-datetime-picker/releases/new
-  - Create a new release with a tag (e.g., `v2.0.0`)
+  - Create a new release with a tag (e.g., `v3.0.0`)
   - The workflow runs automatically
 - **Manual trigger via GitHub Actions UI** (`workflow_dispatch`)
   - Go to: Actions tab → "Publish to NPM" → "Run workflow"
@@ -59,56 +59,36 @@ The library is automatically published to npm when:
 
 - NPM_TOKEN secret must be set in GitHub repository settings
 - You must be logged in to npm CLI
-- **Version in package.json must match the GitHub Release tag** (e.g., if release tag is `v2.0.0`, package.json should have `"version": "2.0.0"`)
+- **Version in package.json must match the GitHub Release tag** (e.g., if release tag is `v3.0.0`, package.json should have `"version": "3.0.0"`)
 
 ### Version Management
 
-The workflow automatically:
-
-1. Extracts version from GitHub Release tag (e.g., `v2.0.0` → `2.0.0`)
-2. Updates `package.json` to match the release tag version
-3. Publishes to npm with that version
-
-**Important**: Before creating a GitHub Release:
-
-- Update version in `package.json` to match your intended release version
-- Commit and push the changes
-- Create GitHub Release with matching tag (e.g., `v2.0.0`)
-
-See [VERSIONING.md](./VERSIONING.md) for detailed version management guide.
+See [VERSIONING.md](./VERSIONING.md) for the steps of a release and for beta versions.
 
 ## Documentation Website Deployment (GitHub Pages)
 
 ### Automatic Deployment
 
-The website is automatically deployed when:
+The website is deployed when:
 
-- **Push to `main` branch** AND changes are in:
-  - `docs/**` (any file in docs directory)
-  - `package.json` (dependency changes)
-  - `.github/workflows/deploy-docs.yml` (workflow changes)
-- **Manual trigger via GitHub Actions UI** (`workflow_dispatch`)
+- **A GitHub release is created**, also for a beta. The library is built from the source.
+- **"Publish to NPM" is completed**, also when it failed. The library is installed from npm, with the version in `package.json`.
+- **Someone starts it by hand** (`workflow_dispatch`)
   - Go to: Actions tab → "Deploy Documentation" → "Run workflow"
+
+A push to `main` does not deploy the website.
 
 ### Workflow Steps
 
-1. Builds the library (for docs to use)
+1. Builds the library, or installs it from npm
 2. Builds the documentation website
-3. Deploys to GitHub Pages
-
-### Manual Deployment
-
-1. **Build the website**:
-   ```bash
-   pnpm run build:docs
-   ```
-2. **Push to repository** - GitHub Actions will handle deployment
+3. Builds the version 2 docs, see [VERSION_2_DOCS.md](./VERSION_2_DOCS.md)
+4. Deploys to GitHub Pages
 
 ### GitHub Pages Configuration
 
 1. Go to repository **Settings** → **Pages**
 2. **Source**: Select "GitHub Actions"
-3. The workflow will automatically deploy on push
 
 ### Website URL
 
@@ -134,32 +114,12 @@ The website will be available at:
 5. Builds library
 6. Publishes to npm
 
-**Example:**
-
-```bash
-# 1. Update version in package.json
-# 2. Commit and push
-git add package.json
-git commit -m "chore: bump version to 2.0.0"
-git push
-
-# 3. Create a GitHub Release
-# Go to: https://github.com/mehdi-nasiri-jahroodi/react-calendar-datetime-picker/releases/new
-# Tag: v2.0.0
-# Title: Version 2.0.0
-# Click "Publish release"
-# → Workflow automatically runs and publishes to npm
-```
-
 ### `.github/workflows/deploy-docs.yml`
 
 **Trigger Conditions:**
 
-- `push` to branch: `main` only
-- AND changes in paths:
-  - `docs/**`
-  - `package.json`
-  - `.github/workflows/deploy-docs.yml`
+- `release` event with type `created`
+- `workflow_run`: "Publish to NPM" is completed
 - `workflow_dispatch` (manual trigger from Actions UI)
 
 **What it does:**
@@ -171,22 +131,12 @@ git push
 5. Builds documentation website
 6. Deploys to GitHub Pages
 
-**Example:**
-
-```bash
-# Any push to main branch that changes docs/
-git add docs/
-git commit -m "docs: update documentation"
-git push origin main
-# → Workflow automatically runs and deploys to GitHub Pages
-```
-
 ## Workflow Trigger Summary
 
-| Workflow        | Trigger                            | Frequency                      |
-| --------------- | ---------------------------------- | ------------------------------ |
-| **NPM Publish** | GitHub Release created             | When you publish a new version |
-| **Deploy Docs** | Push to main branch (docs changes) | Every time you update docs     |
+| Workflow        | Trigger                                       | Frequency                      |
+| --------------- | --------------------------------------------- | ------------------------------ |
+| **NPM Publish** | GitHub Release created                        | When you publish a new version |
+| **Deploy Docs** | GitHub Release created, NPM Publish completed | With every new version         |
 
 Both workflows can also be manually triggered from the Actions tab if needed.
 

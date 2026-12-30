@@ -149,7 +149,7 @@ main {
   @apply max-w-md mx-auto;
 }
 
-/* Prevent legacy CSS from affecting version 2 calendars */
+/* Prevent legacy CSS from affecting the current calendars */
 /* This ensures calendars don't get white background when navigating from legacy */
 .react-calendar-datetime-picker {
   background-color: transparent !important;
