@@ -86,9 +86,8 @@ See [VERSIONING.md](./VERSIONING.md) for the steps of a release and for beta ver
 
 The website is deployed when:
 
-- **A GitHub release is created**, also for a beta. The library is built from the source.
-- **"Publish to NPM" is completed**, also when it failed. The library is installed from npm, with the version in `package.json`.
-- **Someone starts it by hand** (`workflow_dispatch`)
+- **"Publish to NPM" succeeded**, also for a beta. It waits until npm has the version in `package.json`, and installs the library from there.
+- **Someone starts it by hand** (`workflow_dispatch`). The library is built from the source.
   - Go to: Actions tab → "Deploy Documentation" → "Run workflow"
 
 A push to `main` does not deploy the website.
@@ -133,8 +132,7 @@ The website will be available at:
 
 **Trigger Conditions:**
 
-- `release` event with type `created`
-- `workflow_run`: "Publish to NPM" is completed
+- `workflow_run`: "Publish to NPM" succeeded
 - `workflow_dispatch` (manual trigger from Actions UI)
 
 **What it does:**
@@ -148,10 +146,10 @@ The website will be available at:
 
 ## Workflow Trigger Summary
 
-| Workflow        | Trigger                                       | Frequency                      |
-| --------------- | --------------------------------------------- | ------------------------------ |
-| **NPM Publish** | GitHub Release created                        | When you publish a new version |
-| **Deploy Docs** | GitHub Release created, NPM Publish completed | With every new version         |
+| Workflow        | Trigger                | Frequency                      |
+| --------------- | ---------------------- | ------------------------------ |
+| **NPM Publish** | GitHub Release created | When you publish a new version |
+| **Deploy Docs** | NPM Publish succeeded  | With every new version         |
 
 Both workflows can also be manually triggered from the Actions tab if needed.
 

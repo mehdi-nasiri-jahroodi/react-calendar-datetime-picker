@@ -15,7 +15,7 @@ The library follows [semantic versioning](https://semver.org): breaking changes 
 
    Publish it directly. Saving it as a draft first can skip the workflows, because they run when a release is created.
 
-The release starts "Publish to NPM", which runs the tests, builds the library and publishes it. It also starts "Deploy Documentation", see [DEPLOYMENT.md](./DEPLOYMENT.md).
+The release starts "Publish to NPM", which runs the tests, builds the library and publishes it. After that, "Deploy Documentation" starts, see [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 ## Beta Versions
 

@@ -3,10 +3,7 @@ name: Deploy Documentation
 on:
   # Manual trigger from GitHub Actions UI
   workflow_dispatch:
-  # Trigger docs deployment when a release is created (after npm publish)
-  release:
-    types: [created]
-  # Trigger docs deployment after npm publish completes successfully
+  # Deploy after a version is published to npm, which a release starts
   workflow_run:
     workflows: ['Publish to NPM']
     types:
@@ -24,16 +21,10 @@ concurrency:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    # Always run for manual triggers (workflow_dispatch) - allows reruns
-    # For automatic triggers:
-    # - release events always run (releases are created successfully)
-    # - workflow_run: removed conclusion check to allow manual reruns
-    #   Note: To prevent automatic runs on failure, use "Run workflow" button (workflow_dispatch)
-    #   instead of "Re-run" when you want to manually trigger after a failure
+    # Not when publishing failed: the docs would show a version that is not on npm
     if: |
       github.event_name == 'workflow_dispatch' ||
-      github.event_name == 'release' ||
-      github.event_name == 'workflow_run'
+      github.event.workflow_run.conclusion == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -105,6 +96,18 @@ jobs:
       - name: Build library from source (for docs to use)
         if: github.event_name != 'workflow_run'
         run: pnpm run build
+
+      - name: Wait until npm has the new version
+        if: github.event_name == 'workflow_run'
+        timeout-minutes: 15
+        run: |
+          # It takes a few minutes after publishing
+          URL="https://registry.npmjs.org/react-calendar-datetime-picker"
+          VERSION="${{ steps.get_published_version.outputs.version }}"
+          until curl -fsS "$URL" | jq -e --arg v "$VERSION" '.versions[$v]' > /dev/null; do
+            echo "Waiting for $VERSION"
+            sleep 15
+          done
 
       - name: Update docs package.json to use npm version
         if: github.event_name == 'workflow_run'
