@@ -40,7 +40,7 @@ The library is automatically published to npm when:
 ### Markdown Docs for AI Tools
 
 - `pnpm run build:docs` writes `llms.txt` and a Markdown version of every page to `docs/out`. They are made from the built pages, so there is nothing to update by hand.
-- `pnpm publish` also puts them into the package, in `dist/docs` (see `pack:docs`). This builds the docs, so stop a running docs dev server first.
+- Publishing also puts them into the package, in `dist/docs` (see `pack:docs`). This builds the docs, so stop a running docs dev server first.
 - Page titles and descriptions are in `docs/app/config/pages.ts`. Add new pages there too: the sitemap and `llms.txt` use this list.
 
 ### Manual Deployment
@@ -57,9 +57,24 @@ The library is automatically published to npm when:
 
 ### Prerequisites
 
-- NPM_TOKEN secret must be set in GitHub repository settings
-- You must be logged in to npm CLI
+- The [trusted publisher](#trusted-publisher) must be set up on npmjs.com
+- To publish by hand, you must be logged in to npm CLI
 - **Version in package.json must match the GitHub Release tag** (e.g., if release tag is `v3.0.0`, package.json should have `"version": "3.0.0"`)
+
+### Trusted Publisher
+
+"Publish to NPM" has no npm token. npm trusts the workflow file instead, see the [npm docs](https://docs.npmjs.com/trusted-publishers). In the settings of the package on npmjs.com, under "Trusted Publisher", choose GitHub Actions and enter:
+
+| Field                | Value                            |
+| -------------------- | -------------------------------- |
+| Organization or user | `mehdi-nasiri-jahroodi`          |
+| Repository           | `react-calendar-datetime-picker` |
+| Workflow filename    | `npm-publish.yml`                |
+| Environment name     | Leave empty                      |
+| Allowed actions      | Allow `npm publish`              |
+
+- A new trusted publisher expires when nothing is published with it within 2 days.
+- npm does not check these values when you save them. Set it up again if you rename the workflow file or the repository.
 
 ### Version Management
 
@@ -160,7 +175,7 @@ pnpm run build:docs    # Build docs for production
 
 ### NPM Publish Fails
 
-- Check NPM_TOKEN secret is set correctly
+- With an authentication error, check the values of the [trusted publisher](#trusted-publisher)
 - Verify package.json version is updated
 - Ensure you have publish permissions on npm
 

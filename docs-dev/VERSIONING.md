@@ -7,7 +7,7 @@ The library follows [semantic versioning](https://semver.org): breaking changes 
 1. Set the version in `package.json` and in `docs/package.json`. Run `pnpm --dir docs run sync:version` to update `docs/app/config/version.ts`.
 2. Add the release notes to `CHANGELOG.md`.
 3. Merge this into `main`. Merging does not publish or deploy anything.
-4. Check that the `NPM_TOKEN` secret of the repository is still valid.
+4. Check that the trusted publisher is set up on npmjs.com, see [DEPLOYMENT.md](./DEPLOYMENT.md#trusted-publisher).
 5. [Create a GitHub release](https://github.com/mehdi-nasiri-jahroodi/react-calendar-datetime-picker/releases/new) from `main`:
    - **Tag:** `v` and the exact version of `package.json`, such as `v3.0.0-beta.1`
    - **Description:** the notes from `CHANGELOG.md`
