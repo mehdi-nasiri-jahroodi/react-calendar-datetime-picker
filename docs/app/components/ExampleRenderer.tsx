@@ -34,6 +34,17 @@ const toCode = (value: unknown): string => {
   return JSON.stringify(value)
 }
 
+// Show a selected value. JSON has dates in UTC, and that can look like another day
+const toResult = (value: unknown): string =>
+  JSON.stringify(
+    value ?? null,
+    function (this: Record<string, unknown>, key, jsonValue) {
+      const original = this[key]
+      return original instanceof Date ? original.toString() : jsonValue
+    },
+    2
+  )
+
 export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
   config,
   exampleKey,
@@ -962,9 +973,7 @@ ${propsCode ? propsCode + '\n' : ''}${onChangeCode}
                           padding: '0.75rem'
                         }}
                       >
-                        {selectedValue
-                          ? JSON.stringify(selectedValue, null, 2)
-                          : 'null'}
+                        {toResult(selectedValue)}
                       </SyntaxHighlighter>
                     </div>
                   </div>
@@ -984,32 +993,7 @@ ${propsCode ? propsCode + '\n' : ''}${onChangeCode}
                           padding: '0.75rem'
                         }}
                       >
-                        {jsDateValue === null || jsDateValue === undefined
-                          ? 'null'
-                          : Array.isArray(jsDateValue)
-                            ? JSON.stringify(
-                                jsDateValue.map((d) => d.toString()),
-                                null,
-                                2
-                              )
-                            : jsDateValue instanceof Date
-                              ? JSON.stringify(jsDateValue.toString(), null, 2)
-                              : jsDateValue &&
-                                  typeof jsDateValue === 'object' &&
-                                  'from' in jsDateValue
-                                ? JSON.stringify(
-                                    {
-                                      from: jsDateValue.from
-                                        ? jsDateValue.from.toString()
-                                        : null,
-                                      to: jsDateValue.to
-                                        ? jsDateValue.to.toString()
-                                        : null
-                                    },
-                                    null,
-                                    2
-                                  )
-                                : 'null'}
+                        {toResult(jsDateValue)}
                       </SyntaxHighlighter>
                     </div>
                   </div>
@@ -1053,9 +1037,7 @@ ${propsCode ? propsCode + '\n' : ''}${onChangeCode}
                         padding: '0.75rem'
                       }}
                     >
-                      {selectedValue
-                        ? JSON.stringify(selectedValue, null, 2)
-                        : 'null'}
+                      {toResult(selectedValue)}
                     </SyntaxHighlighter>
                   </div>
                 </div>

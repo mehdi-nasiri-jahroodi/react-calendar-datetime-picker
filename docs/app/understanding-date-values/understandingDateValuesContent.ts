@@ -133,6 +133,32 @@ function App() {
     />
   )
 }`
+    },
+    {
+      id: 'timezone',
+      title: 'Dates with a timezone',
+      text: 'In `initValue`, a date without a time is the same day everywhere. A date with a `Z` at the end is an exact moment in UTC. The calendar shows it in the timezone of the user, like `new Date()` does, and that can be another day.',
+      code: `import { DtPicker } from 'react-calendar-datetime-picker'
+
+function App() {
+  return (
+    <>
+      {/* Only a day, such as a birthday: 25 December everywhere */}
+      <DtPicker initValue="2024-12-25" onChange={() => {}} />
+
+      {/* An exact moment, such as a meeting: 25 December, 00:00 in Berlin,
+          and 24 December, 18:00 in New York */}
+      <DtPicker
+        initValue="2024-12-24T23:00:00.000Z"
+        withTime
+        showTimeInput
+        onChange={() => {}}
+      />
+    </>
+  )
+}`,
+      after:
+        '`jsDate.toISOString()` gives you a date with a `Z`. Use it to save an exact moment. To save only a day, use `dayToString(value, "-")`.'
     }
   ] as Array<{
     id: string
