@@ -23,6 +23,13 @@ Older versions are on the [releases page](https://github.com/mehdi-nasiri-jahroo
 - **Ranges with a time:** an `initValue` that ends at an earlier time on the same day is not used and is reported by `onError`, like one that ends on an earlier day
 - **Right-to-left ranges with a time:** the start time is on the right, so it is read first
 - **Disabled weekend days:** with `showWeekend`, they have the color of other disabled days
+- **Months:** the calendar no longer jumps to another month when your app changes the value in `onChange`, such as sorting the dates or rounding the minutes
+- **Time of a picked day:** with `withTime`, a day starts at 00:00 and the end of a range is 23:59 until the user selects a time. Both got the current time. A time that is already selected is kept
+- **`initValue` without a time:** with `withTime`, a `Day` without `hour` and `minute` shows 00:00 in the input too, like the calendar. The end of a range or week is 23:59, also for date strings such as `"2026-05-08"`, and `onChange` reports it once
+- **Ranges picked backwards:** the selected start time stays at the start. It moved to the end
+- **Font:** the days, the buttons and the input have the font of the calendar or your page, and not the font of the browser
+- **Presets with a time:** a preset without its own times starts at 00:00 and ends at 23:59. "Last 7 days", "Last 30 days" and custom presets used the current time
+- **Selected weekend days of another month:** with `showWeekend`, they are no longer white on light green
 - **Persian numerals:** `parseDateString` and `parseAndValidateDate` read them in the Gregorian calendar too
 
 ## 3.0.0-beta.1

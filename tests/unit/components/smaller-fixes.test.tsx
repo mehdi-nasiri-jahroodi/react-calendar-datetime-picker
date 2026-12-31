@@ -273,7 +273,11 @@ describe('callbacks when the app stores the value in another format', () => {
       withTime: true,
       dateFormat: 'YYYY/MM/DD'
     })
-    expect(click(day(8)).filter((name) => name === 'onChange')).toHaveLength(2)
+    click(day(8))
+    fireEvent.change(document.querySelector('.time-selector-hour')!, {
+      target: { value: '9' }
+    })
+    expect(click(day(9)).filter((name) => name === 'onChange')).toHaveLength(2)
   })
 })
 

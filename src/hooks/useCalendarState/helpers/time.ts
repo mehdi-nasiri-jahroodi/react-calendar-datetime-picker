@@ -20,19 +20,23 @@ export function getTime(day: Day | null | undefined): TimeOfDay | null {
   return hasTime(day) ? { hour: day.hour, minute: day.minute } : null
 }
 
+/** Times of a picked day when the user has not selected a time */
+export const START_TIME = { hour: 0, minute: 0 }
+export const END_TIME = { hour: 23, minute: 59 }
+
 /**
  * Give a newly picked day a time if withTime is enabled and it has none.
- * Keeps the time of the previous selection, or falls back to the system time.
+ * Keeps the time of the previous selection, or uses the fallback.
  */
 export function resolveTime(
   day: Day,
   withTime: boolean,
-  previous: TimeOfDay | null | undefined
+  previous?: TimeOfDay | null,
+  fallback: TimeOfDay = START_TIME
 ): Day {
-  if (withTime && !hasTime(day) && hasTime(previous)) {
-    return { ...day, hour: previous.hour, minute: previous.minute }
-  }
-  return addSystemTimeIfNeeded(day, withTime)
+  if (!withTime || hasTime(day)) return day
+  const { hour, minute } = hasTime(previous) ? previous : fallback
+  return { ...day, hour, minute }
 }
 
 const toMinutes = (day: Day) => (day.hour ?? 0) * 60 + (day.minute ?? 0)
@@ -51,29 +55,14 @@ export function limitEndTime(
 }
 
 /**
- * Add system time to a day if withTime is enabled and time is missing
+ * Give a range without times full days: from 00:00 to 23:59
  */
-export function addSystemTimeIfNeeded(day: Day, withTime: boolean): Day {
-  if (withTime && (day.hour === undefined || day.minute === undefined)) {
-    const now = new Date()
-    return {
-      ...day,
-      hour: now.getHours(),
-      minute: now.getMinutes()
-    }
-  }
-  return day
-}
-
-/**
- * Add system time to both from and to in a range if needed
- */
-export function addSystemTimeToRange(
-  range: { from: Day; to: Day | null },
+export function addFullDayTimes(
+  { from, to }: { from: Day; to: Day | null },
   withTime: boolean
 ): { from: Day; to: Day | null } {
   return {
-    from: addSystemTimeIfNeeded(range.from, withTime),
-    to: range.to ? addSystemTimeIfNeeded(range.to, withTime) : null
+    from: resolveTime(from, withTime),
+    to: to && resolveTime(to, withTime, null, END_TIME)
   }
 }

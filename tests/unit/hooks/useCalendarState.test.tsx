@@ -306,7 +306,7 @@ describe('useCalendarState', () => {
     expect(call[2]).toBe('2023/01/01 14:30') // formattedString
   })
 
-  it('adds system time if withTime is true', () => {
+  it('starts at 00:00 if withTime is true', () => {
     const { result } = renderHook(() =>
       useCalendarState({
         calendarSystem: 'gregorian',
@@ -322,10 +322,10 @@ describe('useCalendarState', () => {
       result.current.actions.selectDate(day)
     })
 
-    // System time is mocked to 12:00
+    // Not the current time, which is mocked to 12:00
     expect(result.current.state.selectedValue).toEqual({
       ...day,
-      hour: 12,
+      hour: 0,
       minute: 0
     })
   })

@@ -192,12 +192,15 @@
       color: var(--calendar-weekends);
     }
 
-    // When weekend is selected or in range, use white text for better readability
-    &.calendar-day-selected,
-    &.calendar-day-in-range,
-    &.calendar-day-range-start,
-    &.calendar-day-range-end {
-      color: white;
+    // When weekend is selected or in range, use white text for better readability.
+    // Selected days of another month have a light background and keep their color.
+    &:where(:not(.calendar-day-other-month)) {
+      &.calendar-day-selected,
+      &.calendar-day-in-range,
+      &.calendar-day-range-start,
+      &.calendar-day-range-end {
+        color: white;
+      }
     }
   }
 

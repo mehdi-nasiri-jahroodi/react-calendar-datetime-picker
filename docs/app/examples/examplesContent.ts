@@ -142,7 +142,7 @@ onGoToToday?: () => void`
 • maxDate - Sets the maximum selectable date. Dates after this date will be disabled. Accepts \`Day\`, \`Date\`, date string, or timestamp.
 • disabledDates - Array of specific dates to disable. Each date can be a \`Day\`, \`Date\`, date string, or timestamp.
 • isDateDisabled - Custom function to determine if a date should be disabled. Receives a \`Day\` object and returns \`true\` if the date should be disabled. Useful for disabling weekends or for your own rules. With the Jalali calendar it receives a Jalali date, so convert it with \`jalaliToGregorian\` before you create a \`Date\`.
-Limits are for whole days and ignore the time: with \`withTime\` and \`minDate: new Date()\`, an earlier time today can still be selected.`
+Limits are for whole days and ignore the time: with \`withTime\` and \`minDate: new Date()\`, an earlier time today can still be selected, and today starts at 00:00 when it is picked. Check the time in \`onChange\` if it matters.`
       }
     ]
   },
@@ -203,7 +203,8 @@ interface CustomPresetRange {
   • \`last30days\` - Show "Last 30 days" button
   • \`thisMonth\` - Show "This month" button
   • \`lastMonth\` - Show "Last month" button
-  • \`custom\` - Array of custom preset ranges with custom labels and date ranges`
+  • \`custom\` - Array of custom preset ranges with custom labels and date ranges
+  With \`withTime\`, presets start at 00:00 and end at 23:59. A custom preset can have its own times.`
       }
     ]
   },

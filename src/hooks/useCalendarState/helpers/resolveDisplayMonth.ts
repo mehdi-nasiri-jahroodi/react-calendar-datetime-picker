@@ -24,6 +24,31 @@ export function getStartDay(
 }
 
 /**
+ * Check if a selected day is in one of the displayed months. For a range, the
+ * days between its start and end count too.
+ */
+export function isValueVisible(
+  value: Day | Range | Multi | Week | null,
+  displayMonth: Day,
+  numberOfMonths: number,
+  calendarSystem: CalendarLocale
+): boolean {
+  if (!value) return false
+  const toMonths = ({ year, month }: Day) => year * 12 + month
+  const months = getMonthsToDisplay(
+    displayMonth,
+    numberOfMonths,
+    calendarSystem
+  ).map(toMonths)
+  const isVisible = (from: Day, to: Day) =>
+    months.some((month) => month >= toMonths(from) && month <= toMonths(to))
+
+  if (Array.isArray(value)) return value.some((day) => isVisible(day, day))
+  if ('from' in value) return isVisible(value.from, value.to ?? value.from)
+  return isVisible(value, value)
+}
+
+/**
  * Resolve the display month based on the new value and current state
  */
 export function resolveDisplayMonth(

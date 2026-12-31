@@ -89,7 +89,7 @@ export interface ReducerResult {
 
 **Responsibilities**:
 
-- Keeps the time of the previous selection if `withTime` is enabled, or adds the system time if there is none
+- Keeps the time of the previous selection if `withTime` is enabled, or uses 00:00 if there is none
 - Updates `selectedValue` with the selected day
 - Resolves display month based on selection
 - Returns emitted value for callbacks
@@ -243,10 +243,9 @@ if (isStartDate) {
 
 **Functions**:
 
-- `resolveTime(day, withTime, previous): Day` - Keep the previous time if the day has none, or fall back to the system time
+- `resolveTime(day, withTime, previous, fallback): Day` - Keep the previous time if the day has none, or use the fallback (00:00 by default)
 - `getTime(day): TimeOfDay | null` - Get only the hour and minute of a day
-- `addSystemTimeIfNeeded(day: Day, withTime: boolean): Day` - Add current system time if time is missing
-- `addSystemTimeToRange(range, withTime): Range` - Add system time to both from and to
+- `addFullDayTimes(range, withTime): Range` - Give a range without times 00:00 and 23:59
 
 **Usage**: Ensures dates have time values when `withTime` is enabled.
 
@@ -661,7 +660,7 @@ All tests pass (19/19) after refactoring:
 - ✅ View changes
 - ✅ Clear selection
 - ✅ Preset range selection
-- ✅ System time addition
+- ✅ Default times (00:00, and 23:59 for the end of a range)
 - ✅ External initValue sync
 - ✅ Jalali calendar support
 

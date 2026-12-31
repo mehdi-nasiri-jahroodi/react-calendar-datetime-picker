@@ -12,7 +12,7 @@ import { multiReducer } from './multi'
 import { timeReducer } from './time'
 import { navigationReducer } from './navigation'
 import { convertToJsDate } from '../../../utils/date-conversion'
-import { resolveDisplayMonth } from '../helpers/resolveDisplayMonth'
+import { isValueVisible } from '../helpers/resolveDisplayMonth'
 import {
   areNormalizedValuesEqual,
   areValuesEqual,
@@ -88,16 +88,16 @@ export function calendarReducer(
       return { state: { ...state, selectedValue: action.payload } }
     }
 
-    const displayMonth =
-      context.type === 'week'
-        ? resolveDisplayMonth(
-            state.displayMonth,
-            action.payload,
-            context.numberOfMonths,
-            context.calendarSystem,
-            'week'
-          )
-        : extractMonthFromValue(action.payload) || state.displayMonth
+    // The app can change the value in onChange, such as sort the dates or round
+    // the minutes. Stay on the displayed month when a part of it is visible.
+    const displayMonth = isValueVisible(
+      action.payload,
+      state.displayMonth,
+      context.numberOfMonths,
+      context.calendarSystem
+    )
+      ? state.displayMonth
+      : extractMonthFromValue(action.payload) || state.displayMonth
     return {
       state: {
         ...state,

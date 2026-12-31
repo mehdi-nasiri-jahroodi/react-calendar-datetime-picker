@@ -52,12 +52,12 @@ function App() {
   )
 }`,
       after:
-        'With `withTime`, the `Day` object also has `hour` (0-23) and `minute` (0-59). When the date is cleared, `value` is `null`.'
+        'With `withTime`, the `Day` object also has `hour` (0-23) and `minute` (0-59). They are 00:00 until the user selects a time. When the date is cleared, `value` is `null`.'
     },
     {
       id: 'range',
       title: 'Range and week',
-      text: '`onChange` runs after each click. After the first click of a range, `to` is `null`. Wait until `to` has a value before you use the range. A week is always complete. Without `withTime`, `jsDate.to` is 23:59 on the last day, so the range includes the whole day. With `withTime`, a week starts at 00:00 and ends at 23:59 until the user changes the times.',
+      text: '`onChange` runs after each click. After the first click of a range, `to` is `null`. Wait until `to` has a value before you use the range. A week is always complete. Without `withTime`, `jsDate.to` is 23:59 on the last day, so the range includes the whole day. With `withTime`, a range or week starts at 00:00 and ends at 23:59 until the user changes the times.',
       code: `import { DtPicker } from 'react-calendar-datetime-picker'
 
 function App() {

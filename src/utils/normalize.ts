@@ -32,6 +32,11 @@ import {
   startOfDay
 } from './date-comparison'
 import { compareDays, isValidDay } from './validation'
+import {
+  END_TIME,
+  resolveTime,
+  START_TIME
+} from '../hooks/useCalendarState/helpers/time'
 
 /**
  * Check if we're in development mode
@@ -368,6 +373,25 @@ function resolveFormattedDay(
 }
 
 /**
+ * Check if a date string has a time. Parsed strings without one start at 00:00,
+ * so the parsed day can't tell.
+ */
+function hasTimeText(
+  value: string,
+  dateFormat?: string,
+  amPmLabels?: AmPmLabels
+): boolean {
+  const text = toEnglishNumeral(value.trim())
+  const formatted = dateFormat
+    ? parseFormattedString(
+        amPmLabels ? toEnglishAmPm(text, amPmLabels) : text,
+        dateFormat
+      )
+    : null
+  return formatted ? formatted.hour !== undefined : /\d:\d{2}/.test(text)
+}
+
+/**
  * Normalize a single day object
  * Ensures all required fields are present and valid
  * Supports: Day objects, Date objects, date strings, and timestamps (numbers)
@@ -560,8 +584,29 @@ export function normalizeInitValueWithErrors(
   withTime = false
 ): { value: Day | Range | Multi | Week | null; errors: CalendarError[] } {
   const errors: CalendarError[] = []
-  const normalizeDay = (day: unknown, field: string) =>
-    normalizeDayWithErrors(day, calendarSystem, field, dateFormat, amPmLabels)
+  const normalizeDay = (day: unknown, field: string, isEnd = false) => {
+    const result = normalizeDayWithErrors(
+      day,
+      calendarSystem,
+      field,
+      dateFormat,
+      amPmLabels
+    )
+    // A day without a time starts at 00:00, or ends at 23:59 to include the whole
+    // last day. The time of multiple dates can't be selected.
+    if (result.value && withTime && type !== 'multi') {
+      const isDateOnly =
+        typeof day === 'string' && !hasTimeText(day, dateFormat, amPmLabels)
+      const { year, month, day: dayOfMonth } = result.value
+      result.value = resolveTime(
+        isDateOnly ? { year, month, day: dayOfMonth } : result.value,
+        withTime,
+        null,
+        isEnd ? END_TIME : START_TIME
+      )
+    }
+    return result
+  }
   const toRange = (from: Day, to: Day | null, compareTimes: boolean) => {
     if (!to || !isRangeReversed(from, to, calendarSystem, compareTimes)) {
       return { value: { from, to }, errors }
@@ -594,7 +639,7 @@ export function normalizeInitValueWithErrors(
   if (type === 'range') {
     if (isRangeInput(value)) {
       const fromResult = normalizeDay(value.from, `${fieldName}.from`)
-      const toResult = normalizeDay(value.to, `${fieldName}.to`)
+      const toResult = normalizeDay(value.to, `${fieldName}.to`, true)
 
       if (fromResult.error) errors.push(fromResult.error)
       if (toResult.error) errors.push(toResult.error)
@@ -623,7 +668,7 @@ export function normalizeInitValueWithErrors(
     // Week can accept a single date (which will be converted to week bounds) or a week object
     if (isRangeInput(value) && !isEmptyInput(value.to)) {
       const fromResult = normalizeDay(value.from, `${fieldName}.from`)
-      const toResult = normalizeDay(value.to, `${fieldName}.to`)
+      const toResult = normalizeDay(value.to, `${fieldName}.to`, true)
 
       if (fromResult.error) errors.push(fromResult.error)
       if (toResult.error) errors.push(toResult.error)

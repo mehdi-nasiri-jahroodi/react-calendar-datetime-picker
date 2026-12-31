@@ -11,8 +11,8 @@ import type {
 } from '../types'
 import type { Day, Range } from '../../../types'
 import {
-  addSystemTimeIfNeeded,
-  addSystemTimeToRange,
+  addFullDayTimes,
+  END_TIME,
   getTime,
   limitEndTime,
   resolveTime
@@ -24,22 +24,24 @@ import { isBefore } from '../../../utils/date-comparison'
  * Complete a range with its second picked day
  */
 function completeRange(
-  start: Day,
+  startDay: Day,
   picked: Day,
   pendingEndTime: CalendarState['pendingEndTime'],
   { withTime, calendarSystem }: ReducerContext
 ): Range {
+  // The start of an initValue can have no time
+  const start = resolveTime(startDay, withTime)
   const isReversed = isBefore(picked, start, calendarSystem)
 
-  if (isReversed && withTime && pendingEndTime) {
+  if (isReversed && withTime) {
     // Swap the days only: start and end times stay on their own side
     return {
       from: resolveTime(picked, withTime, start),
-      to: { ...start, ...pendingEndTime }
+      to: { ...start, ...(pendingEndTime ?? END_TIME) }
     }
   }
 
-  const end = resolveTime(picked, withTime, pendingEndTime)
+  const end = resolveTime(picked, withTime, pendingEndTime, END_TIME)
   if (isReversed) {
     return { from: end, to: start }
   }
@@ -89,13 +91,8 @@ export function rangeReducer(
         return null
       }
 
-      const fromWithTime = addSystemTimeIfNeeded(
-        currentRange.from,
-        context.withTime
-      )
-
       const finalRange = completeRange(
-        fromWithTime,
+        currentRange.from,
         action.payload,
         state.pendingEndTime,
         context
@@ -111,11 +108,8 @@ export function rangeReducer(
     }
 
     case 'SELECT_RANGE_DIRECT': {
-      const { from, to } = addSystemTimeToRange(
-        action.payload,
-        context.withTime
-      )
-      // The time of a preset can be later than the current time of its other side
+      const { from, to } = addFullDayTimes(action.payload, context.withTime)
+      // A preset on one day can have an end time before its start time
       const newRange: Range = {
         from,
         to:

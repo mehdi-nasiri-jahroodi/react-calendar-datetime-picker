@@ -59,11 +59,11 @@ describe('useCalendarState keeps the selected time', () => {
       expect(result.current.state.selectedValue).toEqual(day(15, 8, 5))
     })
 
-    it('uses the current time after the selection is cleared', () => {
+    it('starts at 00:00 after the selection is cleared', () => {
       const result = setup('single', day(24, 14, 30))
       act(() => result.current.actions.clearSelection())
       select(result, day(15))
-      expect(result.current.state.selectedValue).toEqual(day(15, 12, 0))
+      expect(result.current.state.selectedValue).toEqual(day(15, 0, 0))
     })
 
     it('does not add a time when withTime is false', () => {
@@ -111,14 +111,46 @@ describe('useCalendarState keeps the selected time', () => {
       })
     })
 
-    it('uses the current time for the end after the selection is cleared', () => {
+    it('selects full days after the selection is cleared', () => {
       const result = setup('range', range)
       select(result, day(10))
       act(() => result.current.actions.clearSelection())
       select(result, day(10), day(12))
       expect(result.current.state.selectedValue).toEqual({
-        from: day(10, 12, 0),
-        to: day(12, 12, 0)
+        from: day(10, 0, 0),
+        to: day(12, 23, 59)
+      })
+    })
+
+    it.each([
+      ['in order', [10, 12]],
+      ['in reverse', [12, 10]]
+    ])('selects full days without a selected time, %s', (_name, days) => {
+      const result = setup('range', null)
+      select(result, ...days.map((d) => day(d)))
+      expect(result.current.state.selectedValue).toEqual({
+        from: day(10, 0, 0),
+        to: day(12, 23, 59)
+      })
+    })
+
+    it('includes the whole day when both picks are the same', () => {
+      const result = setup('range', null)
+      select(result, day(10), day(10))
+      expect(result.current.state.selectedValue).toEqual({
+        from: day(10, 0, 0),
+        to: day(10, 23, 59)
+      })
+    })
+
+    it('keeps a changed start time when the days are picked in reverse', () => {
+      const result = setup('range', null)
+      select(result, day(12))
+      act(() => result.current.actions.updateTime(day(12), 9, 0, 'from'))
+      select(result, day(10))
+      expect(result.current.state.selectedValue).toEqual({
+        from: day(10, 9, 0),
+        to: day(12, 23, 59)
       })
     })
   })
