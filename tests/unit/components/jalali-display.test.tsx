@@ -76,7 +76,8 @@ describe('showGregorianDays', () => {
 describe('month numbers', () => {
   it.each([
     ['jalali', 'fa', '۱. فروردین', '۱۲. اسفند', 'اسفند'],
-    ['jalali', 'en', '1. Farvardin', '12. Esfand', 'Esfand']
+    ['jalali', 'en', '1. Farvardin', '12. Esfand', 'Esfand'],
+    ['gregorian', 'en', '1. January', '12. December', 'December']
   ] as const)('%s, %s', (calendarSystem, locale, first, last, lastName) => {
     render(<DtCalendar calendarSystem={calendarSystem} locale={locale} />)
     fireEvent.click(document.querySelector('.calendar-month-btn')!)
@@ -88,16 +89,12 @@ describe('month numbers', () => {
     expect(months[11]).toHaveAccessibleName(lastName)
   })
 
-  // Korean month names are numbers already
-  it.each([
-    ['en', 'September'],
-    [ko, '9월']
-  ] as const)('are not shown in the Gregorian calendar, %#', (locale, name) => {
-    render(<DtCalendar locale={locale} />)
+  it('are not repeated in Korean, where the names are numbers already', () => {
+    render(<DtCalendar locale={ko} />)
     fireEvent.click(document.querySelector('.calendar-month-btn')!)
 
     expect(
       document.querySelectorAll('.calendar-month-item')[8].textContent
-    ).toBe(name)
+    ).toBe('9월')
   })
 })

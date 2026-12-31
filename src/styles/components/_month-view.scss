@@ -44,7 +44,7 @@
 
     // Make room for the number, or long names don't fit
     &:has(.calendar-month-number) {
-      font-size: calc(var(--calendar-month-view-font-size-selected) * 0.7);
+      font-size: var(--calendar-month-view-font-size);
     }
   }
 

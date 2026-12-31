@@ -69,6 +69,8 @@ const MonthViewInner: React.FC<MonthViewProps> = (props) => {
         {monthNames.map((monthName, index) => {
           const month = index + 1
           const isCurrentMonth = month === displayMonth.month
+          // Some languages already have the number in the name, such as 1월
+          const hasNumber = /\d/.test(monthName)
 
           const classNames = [
             'calendar-month-item',
@@ -91,7 +93,7 @@ const MonthViewInner: React.FC<MonthViewProps> = (props) => {
               aria-selected={isCurrentMonth}
               aria-current={isCurrentMonth ? 'date' : undefined}
             >
-              {calendarSystem === 'jalali' && (
+              {!hasNumber && (
                 <>
                   <span className='calendar-month-number'>
                     {formatNumber(month, translations.numbers)}.
