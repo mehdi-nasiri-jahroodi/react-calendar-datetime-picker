@@ -112,10 +112,13 @@ function splitDateFormat(format: string): { text: string; isToken: boolean }[] {
 }
 
 /**
- * Remove the time from a format string, with the separators inside it
- * Example: "DD/MM/YYYY HH:mm" becomes "DD/MM/YYYY"
+ * Remove only the time from a format string, and keep the separators around it
+ * Example: "DD/MM/YYYY, HH:mm" becomes "DD/MM/YYYY,"
+ *
+ * To read text such as "09/05/2026, 14:05:00". To show dates, use
+ * removeTimeFormat.
  */
-export function removeTimeFormat(format: string): string {
+export function removeTimeTokens(format: string): string {
   const parts = splitDateFormat(format)
   const isTime = (index: number) =>
     !!parts[index]?.isToken && TIME_TOKENS.includes(parts[index].text)
@@ -129,6 +132,73 @@ export function removeTimeFormat(format: string): string {
     .join('')
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+/**
+ * Text that stays between two date tokens, or at the start or end of a format,
+ * when the time in it is removed
+ */
+function getTextWithoutTime(
+  before: string,
+  after: string,
+  hasDateBefore: boolean,
+  hasDateAfter: boolean
+): string {
+  // Brackets around the time go away, brackets around everything stay
+  const opened = before.match(/[([{]/g) ?? []
+  const closed = after.match(/[)\]}]/g) ?? []
+
+  if (!hasDateBefore) {
+    if (!hasDateAfter) return ''
+    const openedByDate = after.match(/[([{]+$/)?.[0] ?? ''
+    return opened.slice(closed.length).join('') + openedByDate
+  }
+
+  // Text attached to the date belongs to it, such as the 일 in "DD일 HH:mm", but
+  // not separators, such as a comma or the T of ISO dates
+  const attached = /^[T.]$/.test(before)
+    ? ''
+    : before.split(/\s/)[0].replace(/[^\p{L}\p{M}\p{N})\]}.]+$/u, '')
+  if (!hasDateAfter) return attached + closed.slice(opened.length).join('')
+
+  return opened.reduce((text) => text.replace(/[)\]}]/, ''), attached + after)
+}
+
+/**
+ * Remove the time from a format string, with the separators around it
+ * Example: "DD/MM/YYYY, HH:mm" becomes "DD/MM/YYYY"
+ */
+export function removeTimeFormat(format: string): string {
+  let result = ''
+  let hasDate = false
+  // Text since the last date token. `after` is null until there is a time.
+  let before = ''
+  let after: string | null = null
+
+  const addText = (hasDateAfter: boolean) => {
+    result +=
+      after === null
+        ? before
+        : getTextWithoutTime(before, after, hasDate, hasDateAfter)
+    before = ''
+    after = null
+  }
+
+  for (const { text, isToken } of splitDateFormat(format)) {
+    if (!isToken) {
+      if (after === null) before += text
+      else after += text
+    } else if (TIME_TOKENS.includes(text)) {
+      after = ''
+    } else {
+      addText(true)
+      result += text
+      hasDate = true
+    }
+  }
+  addText(false)
+
+  return result.replace(/\s+/g, ' ').trim()
 }
 
 /**
@@ -368,14 +438,9 @@ const TOKEN_PATTERNS: Record<string, string> = {
 /**
  * Convert Persian numerals and AM/PM to English
  */
-function cleanDateString(
-  dateString: string,
-  calendarSystem: CalendarLocale
-): string {
-  const cleaned = dateString.trim()
-  if (calendarSystem !== 'jalali') return cleaned
-
-  return toEnglishNumeral(cleaned)
+function cleanDateString(dateString: string): string {
+  // In both calendars, because the language decides the numerals
+  return toEnglishNumeral(dateString.trim())
     .replace(/ب\.ظ/g, 'PM')
     .replace(/ق\.ظ/g, 'AM')
     .replace(/بظ/g, 'PM')
@@ -388,10 +453,9 @@ function cleanDateString(
  */
 export function parseDateWithFormat(
   dateString: string,
-  calendarSystem: CalendarLocale,
   dateFormat: string
 ): Day | null {
-  const cleaned = cleanDateString(dateString, calendarSystem)
+  const cleaned = cleanDateString(dateString)
   const regexStr = splitDateFormat(dateFormat.trim())
     .map(({ text, isToken }) =>
       isToken ? TOKEN_PATTERNS[text] : escapeRegExp(text)
@@ -463,20 +527,20 @@ export function parseDateWithFormat(
  * Parse a date string to Day object
  * Supports formats: YYYY/MM/DD, YYYY-MM-DD, etc.
  * If dateFormat is provided, parses according to the format pattern (e.g., "DD/MM/YYYY", "MM-DD-YYYY")
- * For Jalali locale, also supports Persian numerals
+ * Persian numerals work in both calendars
  */
 export function parseDateString(
   dateString: string,
-  calendarSystem: CalendarLocale,
+  _calendarSystem: CalendarLocale,
   dateFormat?: string
 ): Day | null {
   if (dateFormat) {
-    const parsed = parseDateWithFormat(dateString, calendarSystem, dateFormat)
+    const parsed = parseDateWithFormat(dateString, dateFormat)
     if (parsed) return parsed
   }
 
   // Fallback if no format provided or the string doesn't match it
-  return parseSimpleDate(cleanDateString(dateString, calendarSystem))
+  return parseSimpleDate(cleanDateString(dateString))
 }
 
 /**

@@ -14,6 +14,12 @@ Older versions are on the [releases page](https://github.com/mehdi-nasiri-jahroo
 - **Limits with `dateFormat`:** strings in `minDate`, `maxDate` and `disabledDates` are read with `dateFormat`, like `initValue`. With `DD/MM/YYYY`, `"05/12/2026"` is December 5. It was May 12, so the wrong days were disabled. A limit that can't be read is ignored and reported by `onError`
 - **Shadow DOM:** the picker works in an open shadow root. Every click closed it without selecting a day
 - **Range with a 12-hour time:** the end time is below the start time now. The first hour and the last AM/PM were cut off. 24-hour times do the same in a small calendar
+- **`dateFormat` without the time:** the text around the time is removed too. `DD/MM/YYYY, HH:mm` showed `09/05/2026,` and `YYYY-MM-DDTHH:mm` showed `2026-05-09T`
+- **Dark picker with several months:** the names of the months are light, and not dark on dark
+- **Picker in a `<label>`:** a click on the name of a weekday, an empty space or a time wheel no longer closes the calendar
+- **Clear button:** it no longer covers the text. Text that is too long ends with `…`
+- **Weeks:** an `initValue` of more than 7 days is not used and is reported by `onError`. Fewer than 7 days become the full week, so a part of a week that `minDate` or `maxDate` cuts off is reported too
+- **Persian numerals:** `parseDateString` and `parseAndValidateDate` read them in the Gregorian calendar too
 
 ## 3.0.0-beta.1
 

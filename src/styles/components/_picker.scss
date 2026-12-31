@@ -23,6 +23,7 @@
   border: 1px solid var(--calendar-border);
   border-radius: 4px;
   cursor: pointer;
+  text-overflow: ellipsis;
   transition:
     border-color 0.15s ease-in-out,
     box-shadow 0.15s ease-in-out;
@@ -45,6 +46,11 @@
 
   &::placeholder {
     color: var(--calendar-text-lighter);
+  }
+
+  // Leave space for the clear button too. It is only there with a value.
+  &:where(:has(~ .calendar-picker-clear)) {
+    padding-right: 4rem;
   }
 }
 
@@ -119,6 +125,10 @@
 // RTL support
 :where(.calendar-picker)[dir='rtl'] .calendar-picker-input {
   padding: 0.5rem 0.75rem 0.5rem 2.5rem;
+
+  &:where(:has(~ .calendar-picker-clear)) {
+    padding-left: 4rem;
+  }
 }
 
 :where(.calendar-picker)[dir='rtl'] .calendar-picker-toggle {

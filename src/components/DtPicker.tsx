@@ -21,6 +21,10 @@ import {
 import { normalizeCalendarSystem } from '../utils/date-conversion'
 import { detectTimeFormatFromDateFormat } from '../utils/formatting'
 
+// Elements that need their click, also inside a label
+const INTERACTIVE_ELEMENTS =
+  'a, button, input, label, select, summary, textarea, [contenteditable]'
+
 interface DtPickerPropsBase extends SharedCalendarProps {
   /**
    * Show time in input field
@@ -260,6 +264,21 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     [actions, modalHandlers]
   )
 
+  // A <label> around the picker sends clicks in the calendar to the input, and
+  // that would close the calendar
+  const handleModalClick = useCallback((e: React.MouseEvent) => {
+    const modal = e.currentTarget
+    const target = e.target as Element
+    if (
+      modal.closest('label') &&
+      // Not in a portal of a custom time picker
+      modal.contains(target) &&
+      !modal.contains(target.closest(INTERACTIVE_ELEMENTS))
+    ) {
+      e.preventDefault()
+    }
+  }, [])
+
   const modalClass = `calendar-picker-modal ${calenderModalClass || ''}`
 
   return (
@@ -300,6 +319,7 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
         <div
           ref={modalRef}
           className={modalClass}
+          onClick={handleModalClick}
           role='dialog'
           aria-modal='true'
           aria-label={

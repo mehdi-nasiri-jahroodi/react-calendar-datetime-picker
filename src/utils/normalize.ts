@@ -18,11 +18,13 @@ import {
   parseDateString,
   parseDateWithFormat,
   removeTimeFormat,
+  removeTimeTokens,
   toEnglishAmPm,
   toEnglishNumeral,
   type AmPmLabels
 } from './formatting'
 import { getWeekBounds } from './calendar-grid'
+import { addDays, getDifferenceInDays } from './date-comparison'
 import { compareDays, isValidDay } from './validation'
 
 /**
@@ -320,19 +322,17 @@ function parseJalaliString(value: string): Day | null {
  * Parse a string written in dateFormat. The time can be missing, as in the text
  * of onChange without withTime, or be added to a format that has none.
  */
-function parseFormattedString(
-  value: string,
-  calendarSystem: CalendarLocale,
-  dateFormat: string
-): Day | null {
-  const dateOnly = removeTimeFormat(dateFormat)
+function parseFormattedString(value: string, dateFormat: string): Day | null {
   const withoutSeconds = value.replace(/(\d:\d{2}):\d{2}(\.\d+)?/, '$1')
+  const readDate = (dateOnly: string) =>
+    parseDateWithFormat(value, dateOnly) ??
+    parseDateWithFormat(withoutSeconds, `${dateOnly} HH:mm`) ??
+    parseDateWithFormat(withoutSeconds, `${dateOnly} hh:mm A`)
 
   return (
-    parseDateWithFormat(value, calendarSystem, dateFormat) ??
-    parseDateWithFormat(value, calendarSystem, dateOnly) ??
-    parseDateWithFormat(withoutSeconds, calendarSystem, `${dateOnly} HH:mm`) ??
-    parseDateWithFormat(withoutSeconds, calendarSystem, `${dateOnly} hh:mm A`)
+    parseDateWithFormat(value, dateFormat) ??
+    readDate(removeTimeFormat(dateFormat)) ??
+    readDate(removeTimeTokens(dateFormat))
   )
 }
 
@@ -449,7 +449,6 @@ function normalizeDayWithErrors(
     const formatted = dateFormat
       ? parseFormattedString(
           amPmLabels ? toEnglishAmPm(text, amPmLabels) : text,
-          calendarSystem,
           dateFormat
         )
       : null
@@ -495,6 +494,32 @@ function normalizeDayWithErrors(
     console.warn(`[react-calendar-datetime-picker] ${error.message}`, day)
   }
   return { value: null, error }
+}
+
+/**
+ * Extend a part of a week to the full week that has most of its days, and keep
+ * the times. 7 days stay the same, because the app can use another weekStart.
+ */
+function completeWeek(
+  { from, to }: Week,
+  days: number,
+  calendarSystem: CalendarLocale,
+  weekStart?: number
+): Week {
+  if (days === 7) return { from, to }
+
+  const middle = addDays(from, Math.floor((days - 1) / 2), calendarSystem)
+  const week = getWeekBounds(middle, calendarSystem, weekStart)
+  const { year, month, day } = week.to
+  return {
+    from: {
+      ...from,
+      year: week.from.year,
+      month: week.from.month,
+      day: week.from.day
+    },
+    to: { ...to, year, month, day }
+  }
 }
 
 /**
@@ -567,7 +592,7 @@ export function normalizeInitValueWithErrors(
     return { value: null, errors }
   }
 
-  // Handle week (similar to range but always calculates week bounds)
+  // Handle week (similar to range but always a full week)
   if (type === 'week') {
     // Week can accept a single date (which will be converted to week bounds) or a week object
     if (isRangeInput(value) && !isEmptyInput(value.to)) {
@@ -578,7 +603,24 @@ export function normalizeInitValueWithErrors(
       if (toResult.error) errors.push(toResult.error)
 
       if (fromResult.value && toResult.value) {
-        return toRange(fromResult.value, toResult.value)
+        const week = { from: fromResult.value, to: toResult.value }
+        const days = getDifferenceInDays(week.to, week.from, calendarSystem) + 1
+        if (days > 7) {
+          errors.push({
+            type: 'validation',
+            field: fieldName,
+            value,
+            message: `Invalid week: ${dayToString(week.from)} to ${dayToString(week.to)} is ${days} days`
+          })
+          return { value: null, errors }
+        }
+        const range = toRange(week.from, week.to)
+        return range.value
+          ? {
+              value: completeWeek(week, days, calendarSystem, weekStart),
+              errors
+            }
+          : range
       }
     } else {
       // Single date - convert to week bounds
