@@ -3,12 +3,12 @@
  * Refactored into a clean, modular structure
  * Main hook is now small (~50 lines), only responsible for:
  * - creating reducer context
- * - calling useReducer
+ * - running the reducer and reporting the new value
  * - syncing initValue
  * - exposing action creators
  */
 
-import { useReducer, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type {
   Day,
   Range,
@@ -135,34 +135,74 @@ export function useCalendarState(options: UseCalendarStateOptions) {
     maxDate
   }
 
-  // Track emitted values for callback handling
-  // Using ref to store emitted values from reducers (written in reducer, read in useEffect)
-  const emittedValueRef = useRef<Day | Range | Multi | null | undefined>(
-    undefined
-  )
-  const isTimeChangeRef = useRef(false)
+  const [state, setState] = useState(initialState)
 
-  // Reducer wrapper that includes context
-  // Note: Reducers are called by React when dispatch is invoked (from event handlers),
-  // not during render, so writing to refs here is safe
-  const reducer = (state: CalendarState, action: CalendarAction) => {
-    const result = calendarReducer(state, action, context)
+  // Report a value the user selected.
+  // Conversion and formatting happen at the output boundary
+  const reportChange = (
+    normalizedValue: Day | Range | Multi | null,
+    isTimeChange: boolean
+  ) => {
+    // Convert to JavaScript Date objects (always Gregorian)
+    const jsDateValue = convertToJsDate(
+      normalizedValue,
+      type,
+      calendarSystem,
+      withTime
+    )
 
-    // Store emitted value for callback handling in useEffect
-    // This is safe: reducers run outside render phase when dispatch is called
-    if (result.emittedValue !== undefined) {
-      emittedValueRef.current = result.emittedValue
-      isTimeChangeRef.current = action.type === 'UPDATE_TIME'
+    // Determine number system from locale or translations
+    const numberSystem =
+      translations?.numbers || (locale === 'fa' ? 'persian' : 'latin')
+
+    // Get from/to labels from translations
+    const fromLabel = translations?.labels?.from || 'from'
+    const toLabel = translations?.labels?.to || 'to'
+
+    // Format to string
+    const formattedString = formatValueToString(
+      normalizedValue,
+      type,
+      numberSystem,
+      withTime,
+      dateFormat,
+      fromLabel,
+      toLabel,
+      translations?.labels?.week,
+      translations?.labels
+    )
+
+    onUserChange?.(normalizedValue)
+
+    // Call onChange with three parameters
+    onChange?.(normalizedValue, jsDateValue, formattedString)
+
+    onCalenderChange?.(normalizedValue, jsDateValue, formattedString)
+
+    if (!isTimeChange) {
+      onDaySelect?.(normalizedValue)
     }
-
-    return result.state
   }
 
-  // Note: The linter warning about ref access is a false positive.
-  // Reducers are only called when dispatch is invoked (from event handlers),
-  // not during render. Writing to refs in reducers is safe and a common pattern.
-  // eslint-disable-next-line
-  const [state, dispatch] = useReducer(reducer, initialState)
+  // Latest state and props, so dispatch can stay the same function
+  const stateRef = useRef(state)
+  const latestRef = useRef({ context, reportChange })
+  useEffect(() => {
+    latestRef.current = { context, reportChange }
+  })
+
+  // Run the reducer and report the value here, and not after the next render:
+  // the app can remove the calendar in the same click, such as close a popover
+  // in onDateSelect, and then there is no next render.
+  const dispatch = useCallback((action: CalendarAction) => {
+    const { context, reportChange } = latestRef.current
+    const result = calendarReducer(stateRef.current, action, context)
+    stateRef.current = result.state
+    setState(result.state)
+    if (result.emittedValue !== undefined) {
+      reportChange(result.emittedValue, action.type === 'UPDATE_TIME')
+    }
+  }, [])
 
   // The server can render in another month. Show the current one after hydration.
   const isServerMonthRef = useRef(!!serverMonth && !monthFromInitValue)
@@ -173,7 +213,7 @@ export function useCalendarState(options: UseCalendarStateOptions) {
       type: 'SET_DISPLAY_MONTH',
       payload: getStartDay(calendarSystem, { minDate, maxDate })
     })
-  }, [calendarSystem, minDate, maxDate])
+  }, [calendarSystem, minDate, maxDate, dispatch])
 
   // Track previous initValue to detect changes
   const prevInitValueRef = useRef(initValue)
@@ -188,71 +228,11 @@ export function useCalendarState(options: UseCalendarStateOptions) {
       dispatch({ type: 'SYNC_INIT_VALUE', payload: initValue || null })
       prevInitValueRef.current = initValue
     }
-  }, [initValue])
+  }, [initValue, dispatch])
 
-  // Handle value emission (onChange / onCalenderChange) via useEffect
-  // This runs after state updates, calling callbacks with emitted values
-  // Conversion and formatting happen at the output boundary
-  useEffect(() => {
-    if (emittedValueRef.current !== undefined) {
-      const normalizedValue = emittedValueRef.current
-      emittedValueRef.current = undefined // Clear before calling callbacks
-
-      // Convert to JavaScript Date objects (always Gregorian)
-      const jsDateValue = convertToJsDate(
-        normalizedValue,
-        type,
-        calendarSystem,
-        withTime
-      )
-
-      // Determine number system from locale or translations
-      const numberSystem =
-        translations?.numbers || (locale === 'fa' ? 'persian' : 'latin')
-
-      // Get from/to labels from translations
-      const fromLabel = translations?.labels?.from || 'from'
-      const toLabel = translations?.labels?.to || 'to'
-
-      // Format to string
-      const formattedString = formatValueToString(
-        normalizedValue,
-        type,
-        numberSystem,
-        withTime,
-        dateFormat,
-        fromLabel,
-        toLabel,
-        translations?.labels?.week,
-        translations?.labels
-      )
-
-      onUserChange?.(normalizedValue)
-
-      // Call onChange with three parameters
-      onChange?.(normalizedValue, jsDateValue, formattedString)
-
-      onCalenderChange?.(normalizedValue, jsDateValue, formattedString)
-
-      if (!isTimeChangeRef.current) {
-        onDaySelect?.(normalizedValue)
-      }
-    }
-  }, [
-    state.selectedValue,
-    onChange,
-    onUserChange,
-    onDaySelect,
-    onCalenderChange,
-    type,
-    calendarSystem,
-    withTime,
-    dateFormat,
-    locale,
-    translations
-  ])
-
-  // Create action creators
+  // Create action creators. They only call dispatch in event handlers and
+  // effects, so it doesn't read the refs during render
+  // eslint-disable-next-line react-hooks/refs
   const actions = createActions(dispatch)
 
   return {

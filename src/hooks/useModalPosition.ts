@@ -27,6 +27,42 @@ function getFixedOrigin(parent: HTMLElement | null): {
 }
 
 /**
+ * Check if an element is in a scrolled container, also through shadow roots
+ */
+function isInside(element: Element, container: Element): boolean {
+  if (container.contains(element)) return true
+  const root = element.getRootNode()
+  return root instanceof ShadowRoot && isInside(root.host, container)
+}
+
+/**
+ * Check if scrolling moved the trigger out of the window or out of the
+ * container that scrolled, such as a panel with `overflow: auto`
+ */
+function isScrolledAway(trigger: Element, scrolled: EventTarget | null) {
+  const rect = trigger.getBoundingClientRect()
+  if (
+    rect.bottom < 0 ||
+    rect.top > window.innerHeight ||
+    rect.right < 0 ||
+    rect.left > window.innerWidth
+  ) {
+    return true
+  }
+  // The lists in the calendar scroll too, but the trigger is not in them
+  if (!(scrolled instanceof Element) || !isInside(trigger, scrolled)) {
+    return false
+  }
+  const box = scrolled.getBoundingClientRect()
+  return (
+    rect.bottom < box.top ||
+    rect.top > box.bottom ||
+    rect.right < box.left ||
+    rect.left > box.right
+  )
+}
+
+/**
  * Hook to calculate and manage modal position relative to a trigger element
  */
 export function useModalPosition(
@@ -131,14 +167,10 @@ export function useModalPosition(
       const handleResize = () => {
         calculateModalPositionRef.current()
       }
-      const handleScroll = () => {
-        const trigger = triggerRef.current?.getBoundingClientRect()
+      const handleScroll = (event: Event) => {
         if (
-          trigger &&
-          (trigger.bottom < 0 ||
-            trigger.top > window.innerHeight ||
-            trigger.right < 0 ||
-            trigger.left > window.innerWidth)
+          triggerRef.current &&
+          isScrolledAway(triggerRef.current, event.target)
         ) {
           onTriggerHidden?.()
           return

@@ -392,6 +392,31 @@ function hasTimeText(
 }
 
 /**
+ * Convert a JavaScript date to a day. Dates before the first year of the
+ * calendar have no day, such as the empty date of .NET (year 1) in Jalali.
+ */
+function checkConvertedDate(
+  value: Date | number,
+  date: Date,
+  calendarSystem: CalendarLocale,
+  fieldName: string
+): { value: Day | null; error: CalendarError | null } {
+  const day = dateToDay(date, calendarSystem)
+  if (isValidDay(day, calendarSystem)) return { value: day, error: null }
+
+  const error: CalendarError = {
+    type: 'normalization',
+    field: fieldName,
+    value,
+    message: `Invalid date: it is before the first year of the ${calendarSystem} calendar`
+  }
+  if (isDevelopment) {
+    console.warn(`[react-calendar-datetime-picker] ${error.message}`, value)
+  }
+  return { value: null, error }
+}
+
+/**
  * Normalize a single day object
  * Ensures all required fields are present and valid
  * Supports: Day objects, Date objects, date strings, and timestamps (numbers)
@@ -450,7 +475,7 @@ function normalizeDayWithErrors(
       }
       return { value: null, error }
     }
-    return { value: dateToDay(day, calendarSystem), error: null }
+    return checkConvertedDate(day, day, calendarSystem, fieldName)
   }
 
   // Handle numbers (timestamps)
@@ -468,7 +493,7 @@ function normalizeDayWithErrors(
       }
       return { value: null, error }
     }
-    return { value: dateToDay(date, calendarSystem), error: null }
+    return checkConvertedDate(day, date, calendarSystem, fieldName)
   }
 
   // Handle strings (date strings like "2024/12/25", "2024-12-25", ISO strings, etc.)

@@ -30,6 +30,9 @@ Older versions are on the [releases page](https://github.com/mehdi-nasiri-jahroo
 - **Font:** the days, the buttons and the input have the font of the calendar or your page, and not the font of the browser
 - **Presets with a time:** a preset without its own times starts at 00:00 and ends at 23:59. "Last 7 days", "Last 30 days" and custom presets used the current time
 - **Selected weekend days of another month:** with `showWeekend`, they are no longer white on light green
+- **Closing the calendar in `onDateSelect`:** `onChange` runs too. The selected date was lost when your app removed the calendar in `onDateSelect`, such as to close its own popover
+- **Very old dates in the Jalali calendar:** a JavaScript `Date` or timestamp before the first Jalali year, such as the empty date of .NET (`0001-01-01`), is ignored and reported by `onError`. It crashed the app
+- **Picker in a scrolling panel:** the calendar closes when its input is scrolled out of the panel. It only closed when the input left the window
 - **Persian numerals:** `parseDateString` and `parseAndValidateDate` read them in the Gregorian calendar too
 
 ## 3.0.0-beta.1
