@@ -57,7 +57,7 @@ function App() {
     {
       id: 'range',
       title: 'Range and week',
-      text: '`onChange` runs after each click. After the first click of a range, `to` is `null`. Wait until `to` has a value before you use the range. A week is always complete. Without `withTime`, `jsDate.to` is 23:59 on the last day, so the range includes the whole day. With `withTime`, a range or week starts at 00:00 and ends at 23:59 until the user changes the times.',
+      text: '`onChange` runs after each click. After the first click of a range, `to` is `null`. Wait until `to` has a value before you use the range. A week is always complete. Without `withTime`, `jsDate.to` is 23:59 on the last day, so the range includes the whole day. With `withTime`, a range or week starts at 00:00 and ends at 23:59 until the user changes the times. `onChange` also runs once at the start when the calendar converts or completes `initValue`: a date string, one day of a week, or a range without times when you use `withTime`.',
       code: `import { DtPicker } from 'react-calendar-datetime-picker'
 
 function App() {
