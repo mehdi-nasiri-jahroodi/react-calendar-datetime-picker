@@ -166,3 +166,116 @@ describe('Persian numerals in the Gregorian calendar', () => {
     expect(parseAndValidateDate('۲۰۲۶/۰۲/۳۰', 'gregorian').success).toBe(false)
   })
 })
+
+describe('a week with a time', () => {
+  const start = { hour: 0, minute: 0 }
+  const end = { hour: 23, minute: 59 }
+
+  it('includes the whole last day of the clicked week', () => {
+    const onChange = vi.fn()
+    render(
+      <DtCalendar
+        type='week'
+        withTime
+        constraints={{ maxDate: may(31) }}
+        onChange={onChange}
+      />
+    )
+    fireEvent.click(screen.getByLabelText('6 May 2026'))
+
+    const [week, jsDate] = onChange.mock.lastCall!
+    expect(week).toEqual({ from: may(3, start), to: may(9, end) })
+    expect(jsDate.to).toEqual(new Date(2026, 4, 9, 23, 59))
+  })
+
+  it('keeps the times of the previous week', () => {
+    const onChange = vi.fn()
+    render(
+      <DtCalendar
+        type='week'
+        withTime
+        initValue={{ from: may(3, time), to: may(9, time) }}
+        onChange={onChange}
+      />
+    )
+    fireEvent.click(screen.getByLabelText('13 May 2026'))
+    expect(onChange.mock.lastCall![0]).toEqual({
+      from: may(10, time),
+      to: may(16, time)
+    })
+  })
+
+  it.each([
+    ['a day', may(6)],
+    ['text', '2026-05-06'],
+    ['a Date with a time', new Date(2026, 4, 6, 10, 30)]
+  ])('includes the whole last day when initValue is %s', (_name, initValue) => {
+    render(
+      <DtPicker type='week' withTime showTimeInput initValue={initValue} />
+    )
+    expect(screen.getByRole('textbox')).toHaveValue(
+      'Week: 2026/05/03 00:00 - 2026/05/09 23:59'
+    )
+  })
+})
+
+describe('a range on one day', () => {
+  const range = {
+    from: may(9, { hour: 15, minute: 0 }),
+    to: may(9, { hour: 10, minute: 0 })
+  }
+
+  it('is reported when it ends before it starts', () => {
+    const onError = vi.fn()
+    render(
+      <DtPicker
+        type='range'
+        withTime
+        showTimeInput
+        initValue={range}
+        onError={onError}
+      />
+    )
+    expect(screen.getByRole('textbox')).toHaveValue('')
+    expect(onError).toHaveBeenCalledWith([
+      expect.objectContaining({
+        type: 'validation',
+        field: 'initValue',
+        message:
+          'Invalid range: from (2026/05/09 15:00) is after to (2026/05/09 10:00)'
+      })
+    ])
+  })
+
+  it.each([
+    ['without withTime', { withTime: false, initValue: range }],
+    [
+      'with equal times',
+      { withTime: true, initValue: { from: range.from, to: range.from } }
+    ]
+  ])('is allowed %s', (_name, props) => {
+    const onError = vi.fn()
+    render(<DtPicker type='range' {...props} onError={onError} />)
+    expect(screen.getByRole('textbox')).toHaveValue(
+      'From 2026/05/09 To 2026/05/09'
+    )
+    expect(onError).not.toHaveBeenCalled()
+  })
+
+  it('does not end before it starts when a preset has these times', () => {
+    const onChange = vi.fn()
+    render(
+      <DtCalendar
+        type='range'
+        withTime
+        presetRanges={{ custom: [{ label: 'Preset', range }] }}
+        onChange={onChange}
+      />
+    )
+    fireEvent.click(screen.getByText('Preset'))
+    expect(onChange.mock.lastCall![0]).toEqual({
+      from: range.from,
+      to: range.from
+    })
+  })
+})

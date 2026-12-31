@@ -152,7 +152,7 @@ export const utilitiesContent = {
         title: 'startOfDay',
         code: 'startOfDay(date)',
         description:
-          'Returns the same date but at the start of the day (00:00:00). Useful for date range queries where you want to include the entire day.',
+          'Returns the same date but at the start of the day (00:00). Useful for date range queries where you want to include the entire day.',
         functionCall: 'startOfDay(selectedDate)',
         resultLabel: 'Result:',
         resultNote: 'Same date, start of day',
@@ -162,7 +162,7 @@ export const utilitiesContent = {
         title: 'endOfDay',
         code: 'endOfDay(date)',
         description:
-          'Returns the same date but at the end of the day (23:59:59). Useful for inclusive date range queries.',
+          'Returns the same date but at the end of the day (23:59). Useful for inclusive date range queries.',
         functionCall: 'endOfDay(selectedDate)',
         resultLabel: 'Result:',
         resultNote: 'Same date, end of day',

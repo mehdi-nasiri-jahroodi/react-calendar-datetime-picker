@@ -187,8 +187,11 @@
   }
 
   &.calendar-day-weekend {
-    color: var(--calendar-weekends);
-    
+    // Disabled days keep their own color
+    &:where(:not(.calendar-day-disabled)) {
+      color: var(--calendar-weekends);
+    }
+
     // When weekend is selected or in range, use white text for better readability
     &.calendar-day-selected,
     &.calendar-day-in-range,

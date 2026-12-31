@@ -21,7 +21,7 @@ export const migrationContent = {
     title: "What's new in version 3",
     items: [
       {
-        text: 'Select the time with scrolling wheels: `timePicker={WheelTimePicker}`. You can also use your own time picker.',
+        text: 'Select the time with scrolling wheels: `timePicker={WheelTimePicker}`.',
         href: '/api-reference#timePicker'
       },
       {

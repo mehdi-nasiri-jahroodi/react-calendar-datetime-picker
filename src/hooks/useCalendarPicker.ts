@@ -56,7 +56,8 @@ export function useCalendarPicker(
     type,
     weekStart,
     dateFormat,
-    amPmLabels: translations?.labels
+    amPmLabels: translations?.labels,
+    withTime
   })
 
   // Track previous initValue to only convert when it actually changes from props

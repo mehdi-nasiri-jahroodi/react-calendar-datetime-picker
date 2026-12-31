@@ -328,6 +328,15 @@ function App() {
           </div>
         </section>
 
+        {/* DtCalendar - Range with a time, from right to left */}
+        <section className='test-section' data-testid='time-range-rtl-section'>
+          <h2>Range with Time in Persian</h2>
+          <p className='test-description'>DtCalendar range with a time.</p>
+          <div className='test-container'>
+            <DtCalendar type='range' withTime locale='fa' />
+          </div>
+        </section>
+
         {/* DtPicker - Shadow DOM */}
         <section className='test-section' data-testid='shadow-section'>
           <h2>Shadow DOM</h2>
@@ -351,6 +360,7 @@ function App() {
             <DtCalendar
               initValue={constrainedDate}
               onChange={setConstrainedDate}
+              showWeekend
               constraints={{
                 minDate: { year: 2026, month: 12, day: 10 },
                 maxDate: { year: 2026, month: 12, day: 20 },

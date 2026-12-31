@@ -62,7 +62,7 @@ export const sharedProps: Prop[] = [
     type: 'ComponentType<TimePickerProps>',
     default: 'undefined',
     description:
-      'A component that selects the time, instead of the dropdowns. For scrolling wheels, use WheelTimePicker from react-calendar-datetime-picker/addons. Needs withTime.'
+      'Pass WheelTimePicker from react-calendar-datetime-picker/addons for scrolling wheels instead of the dropdowns. Your own components are not supported. Needs withTime.'
   },
   {
     name: 'calendarSystem',
@@ -110,7 +110,7 @@ export const sharedProps: Prop[] = [
     type: 'CalendarConstraintsInput',
     default: 'undefined',
     description:
-      'Limits what can be selected: minDate, maxDate, disabledDates and isDateDisabled.'
+      'Limits what can be selected: minDate, maxDate, disabledDates and isDateDisabled. Limits are for whole days and ignore the time.'
   },
   {
     name: 'calenderModalClass',

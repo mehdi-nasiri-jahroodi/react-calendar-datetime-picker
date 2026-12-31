@@ -19,6 +19,10 @@ Older versions are on the [releases page](https://github.com/mehdi-nasiri-jahroo
 - **Picker in a `<label>`:** a click on the name of a weekday, an empty space or a time wheel no longer closes the calendar
 - **Clear button:** it no longer covers the text. Text that is too long ends with `…`
 - **Weeks:** an `initValue` of more than 7 days is not used and is reported by `onError`. Fewer than 7 days become the full week, so a part of a week that `minDate` or `maxDate` cuts off is reported too
+- **Weeks with a time:** a week ends at 23:59, so its last day is included. It ended at 00:00
+- **Ranges with a time:** an `initValue` that ends at an earlier time on the same day is not used and is reported by `onError`, like one that ends on an earlier day
+- **Right-to-left ranges with a time:** the start time is on the right, so it is read first
+- **Disabled weekend days:** with `showWeekend`, they have the color of other disabled days
 - **Persian numerals:** `parseDateString` and `parseAndValidateDate` read them in the Gregorian calendar too
 
 ## 3.0.0-beta.1
@@ -64,7 +68,7 @@ Smaller changes, such as translated placeholders, are in the Migration Guide.
 
 ### New
 
-- `WheelTimePicker` from `react-calendar-datetime-picker/addons`: select the time with scrolling wheels. The new `timePicker` prop also accepts your own component (#50, #54)
+- `WheelTimePicker` from `react-calendar-datetime-picker/addons`: select the time with scrolling wheels. Pass it to the new `timePicker` prop (#50, #54)
 - `showGregorianDays` shows the Gregorian days in the Jalali calendar (#52)
 - `locale` accepts an object with the texts of your own language (#54, #55)
 - Month numbers in the month list of the Jalali calendar (#52)

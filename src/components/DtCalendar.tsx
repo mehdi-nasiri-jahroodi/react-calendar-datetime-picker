@@ -112,7 +112,8 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
     type,
     weekStart: effectiveWeekStart,
     dateFormat: props.dateFormat,
-    amPmLabels: translations.labels
+    amPmLabels: translations.labels,
+    withTime
   })
 
   // 🎯 Use error handling hook

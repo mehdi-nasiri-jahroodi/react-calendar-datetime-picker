@@ -111,10 +111,21 @@ export function rangeReducer(
     }
 
     case 'SELECT_RANGE_DIRECT': {
-      const newRange = addSystemTimeToRange(action.payload, context.withTime)
+      const { from, to } = addSystemTimeToRange(
+        action.payload,
+        context.withTime
+      )
+      // The time of a preset can be later than the current time of its other side
+      const newRange: Range = {
+        from,
+        to:
+          to && context.withTime
+            ? limitEndTime(from, to, context.calendarSystem)
+            : to
+      }
       const newDisplayMonth = resolveDisplayMonth(
         state.displayMonth,
-        newRange as Range,
+        newRange,
         context.numberOfMonths,
         context.calendarSystem,
         'range'
@@ -122,12 +133,12 @@ export function rangeReducer(
 
       return {
         state: {
-          selectedValue: newRange as Range,
+          selectedValue: newRange,
           pendingEndTime: null,
           displayMonth: newDisplayMonth,
           currentView: 'calendar'
         },
-        emittedValue: newRange as Range
+        emittedValue: newRange
       }
     }
 

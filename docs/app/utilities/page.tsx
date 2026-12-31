@@ -1311,7 +1311,7 @@ export default function Utilities() {
                       <strong>
                         {content.sections.dateBoundaries.startOfDay.resultLabel}
                       </strong>{' '}
-                      {dayToString(startOfDay(selectedDate), '/')} 00:00:00
+                      {dayToString(startOfDay(selectedDate), '/')} 00:00
                       <br />
                       <span className='text-gray-700 dark:text-gray-300 text-xs'>
                         {content.sections.dateBoundaries.startOfDay.resultNote}
@@ -1363,7 +1363,7 @@ export default function Utilities() {
                       <strong>
                         {content.sections.dateBoundaries.endOfDay.resultLabel}
                       </strong>{' '}
-                      {dayToString(endOfDay(selectedDate), '/')} 23:59:59
+                      {dayToString(endOfDay(selectedDate), '/')} 23:59
                       <br />
                       <span className='text-gray-700 dark:text-gray-300 text-xs'>
                         {content.sections.dateBoundaries.endOfDay.resultNote}

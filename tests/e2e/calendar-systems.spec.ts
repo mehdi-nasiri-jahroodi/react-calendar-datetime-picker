@@ -128,4 +128,27 @@ test.describe('Calendar Systems', () => {
       .boundingBox())!
     expect(toggle.x).toBeGreaterThan(input.x + input.width / 2)
   })
+
+  test('should show the start time first from right to left', async ({
+    page
+  }) => {
+    const times = page
+      .getByTestId('time-range-rtl-section')
+      .locator('.time-selector')
+    const start = (await times.filter({ hasText: 'از' }).boundingBox())!
+    const end = (await times.filter({ hasText: 'تا' }).boundingBox())!
+    expect(start.y).toBe(end.y)
+    expect(start.x).toBeGreaterThan(end.x)
+
+    // Hours stay left of the minutes
+    const hour = (await times
+      .first()
+      .locator('.time-selector-hour')
+      .boundingBox())!
+    const minute = (await times
+      .first()
+      .locator('.time-selector-minute')
+      .boundingBox())!
+    expect(hour.x).toBeLessThan(minute.x)
+  })
 })

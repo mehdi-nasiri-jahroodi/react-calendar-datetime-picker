@@ -1,5 +1,5 @@
 import { test, expect, type Locator } from '@playwright/test'
-import { openApp } from './test-helpers'
+import { cell, openApp } from './test-helpers'
 
 test.describe('Calendar Features', () => {
   test.beforeEach(({ page }) => openApp(page))
@@ -95,6 +95,21 @@ test.describe('Calendar Features', () => {
   }
 
   test.describe('Date Constraints', () => {
+    test('should show disabled weekend days like other disabled days', async ({
+      page
+    }) => {
+      const section = page.getByTestId('dtcalendar-constraints-section')
+      const color = (day: string) =>
+        cell(section, day).evaluate(
+          (element) => getComputedStyle(element).color
+        )
+
+      // Saturday and Monday after maxDate, and a Saturday that can be selected
+      const disabled = await color('28 December 2026')
+      expect(await color('26 December 2026')).toBe(disabled)
+      expect(await color('12 December 2026')).not.toBe(disabled)
+    })
+
     test('should disable dates outside constraints', async ({ page }) => {
       // From 10 to 20 December 2026, without the 16th
       const section = page.getByTestId('dtcalendar-constraints-section')

@@ -28,7 +28,7 @@ export interface TimeColumn {
   onChange: (value: number) => void
 }
 
-/** Props of the component in the timePicker prop, such as WheelTimePicker */
+/** Props of WheelTimePicker */
 export interface TimePickerProps {
   /** Hour and minute, and AM/PM in the 12-hour format */
   columns: TimeColumn[]
@@ -205,7 +205,7 @@ export interface CalendarConstraintsInput {
 export interface CalendarError {
   /** Error type */
   type: 'normalization' | 'validation'
-  /** Field that failed (e.g., 'initValue', 'maxDate', 'minDate', 'disabledDates') */
+  /** Field that failed (e.g., 'initValue', 'constraints.minDate', 'constraints.disabledDates[0]') */
   field: string
   /** Original value that failed */
   value: unknown
@@ -345,8 +345,8 @@ export interface SharedCalendarProps {
    */
   withTime?: boolean
   /**
-   * Component that selects the time, instead of the dropdowns. For scrolling
-   * wheels, use WheelTimePicker from react-calendar-datetime-picker/addons
+   * WheelTimePicker from react-calendar-datetime-picker/addons, for scrolling
+   * wheels instead of the dropdowns. Your own components are not supported.
    */
   timePicker?: React.ComponentType<TimePickerProps>
   /**

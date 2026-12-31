@@ -16,10 +16,6 @@
     // In a small calendar, the end time goes below the start time
     flex-wrap: wrap;
     width: auto;
-
-    :where(.calendar-core)[dir='rtl'] & {
-      flex-direction: row-reverse;
-    }
   }
 }
 

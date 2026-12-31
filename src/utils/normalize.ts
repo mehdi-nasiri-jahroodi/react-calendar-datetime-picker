@@ -15,6 +15,7 @@ import type { CalendarError } from '../types/calendar'
 import { dateToDay, gregorianToJalali } from './date-conversion'
 import {
   dayToString,
+  formatDateForInput,
   parseDateString,
   parseDateWithFormat,
   removeTimeFormat,
@@ -24,7 +25,12 @@ import {
   type AmPmLabels
 } from './formatting'
 import { getWeekBounds } from './calendar-grid'
-import { addDays, getDifferenceInDays } from './date-comparison'
+import {
+  addDays,
+  endOfDay,
+  getDifferenceInDays,
+  startOfDay
+} from './date-comparison'
 import { compareDays, isValidDay } from './validation'
 
 /**
@@ -523,7 +529,25 @@ function completeWeek(
 }
 
 /**
+ * Check if a range ends before it starts. The times only count withTime: without
+ * it, a range includes its whole last day.
+ */
+function isRangeReversed(
+  from: Day,
+  to: Day,
+  calendarSystem: CalendarLocale,
+  withTime: boolean
+): boolean {
+  const toMinutes = (day: Day) => (day.hour ?? 0) * 60 + (day.minute ?? 0)
+  const order = compareDays(from, to, calendarSystem)
+  return (
+    order > 0 || (withTime && order === 0 && toMinutes(from) > toMinutes(to))
+  )
+}
+
+/**
  * Normalize initial value based on calendar type with error information
+ * @param withTime - Whether the times of a range or week count
  */
 export function normalizeInitValueWithErrors(
   value: unknown,
@@ -532,21 +556,23 @@ export function normalizeInitValueWithErrors(
   fieldName: string = 'initValue',
   weekStart?: number,
   dateFormat?: string,
-  amPmLabels?: AmPmLabels
+  amPmLabels?: AmPmLabels,
+  withTime = false
 ): { value: Day | Range | Multi | Week | null; errors: CalendarError[] } {
   const errors: CalendarError[] = []
   const normalizeDay = (day: unknown, field: string) =>
     normalizeDayWithErrors(day, calendarSystem, field, dateFormat, amPmLabels)
-  // Only the days count: times on the same day are corrected by the calendar
-  const toRange = (from: Day, to: Day | null) => {
-    if (!to || compareDays(from, to, calendarSystem) <= 0) {
+  const toRange = (from: Day, to: Day | null, compareTimes: boolean) => {
+    if (!to || !isRangeReversed(from, to, calendarSystem, compareTimes)) {
       return { value: { from, to }, errors }
     }
+    const format = (day: Day) =>
+      formatDateForInput(day, 'latin', 'single', compareTimes)
     errors.push({
       type: 'validation',
       field: fieldName,
       value,
-      message: `Invalid range: from (${dayToString(from)}) is after to (${dayToString(to)})`
+      message: `Invalid range: from (${format(from)}) is after to (${format(to)})`
     })
     return { value: null, errors }
   }
@@ -575,7 +601,7 @@ export function normalizeInitValueWithErrors(
 
       // `to` is null while only the start of a range is picked
       if (fromResult.value && !toResult.error) {
-        return toRange(fromResult.value, toResult.value)
+        return toRange(fromResult.value, toResult.value, withTime)
       }
     } else {
       const error: CalendarError = {
@@ -614,7 +640,8 @@ export function normalizeInitValueWithErrors(
           })
           return { value: null, errors }
         }
-        const range = toRange(week.from, week.to)
+        // Only the days count, because a part of a week becomes a full week
+        const range = toRange(week.from, week.to, false)
         return range.value
           ? {
               value: completeWeek(week, days, calendarSystem, weekStart),
@@ -630,12 +657,18 @@ export function normalizeInitValueWithErrors(
         return { value: null, errors }
       }
       if (dayResult.value) {
-        const weekBounds = getWeekBounds(
+        const { from, to } = getWeekBounds(
           dayResult.value,
           calendarSystem,
           weekStart
         )
-        return { value: weekBounds, errors }
+        // The date only tells which week it is, so include all of its last day
+        return {
+          value: withTime
+            ? { from: startOfDay(from), to: endOfDay(to) }
+            : { from, to },
+          errors
+        }
       }
     }
     return { value: null, errors }

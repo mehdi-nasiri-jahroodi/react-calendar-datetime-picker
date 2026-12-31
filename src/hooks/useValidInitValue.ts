@@ -26,6 +26,8 @@ export interface UseValidInitValueOptions {
   dateFormat?: string
   /** To read a text with a translated AM or PM */
   amPmLabels?: AmPmLabels
+  /** Whether the times of a range or week count */
+  withTime?: boolean
 }
 
 export interface ValidInitValueResult {
@@ -49,7 +51,8 @@ export function useValidInitValue({
   type,
   weekStart,
   dateFormat,
-  amPmLabels
+  amPmLabels,
+  withTime
 }: UseValidInitValueOptions): ValidInitValueResult {
   const { constraints, errors: constraintsErrors } = useMemo(
     () =>
@@ -71,9 +74,18 @@ export function useValidInitValue({
         'initValue',
         weekStart,
         dateFormat,
-        amPmLabels
+        amPmLabels,
+        withTime
       ),
-    [initValue, calendarSystem, type, weekStart, dateFormat, amPmLabels]
+    [
+      initValue,
+      calendarSystem,
+      type,
+      weekStart,
+      dateFormat,
+      amPmLabels,
+      withTime
+    ]
   )
 
   const { value, errors: initValueErrors } = useMemo(() => {
