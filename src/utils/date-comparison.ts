@@ -12,6 +12,13 @@ import {
 import { compareDays, getDaysInMonth } from './validation'
 
 /**
+ * Get the time to copy to a new day. A day without a time stays without one:
+ * 00:00 would look like a time that the app or the user selected.
+ */
+const copyTime = ({ hour, minute }: Day): Pick<Day, 'hour' | 'minute'> =>
+  hour == null ? {} : { hour, minute: minute ?? 0 }
+
+/**
  * Check if day1 is before day2
  * @param day1 - First day to compare
  * @param day2 - Second day to compare
@@ -104,12 +111,13 @@ export function addDays(
     year: date.getUTCFullYear(),
     month: date.getUTCMonth() + 1,
     day: date.getUTCDate(),
-    hour: day.hour ?? 0,
-    minute: day.minute ?? 0
+    ...copyTime(day)
   }
 
   if (calendarSystem === 'jalali') {
-    return gregorianToJalali(gregorianDay)
+    // The conversion always returns a time, so copy only the date
+    const { year, month, day: jalaliDay } = gregorianToJalali(gregorianDay)
+    return { year, month, day: jalaliDay, ...copyTime(day) }
   }
 
   return gregorianDay
@@ -158,8 +166,7 @@ export function addMonths(
       year: newYear,
       month: newMonth,
       day: newDay,
-      hour: day.hour || 0,
-      minute: day.minute || 0
+      ...copyTime(day)
     }
   }
 
@@ -187,8 +194,7 @@ export function addMonths(
     year: date.getUTCFullYear(),
     month: date.getUTCMonth() + 1,
     day: date.getUTCDate(),
-    hour: day.hour ?? 0,
-    minute: day.minute ?? 0
+    ...copyTime(day)
   }
 
   return gregorianDay
@@ -229,9 +235,7 @@ export function addYears(
     return {
       ...day,
       year: newYear,
-      day: newDay,
-      hour: day.hour || 0,
-      minute: day.minute || 0
+      day: newDay
     }
   }
 
@@ -258,8 +262,7 @@ export function addYears(
     year: date.getUTCFullYear(),
     month: date.getUTCMonth() + 1,
     day: date.getUTCDate(),
-    hour: day.hour ?? 0,
-    minute: day.minute ?? 0
+    ...copyTime(day)
   }
 
   return gregorianDay
@@ -471,7 +474,7 @@ export function isSameYear(day1: Day, day2: Day): boolean {
 }
 
 /**
- * Get the start of week for a given day
+ * Get the start of week for a given day, at 00:00
  * @param day - Day object
  * @param weekStart - First day of the week (0 = Sunday, 1 = Monday, ..., 6 = Saturday)
  * @param locale - Calendar locale
@@ -488,11 +491,11 @@ export function getStartOfWeek(
   // Calculate days to subtract to get to the start of week
   let daysToSubtract = (dayOfWeek - weekStart + 7) % 7
 
-  return subtractDays(day, daysToSubtract, calendarSystem)
+  return startOfDay(subtractDays(day, daysToSubtract, calendarSystem))
 }
 
 /**
- * Get the end of week for a given day
+ * Get the end of week for a given day, at 23:59
  * @param day - Day object
  * @param weekStart - First day of the week (0 = Sunday, 1 = Monday, ..., 6 = Saturday)
  * @param locale - Calendar locale
@@ -505,7 +508,7 @@ export function getEndOfWeek(
 ): Day {
   const startOfWeek = getStartOfWeek(day, weekStart, calendarSystem)
   // Add 6 days to get to the end of the week (7 days total, starting from day 0)
-  return addDays(startOfWeek, 6, calendarSystem)
+  return endOfDay(addDays(startOfWeek, 6, calendarSystem))
 }
 
 /**

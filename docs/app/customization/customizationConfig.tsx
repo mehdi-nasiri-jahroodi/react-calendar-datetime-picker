@@ -775,7 +775,7 @@ function App() {
   /* Smaller grid cells - calendar width = 35px * 7 = 245px */
   --calendar-cell-size: 35px;
   --calendar-month-view-font-size: 12px;
-  --calendar-month-view-font-size-selected: 16px;
+  --calendar-month-view-font-size-selected: 14px;
   --calendar-year-view-font-size: 12px;
   --calendar-year-view-font-size-selected: 16px;
 }`

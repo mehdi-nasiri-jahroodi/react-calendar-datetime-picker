@@ -76,6 +76,7 @@ export const migrationContent = {
           'Dates that do not exist, such as `"2024/02/31"`, are reported by `onError`. Before, this was March 2.',
           'An `initValue` outside your `constraints` is reported by `onError`.',
           'In the JavaScript dates of a range or week, `from` is always a `Date` and never `null`. The type is exported as `RangeDate`, and the dates can be used as `initValue`. If your state starts as `{ from: null, to: null }`, use `null` instead.',
+          '`addDays`, `addMonths`, `addYears` and the `subtract` functions no longer add 00:00 to a day without a time. A day with a time keeps it.',
           '`getDifferenceInYears` counts only full years, also when the first date is the earlier one. For example, from one day to the next it gives `0` instead of `-1`.',
           'Jalali dates outside the years 1179 to 1633 (about 1800 to 2255) can differ by one day from before.'
         ]

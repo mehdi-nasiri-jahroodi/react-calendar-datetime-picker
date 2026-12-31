@@ -34,6 +34,14 @@ Older versions are on the [releases page](https://github.com/mehdi-nasiri-jahroo
 - **Very old dates in the Jalali calendar:** a JavaScript `Date` or timestamp before the first Jalali year, such as the empty date of .NET (`0001-01-01`), is ignored and reported by `onError`. It crashed the app
 - **Picker in a scrolling panel:** the calendar closes when its input is scrolled out of the panel. It only closed when the input left the window
 - **Persian numerals:** `parseDateString` and `parseAndValidateDate` read them in the Gregorian calendar too
+- **Date functions:** `addDays`, `addMonths`, `addYears` and the `subtract` functions no longer add 00:00 to a day without a time. With `withTime`, a range or preset made with them ended at 00:00, without its last day
+- **`getStartOfWeek` and `getEndOfWeek`:** they return 00:00 and 23:59, like `startOfMonth` and `endOfMonth`
+- **Weeks without `withTime`:** the days in `onChange` have no `hour` and `minute`, like those of a range
+- **Month names in a small calendar:** the number is above the name, so long names no longer overlap
+- **`--calendar-month-view-font-size-selected`:** it works for months with a number too. The default is 14px, the size that these months already had
+- **Days with only an `hour`:** `hour: 14` without a minute is 14:00. It became 00:00. An `hour` of `null` is a day without a time, and no longer crashes the picker
+- **Multiple dates:** `withTime` has no effect with `type="multi"`. Some dates in the text had a time and others did not
+- **The `Week` type:** `onChange` of `type="week"` gives a `Week`, so it can be used for the state. `Range` still works
 
 ## 3.0.0-beta.1
 

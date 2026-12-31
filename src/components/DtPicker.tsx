@@ -99,7 +99,7 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     initValue: initValueInput,
     onChange,
     type = 'single',
-    withTime = false,
+    withTime: withTimeProp = false,
     timePicker,
     showTimeInput = false,
     calendarSystem = 'gregorian',
@@ -116,7 +116,7 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     triggerElement,
     triggerClass,
     calenderModalClass,
-    autoClose = !withTime,
+    autoClose = !withTimeProp,
     inputId,
     dateFormat,
     numberOfMonths = 1,
@@ -134,6 +134,9 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     onGoToToday,
     onError
   } = props
+
+  // The time of multiple dates can't be selected
+  const withTime = withTimeProp && type !== 'multi'
 
   const [initValue, markUserSelection] = useStableInitValue(
     initValueInput,

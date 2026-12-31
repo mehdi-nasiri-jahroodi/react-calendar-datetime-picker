@@ -213,8 +213,8 @@ export const cssVariables: CSSVariable[] = [
   },
   {
     name: '--calendar-month-view-font-size-selected',
-    lightTheme: '22px',
-    darkTheme: '22px',
+    lightTheme: '14px',
+    darkTheme: '14px',
     description: 'Month view selected font size',
     category: 'font-size'
   },

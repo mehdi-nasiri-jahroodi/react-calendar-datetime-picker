@@ -34,6 +34,7 @@ import {
 import { compareDays, isValidDay } from './validation'
 import {
   END_TIME,
+  getTime,
   resolveTime,
   START_TIME
 } from '../hooks/useCalendarState/helpers/time'
@@ -442,8 +443,7 @@ function normalizeDayWithErrors(
           year: day.year,
           month: day.month,
           day: day.day,
-          hour: day.hour,
-          minute: day.minute
+          ...getTime(day)
         },
         error: null
       }

@@ -55,7 +55,7 @@ export const sharedProps: Prop[] = [
     type: 'boolean',
     default: 'false',
     description:
-      'Lets the user select a time too. The Day object then has hour and minute.'
+      'Lets the user select a time too. The Day object then has hour and minute. Has no effect with type="multi".'
   },
   {
     name: 'timePicker',
@@ -602,14 +602,14 @@ export const utilityCategories: UtilityCategory[] = [
         signature:
           'getStartOfWeek(date: Day, weekStart: number, calendarSystem?: CalendarLocale): Day',
         description:
-          'First day of the week. weekStart is 0 (Sunday) to 6 (Saturday)'
+          'First day of the week, at 00:00. weekStart is 0 (Sunday) to 6 (Saturday)'
       },
       {
         name: 'getEndOfWeek',
         signature:
           'getEndOfWeek(date: Day, weekStart: number, calendarSystem?: CalendarLocale): Day',
         description:
-          'Last day of the week. weekStart is 0 (Sunday) to 6 (Saturday)'
+          'Last day of the week, at 23:59. weekStart is 0 (Sunday) to 6 (Saturday)'
       },
       {
         name: 'startOfMonth',

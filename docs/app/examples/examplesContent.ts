@@ -51,7 +51,7 @@ dateFormat?: string`
     details: [
       {
         title: 'Props:',
-        content: `• withTime - When set to \`true\`, enables time selection. The selected \`Day\` object will include \`hour\` and \`minute\` properties.
+        content: `• withTime - When set to \`true\`, enables time selection. The selected \`Day\` object will include \`hour\` and \`minute\` properties. It has no effect with \`type="multi"\`.
 • timePicker - Only accepts \`WheelTimePicker\`, which shows wheels to scroll, drag or click instead of the dropdowns. Your own components are not supported. It has its own import, \`react-calendar-datetime-picker/addons\`, so only apps that use it download it.
 • dateFormat - Custom format string that supports time tokens:
   • \`HH\` - 24-hour format (00-23)
@@ -114,7 +114,7 @@ onGoToToday?: () => void`
   • type='single' - Receives \`Day | null\`
   • type='range' - Receives \`Range | null\`. Runs after each click: after the first click, \`to\` is \`null\`
   • type='multi' - Receives \`Multi | null\`
-  • type='week' - Receives \`Range | null\`
+  • type='week' - Receives \`Week | null\`
 • onDateSelect - Fired when a date is clicked, before the final selection is confirmed. Receives the raw \`Day\` object that was clicked.
 • onMonthSelect - Fired when a month is selected in the month selection view. Receives the month number (1-12).
 • onYearSelect - Fired when a year is selected in the year selection view. Receives the year number.

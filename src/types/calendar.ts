@@ -3,7 +3,7 @@
  */
 
 import type React from 'react'
-import type { Day, Range, Multi } from './index'
+import type { Day, Range, Week, Multi } from './index'
 
 /**
  * Acceptable date input formats that can be normalized
@@ -340,7 +340,7 @@ export interface SharedCalendarProps {
    */
   initValue?: InitValueInput
   /**
-   * Enable time selection
+   * Enable time selection. Has no effect with type='multi'
    * @default false
    */
   withTime?: boolean
@@ -573,12 +573,12 @@ export interface CalendarSelectionWeek {
   type: 'week'
   /**
    * Callback function called when date changes
-   * @param normalizedValue - Internal Range object (week is represented as Range)
+   * @param normalizedValue - Internal Week object (first and last day of the week)
    * @param jsDateValue - Range of JavaScript Date objects (always Gregorian)
    * @param formattedString - Formatted range string (e.g., "From X to Y")
    */
   onChange?(
-    normalizedValue: Range | null,
+    normalizedValue: Week | null,
     jsDateValue: RangeDate | null,
     formattedString: string | null
   ): void

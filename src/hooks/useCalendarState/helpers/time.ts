@@ -8,16 +8,14 @@ import { isSameDay } from '../../../utils/date-comparison'
 /** Hour and minute of a day */
 export type TimeOfDay = Pick<Day, 'hour' | 'minute'>
 
-const hasTime = (
-  time: TimeOfDay | null | undefined
-): time is Required<TimeOfDay> =>
-  time?.hour !== undefined && time.minute !== undefined
-
 /**
- * Get only the time of a day, or null if it has none
+ * Get only the time of a day, or null if it has none. An hour without a minute
+ * is a full hour. JSON from an API can have null instead of undefined.
  */
-export function getTime(day: Day | null | undefined): TimeOfDay | null {
-  return hasTime(day) ? { hour: day.hour, minute: day.minute } : null
+export function getTime(
+  day: TimeOfDay | null | undefined
+): Required<TimeOfDay> | null {
+  return day?.hour == null ? null : { hour: day.hour, minute: day.minute ?? 0 }
 }
 
 /** Times of a picked day when the user has not selected a time */
@@ -32,11 +30,10 @@ export function resolveTime(
   day: Day,
   withTime: boolean,
   previous?: TimeOfDay | null,
-  fallback: TimeOfDay = START_TIME
+  fallback: Required<TimeOfDay> = START_TIME
 ): Day {
-  if (!withTime || hasTime(day)) return day
-  const { hour, minute } = hasTime(previous) ? previous : fallback
-  return { ...day, hour, minute }
+  if (!withTime) return day
+  return { ...day, ...(getTime(day) ?? getTime(previous) ?? fallback) }
 }
 
 const toMinutes = (day: Day) => (day.hour ?? 0) * 60 + (day.minute ?? 0)

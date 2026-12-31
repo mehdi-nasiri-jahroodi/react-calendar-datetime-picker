@@ -2,6 +2,7 @@
 @use '../variables' as *;
 
 .calendar-months {
+  container-type: inline-size;
   list-style: none;
   overflow: hidden;
   padding: 0;
@@ -41,15 +42,18 @@
     color: var(--calendar-selected-day);
     font-weight: 700;
     font-size: var(--calendar-month-view-font-size-selected);
-
-    // Make room for the number, or long names don't fit
-    &:has(.calendar-month-number) {
-      font-size: var(--calendar-month-view-font-size);
-    }
   }
 
   &.is-disabled {
     opacity: 0.2;
     pointer-events: none;
+  }
+}
+
+// In a small calendar, the number goes above the name, or long names overlap
+@container (max-width: 260px) {
+  .calendar-month-item {
+    flex-direction: column;
+    line-height: 1.3;
   }
 }

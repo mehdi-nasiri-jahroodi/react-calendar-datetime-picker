@@ -226,7 +226,7 @@ function formatDateWithCustomFormat(
     MM: pad(month),
     DD: pad(dayNum)
   }
-  const hasTime = showTime && hour !== undefined && minute !== undefined
+  const hasTime = showTime && hour != null && minute != null
   if (hasTime) {
     tokens.HH = pad(hour)
     tokens.hh = pad(hour % 12 || 12)
@@ -273,7 +273,7 @@ function formatDay(
     formatted = `${YYYY}/${MM}/${DD}`
 
     // Append time if showTime is true and time is available (defaults to 24-hour format)
-    if (showTime && hour !== undefined && minute !== undefined) {
+    if (showTime && hour != null && minute != null) {
       const HH = hour.toString().padStart(2, '0')
       const mm = minute.toString().padStart(2, '0')
       formatted += ` ${HH}:${mm}`

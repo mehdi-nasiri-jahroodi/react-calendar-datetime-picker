@@ -208,7 +208,7 @@ export const utilitiesContent = {
         title: 'getStartOfWeek',
         code: 'getStartOfWeek(date, weekStart, calendarSystem?)',
         description:
-          'Returns the first day of the week for the given date. weekStart is 0-6 (0 = Sunday, 1 = Monday, ..., 6 = Saturday).',
+          'Returns the first day of the week for the given date, at 00:00. weekStart is 0-6 (0 = Sunday, 1 = Monday, ..., 6 = Saturday).',
         functionCall: "getStartOfWeek(selectedDate, 0, 'gregorian')",
         resultLabel: 'Result (Start of week):',
         noDateMessage: 'Select a date to see the result'
@@ -217,7 +217,7 @@ export const utilitiesContent = {
         title: 'getEndOfWeek',
         code: 'getEndOfWeek(date, weekStart, calendarSystem?)',
         description:
-          'Returns the last day of the week for the given date. weekStart is 0-6 (0 = Sunday, 1 = Monday, ..., 6 = Saturday).',
+          'Returns the last day of the week for the given date, at 23:59. weekStart is 0-6 (0 = Sunday, 1 = Monday, ..., 6 = Saturday).',
         functionCall: "getEndOfWeek(selectedDate, 0, 'gregorian')",
         resultLabel: 'Result (End of week):',
         noDateMessage: 'Select a date to see the result'

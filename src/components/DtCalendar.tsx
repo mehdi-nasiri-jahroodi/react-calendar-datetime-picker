@@ -59,7 +59,7 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
     onChange,
     onCalenderChange,
     type = 'single',
-    withTime = false,
+    withTime: withTimeProp = false,
     timePicker,
     calendarSystem = 'gregorian',
     showWeekend = false,
@@ -83,6 +83,9 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
     locale,
     yearListStyle = 'grid'
   } = props
+
+  // The time of multiple dates can't be selected
+  const withTime = withTimeProp && type !== 'multi'
 
   const [initValue, markUserSelection] = useStableInitValue(
     initValueInput,
