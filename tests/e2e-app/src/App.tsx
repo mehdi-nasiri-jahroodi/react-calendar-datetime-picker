@@ -8,7 +8,8 @@
  * Use the examples/ directory for development and experimentation.
  */
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   DtPicker,
   DtCalendar,
@@ -18,7 +19,28 @@ import {
 import { WheelTimePicker } from 'react-calendar-datetime-picker/addons'
 // Import the library styles
 import 'react-calendar-datetime-picker/style.css'
+import styles from '../../../src/styles/index.scss?inline'
 import './App.css'
+
+/** A picker in a web component, with its own styles */
+function ShadowDomPicker() {
+  const [root, setRoot] = useState<ShadowRoot | null>(null)
+  const hostRef = useCallback((host: HTMLDivElement | null) => {
+    if (host) setRoot(host.shadowRoot ?? host.attachShadow({ mode: 'open' }))
+  }, [])
+  return (
+    <div ref={hostRef}>
+      {root &&
+        createPortal(
+          <>
+            <style>{styles}</style>
+            <DtPicker todayBtn />
+          </>,
+          root
+        )}
+    </div>
+  )
+}
 
 function App() {
   // DtPicker states
@@ -303,6 +325,15 @@ function App() {
           </p>
           <div className='test-container'>
             <DtCalendar type='range' withTime dateFormat='YYYY/MM/DD hh:mm A' />
+          </div>
+        </section>
+
+        {/* DtPicker - Shadow DOM */}
+        <section className='test-section' data-testid='shadow-section'>
+          <h2>Shadow DOM</h2>
+          <p className='test-description'>DtPicker in a web component.</p>
+          <div className='test-container'>
+            <ShadowDomPicker />
           </div>
         </section>
 

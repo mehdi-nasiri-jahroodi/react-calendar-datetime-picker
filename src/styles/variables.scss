@@ -1,5 +1,6 @@
 // CSS Variables for theming
-:root {
+:root,
+:host {
   // Colors - Green theme (matching old styles)
   --calendar-primary: #009a17;
   --calendar-primary-hover: #008213;

@@ -13,7 +13,8 @@ export function useClickOutside(
     if (!isOpen) return
 
     const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node | null
+      // In shadow DOM, event.target is only the host
+      const target = event.composedPath()[0] as Node | undefined
       if (!target) return
 
       // The input, custom trigger and buttons of this picker handle their own

@@ -34,6 +34,11 @@ export const customizationContent = {
       {
         title: 'Props:',
         content: `• calenderModalClass - A CSS class name that will be applied to the calendar component. Use this class to override CSS variables for colors, spacing, fonts, and more.`
+      },
+      {
+        title: 'Shadow DOM:',
+        content:
+          'Load the CSS inside an open shadow root, and set the variables on its host element. Variables on `:root` do not reach the calendar there.'
       }
     ]
   },

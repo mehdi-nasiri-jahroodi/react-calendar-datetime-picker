@@ -155,6 +155,42 @@ test.describe('DtPicker', () => {
     })
   })
 
+  test('should scroll to the footer on a short screen', async ({ page }) => {
+    await page.setViewportSize({ width: 667, height: 375 })
+    await page.getByTestId('wheel-picker').getByRole('textbox').click()
+    const calendar = dialog(page).locator('.calendar-core')
+    await expect(calendar).toBeInViewport({ ratio: 1 })
+
+    await calendar.evaluate((element) => element.scrollTo(0, 1000))
+    await expect(calendar.getByLabel('Minute')).toBeInViewport({ ratio: 1 })
+    // The month can still be changed
+    await expect(calendar.getByTitle('next')).toBeInViewport({ ratio: 1 })
+  })
+
+  test('should work in shadow DOM', async ({ page }) => {
+    const section = page.getByTestId('shadow-section')
+    await section.getByRole('textbox').click()
+    await expect(cell(dialog(page), '9 December 2026, Today')).toBeFocused()
+    // Clicks are watched a moment after opening
+    await page.waitForTimeout(200)
+
+    // The focus stays in the calendar
+    await page.keyboard.press('Tab')
+    await expect(
+      dialog(page).getByRole('button', { name: 'Today' })
+    ).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(dialog(page).getByTitle('previous')).toBeFocused()
+
+    await cell(dialog(page), '15 December 2026').click()
+    await expect(section.getByRole('textbox')).toHaveValue('2026/12/15')
+
+    await section.getByRole('textbox').click()
+    await page.waitForTimeout(200)
+    await section.getByRole('heading').click()
+    await expect(dialog(page)).toHaveCount(0)
+  })
+
   for (const [name, edge] of [
     ['gregorian', 'right'],
     ['jalali', 'left']

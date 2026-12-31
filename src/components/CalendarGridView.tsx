@@ -48,6 +48,7 @@ import {
   getRotatedWeekdayNames,
   getWeekendConfig
 } from '../utils/weekday-utils'
+import { getActiveElement } from '../utils/focus'
 import { CalendarHeader } from './CalendarHeader'
 import { TimeSelector } from './TimeSelector'
 import {
@@ -316,7 +317,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     pickedInMonthRef.current = null
     if (!pickedInMonth || isSameMonth(pickedInMonth, displayMonth)) return
 
-    const active = document.activeElement
+    const active = getActiveElement()
     const isFocusLost = !active || active === document.body
     if (isFocusLost && isMonthVisible(focusedDate)) focusDate(focusedDate)
   })

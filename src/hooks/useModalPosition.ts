@@ -148,9 +148,13 @@ export function useModalPosition(
 
       window.addEventListener('resize', handleResize)
       window.addEventListener('scroll', handleScroll, true)
+      // Scrolling in shadow DOM doesn't reach the window
+      const root = triggerRef.current?.getRootNode()
+      root?.addEventListener('scroll', handleScroll, true)
       return () => {
         window.removeEventListener('resize', handleResize)
         window.removeEventListener('scroll', handleScroll, true)
+        root?.removeEventListener('scroll', handleScroll, true)
       }
     }
   }, [isOpen, triggerRef, onTriggerHidden])

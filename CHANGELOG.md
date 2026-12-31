@@ -10,6 +10,9 @@ Older versions are on the [releases page](https://github.com/mehdi-nasiri-jahroo
 - **Several calendars on one page:** every day has its own `id`, so a screen reader reads the day of the right calendar. If your tests or styles use `#day-2026-12-9`, change it to `[id^="day-2026-12-9-"]`
 - **Right-to-left picker:** the calendar opens at its input when there is not enough space on the left, and not at the other side of the screen
 - **Picker with large days:** with a large `--calendar-cell-size`, the calendar stays on the screen
+- **Picker on a short screen:** a calendar that is higher than the screen can be scrolled, so the time, the presets and the today button can be reached
+- **Limits with `dateFormat`:** strings in `minDate`, `maxDate` and `disabledDates` are read with `dateFormat`, like `initValue`. With `DD/MM/YYYY`, `"05/12/2026"` is December 5. It was May 12, so the wrong days were disabled. A limit that can't be read is ignored and reported by `onError`
+- **Shadow DOM:** the picker works in an open shadow root. Every click closed it without selecting a day
 - **Range with a 12-hour time:** the end time is below the start time now. The first hour and the last AM/PM were cut off. 24-hour times do the same in a small calendar
 
 ## 3.0.0-beta.1
