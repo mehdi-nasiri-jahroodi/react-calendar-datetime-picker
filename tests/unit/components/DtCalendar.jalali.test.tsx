@@ -66,7 +66,7 @@ describe.each(['America/Los_Angeles', 'UTC', 'Europe/Berlin', 'Asia/Tehran'])(
         click(10, 12)
         expect(onChange.mock.lastCall![1]).toEqual({
           from: new Date(2026, 11, 1),
-          to: new Date(2026, 11, 3)
+          to: new Date(2026, 11, 3, 23, 59)
         })
       })
 
@@ -90,7 +90,7 @@ describe.each(['America/Los_Angeles', 'UTC', 'Europe/Berlin', 'Asia/Tehran'])(
         // Saturday to Friday
         expect(onChange.mock.lastCall![1]).toEqual({
           from: new Date(2026, 11, 12),
-          to: new Date(2026, 11, 18)
+          to: new Date(2026, 11, 18, 23, 59)
         })
       })
     })

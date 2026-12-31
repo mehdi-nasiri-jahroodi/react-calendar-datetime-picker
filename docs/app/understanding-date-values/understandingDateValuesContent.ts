@@ -57,7 +57,7 @@ function App() {
     {
       id: 'range',
       title: 'Range and week',
-      text: '`onChange` runs after each click. After the first click of a range, `to` is `null`. Wait until `to` has a value before you use the range. A week is always complete.',
+      text: '`onChange` runs after each click. After the first click of a range, `to` is `null`. Wait until `to` has a value before you use the range. A week is always complete. Without `withTime`, `jsDate.to` is 23:59 on the last day, so the range includes the whole day.',
       code: `import { DtPicker } from 'react-calendar-datetime-picker'
 
 function App() {
@@ -69,7 +69,8 @@ function App() {
 
         console.log(value.from)      // { year: 2025, month: 12, day: 1 }
         console.log(value.to)        // { year: 2025, month: 12, day: 15 }
-        console.log(jsDate?.from)    // Date: 1 December 2025
+        console.log(jsDate?.from)    // Date: 1 December 2025, 00:00
+        console.log(jsDate?.to)      // Date: 15 December 2025, 23:59
         console.log(formattedString) // "From 2025/12/01 To 2025/12/15"
       }}
     />

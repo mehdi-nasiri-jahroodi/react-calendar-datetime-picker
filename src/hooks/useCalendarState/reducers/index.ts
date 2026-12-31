@@ -76,7 +76,12 @@ export function calendarReducer(
     // when a picked day has none, or when daylight saving time skips it, so
     // compare both as JavaScript dates.
     const toJsDate = (value: CalendarState['selectedValue']) =>
-      convertToJsDate(value, context.type, context.calendarSystem)
+      convertToJsDate(
+        value,
+        context.type,
+        context.calendarSystem,
+        context.withTime
+      )
     if (
       areValuesEqual(toJsDate(action.payload), toJsDate(state.selectedValue))
     ) {

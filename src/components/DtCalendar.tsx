@@ -111,7 +111,8 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
     calendarSystem: normalizedCalendarSystem,
     type,
     weekStart: effectiveWeekStart,
-    dateFormat: props.dateFormat
+    dateFormat: props.dateFormat,
+    amPmLabels: translations.labels
   })
 
   // 🎯 Use error handling hook
@@ -119,6 +120,9 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
 
   // Track previous initValue to only convert when it actually changes from props
   const prevInitValueRef = useRef<InitValueInput | undefined>(undefined)
+  // The last value the parent knows. It can come back in another format, such as
+  // the text of onChange, and then onChange must not run again.
+  const knownValueRef = useRef<Day | Range | Multi | null>(null)
 
   // Auto-convert initValue to normalized format if they differ
   // This ensures parent state is consistent with internal state
@@ -133,12 +137,16 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
 
     if (initValueChanged && validatedInitValue && onChange) {
       // Only convert if the format differs (string/Date vs Day object)
-      if (!areValuesEqual(initValue, validatedInitValue)) {
+      if (
+        !areValuesEqual(initValue, validatedInitValue) &&
+        !areValuesEqual(knownValueRef.current, validatedInitValue, !withTime)
+      ) {
         // Convert to JavaScript Date objects (always Gregorian)
         const jsDateValue = convertToJsDate(
           validatedInitValue,
           type,
-          normalizedCalendarSystem
+          normalizedCalendarSystem,
+          withTime
         )
 
         // Number system of the language
@@ -157,7 +165,8 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
           props.dateFormat,
           fromLabel,
           toLabel,
-          translations?.labels?.week
+          translations?.labels?.week,
+          translations?.labels
         )
 
         // Call onChange with three parameters
@@ -172,6 +181,7 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
       }
     }
 
+    if (initValueChanged) knownValueRef.current = validatedInitValue
     prevInitValueRef.current = initValue
   }, [
     initValue,
@@ -201,7 +211,10 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
           formattedString: string | null
         ) => void)
       | undefined,
-    onUserChange: markUserSelection,
+    onUserChange: (value) => {
+      knownValueRef.current = value
+      markUserSelection()
+    },
     onCalenderChange: onCalenderChange as (
       normalizedValue: Day | Range | Multi | null,
       jsDateValue: Date | RangeDate | Date[] | null,
@@ -210,6 +223,8 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
     withTime,
     numberOfMonths,
     weekStart: effectiveWeekStart,
+    minDate: constraints.minDate,
+    maxDate: constraints.maxDate,
     dateFormat: props.dateFormat,
     locale: effectiveLocale,
     translations

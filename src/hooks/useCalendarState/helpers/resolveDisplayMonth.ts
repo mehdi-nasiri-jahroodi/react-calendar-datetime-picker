@@ -5,8 +5,23 @@
 
 import type { Day, Range, Multi, Week, CalendarLocale } from '../../../types'
 import { extractMonthFromValue } from '../../../utils/normalize'
-import { isSameMonth } from '../../../utils/date-comparison'
+import { isAfter, isBefore, isSameMonth } from '../../../utils/date-comparison'
+import { getToday } from '../../../utils/date-conversion'
 import { getMonthsToDisplay } from '../../../utils/calendar-grid'
+
+/**
+ * Get the day to open the calendar on without a selection: today, or the
+ * closest limit when today is outside the limits
+ */
+export function getStartDay(
+  calendarSystem: CalendarLocale,
+  { minDate, maxDate }: { minDate?: Day; maxDate?: Day }
+): Day {
+  const today = getToday(calendarSystem)
+  if (minDate && isBefore(today, minDate, calendarSystem)) return minDate
+  if (maxDate && isAfter(today, maxDate, calendarSystem)) return maxDate
+  return today
+}
 
 /**
  * Resolve the display month based on the new value and current state

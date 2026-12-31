@@ -14,13 +14,16 @@ import type {
 import type { CalendarError } from '../types/calendar'
 import { dateToDay, gregorianToJalali } from './date-conversion'
 import {
+  dayToString,
   parseDateString,
   parseDateWithFormat,
   removeTimeFormat,
-  toEnglishNumeral
+  toEnglishAmPm,
+  toEnglishNumeral,
+  type AmPmLabels
 } from './formatting'
 import { getWeekBounds } from './calendar-grid'
-import { isValidDay } from './validation'
+import { compareDays, isValidDay } from './validation'
 
 /**
  * Check if we're in development mode
@@ -368,7 +371,8 @@ function normalizeDayWithErrors(
   day: unknown,
   calendarSystem: CalendarLocale,
   fieldName: string = 'date',
-  dateFormat?: string
+  dateFormat?: string,
+  amPmLabels?: AmPmLabels
 ): { value: Day | null; error: CalendarError | null } {
   if (isEmptyInput(day)) {
     return { value: null, error: null }
@@ -443,7 +447,11 @@ function normalizeDayWithErrors(
     // with DD/MM/YYYY, but JavaScript reads it as May 12
     const text = toEnglishNumeral(day.trim())
     const formatted = dateFormat
-      ? parseFormattedString(text, calendarSystem, dateFormat)
+      ? parseFormattedString(
+          amPmLabels ? toEnglishAmPm(text, amPmLabels) : text,
+          calendarSystem,
+          dateFormat
+        )
       : null
     let parsed: Day | null
     if (formatted) {
@@ -498,11 +506,25 @@ export function normalizeInitValueWithErrors(
   type: CalendarType,
   fieldName: string = 'initValue',
   weekStart?: number,
-  dateFormat?: string
+  dateFormat?: string,
+  amPmLabels?: AmPmLabels
 ): { value: Day | Range | Multi | Week | null; errors: CalendarError[] } {
   const errors: CalendarError[] = []
   const normalizeDay = (day: unknown, field: string) =>
-    normalizeDayWithErrors(day, calendarSystem, field, dateFormat)
+    normalizeDayWithErrors(day, calendarSystem, field, dateFormat, amPmLabels)
+  // Only the days count: times on the same day are corrected by the calendar
+  const toRange = (from: Day, to: Day | null) => {
+    if (!to || compareDays(from, to, calendarSystem) <= 0) {
+      return { value: { from, to }, errors }
+    }
+    errors.push({
+      type: 'validation',
+      field: fieldName,
+      value,
+      message: `Invalid range: from (${dayToString(from)}) is after to (${dayToString(to)})`
+    })
+    return { value: null, errors }
+  }
 
   if (isEmptyInput(value)) {
     return { value: null, errors }
@@ -528,7 +550,7 @@ export function normalizeInitValueWithErrors(
 
       // `to` is null while only the start of a range is picked
       if (fromResult.value && !toResult.error) {
-        return { value: { from: fromResult.value, to: toResult.value }, errors }
+        return toRange(fromResult.value, toResult.value)
       }
     } else {
       const error: CalendarError = {
@@ -556,7 +578,7 @@ export function normalizeInitValueWithErrors(
       if (toResult.error) errors.push(toResult.error)
 
       if (fromResult.value && toResult.value) {
-        return { value: { from: fromResult.value, to: toResult.value }, errors }
+        return toRange(fromResult.value, toResult.value)
       }
     } else {
       // Single date - convert to week bounds

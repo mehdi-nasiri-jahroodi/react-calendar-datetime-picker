@@ -213,7 +213,7 @@ describe('type week', () => {
       fireEvent.click(cell(16))
       expect(onChange.mock.lastCall?.slice(0, 2)).toEqual([
         week(from, to),
-        { from: new Date(2026, 11, from), to: new Date(2026, 11, to) }
+        { from: new Date(2026, 11, from), to: new Date(2026, 11, to, 23, 59) }
       ])
       expect(ids('[role=gridcell][aria-selected=true]')).toEqual(
         range(from, to).map((day) => `day-2026-12-${day}`)

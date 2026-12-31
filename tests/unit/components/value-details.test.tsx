@@ -178,8 +178,7 @@ describe('onError', () => {
   it.each([
     ['range that starts too early', 'range', [4, 9]],
     ['range that ends too late', 'range', [9, 21]],
-    ['week that starts too early', 'week', [-1, 5]],
-    ['list with one day too late', 'multi', [9, 21]]
+    ['week that starts too early', 'week', [-1, 5]]
   ])('reports a %s, and does not show it', (_name, type, [first, last]) => {
     const from =
       first < 1 ? { year: 2026, month: 11, day: 29 } : december(first)
@@ -190,11 +189,25 @@ describe('onError', () => {
         type,
         constraints,
         onError,
-        initValue: type === 'multi' ? [from, to] : { from, to }
+        initValue: { from, to }
       })
     )
     expect(onError).toHaveBeenCalledTimes(1)
     expect(selected()).toEqual([])
+  })
+
+  it('reports a list with one day too late, and only shows the other day', () => {
+    const onError = vi.fn()
+    render(
+      calendar({
+        type: 'multi',
+        constraints,
+        onError,
+        initValue: [december(9), december(21)]
+      })
+    )
+    expect(onError).toHaveBeenCalledTimes(1)
+    expect(selected()).toHaveLength(1)
   })
 
   it.each([

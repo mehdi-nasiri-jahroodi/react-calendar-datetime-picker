@@ -67,6 +67,8 @@ export interface ReducerContext {
   withTime: boolean
   numberOfMonths: number
   weekStart?: number
+  minDate?: Day
+  maxDate?: Day
 }
 
 /**

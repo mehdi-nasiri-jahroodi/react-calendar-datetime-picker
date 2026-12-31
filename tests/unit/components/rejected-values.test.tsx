@@ -13,6 +13,35 @@ const press = async (key: string) => {
 }
 
 describe('initValue outside the constraints', () => {
+  it('only rejects the dates of multi that are not allowed', () => {
+    const onError = vi.fn()
+    const onChange = vi.fn()
+    const may = (day: number): Day => ({ year: 2026, month: 5, day })
+    render(
+      <DtCalendar
+        type='multi'
+        initValue={[may(5), may(12), may(13)]}
+        constraints={{ disabledDates: [may(12)] }}
+        onError={onError}
+        onChange={onChange}
+      />
+    )
+
+    // The calendar also opens on the month of the allowed dates
+    expect(
+      [...selected()].map((element) => element.getAttribute('aria-label'))
+    ).toEqual(['5 May 2026', '13 May 2026'])
+    expect(onError).toHaveBeenCalledTimes(1)
+    expect(onError.mock.calls[0][0][0].message).toMatch(/: 2026\/05\/12$/)
+
+    fireEvent.click(screen.getByLabelText('20 May 2026'))
+    expect(onChange.mock.lastCall?.[0]).toEqual([
+      expect.objectContaining(may(5)),
+      expect.objectContaining(may(13)),
+      may(20)
+    ])
+  })
+
   it.each([DtCalendar, DtPicker])('is reported by %o', (Component) => {
     const onError = vi.fn()
     const getElement = (minDate: string, day = 10) => (

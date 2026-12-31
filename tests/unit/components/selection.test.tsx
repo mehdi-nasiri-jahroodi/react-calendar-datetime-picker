@@ -212,7 +212,7 @@ describe('Jalali calendar', () => {
       expect(week.to).toMatchObject(jalali(1405, 10, to))
       expect(dates).toEqual({
         from: new Date(jsFrom[0], jsFrom[1], jsFrom[2]),
-        to: new Date(jsTo[0], jsTo[1], jsTo[2])
+        to: new Date(jsTo[0], jsTo[1], jsTo[2], 23, 59)
       })
     }
   )

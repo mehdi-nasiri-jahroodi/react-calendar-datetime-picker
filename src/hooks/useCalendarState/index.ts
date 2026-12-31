@@ -23,11 +23,12 @@ import {
   extractMonthFromValue,
   areNormalizedValuesEqual
 } from '../../utils/normalize'
-import { getToday, convertToJsDate } from '../../utils/date-conversion'
+import { convertToJsDate } from '../../utils/date-conversion'
 import { formatValueToString } from '../../utils/formatting'
 import type { CalendarState, CalendarAction, ReducerContext } from './types'
 import { calendarReducer } from './reducers'
 import { createActions } from './actions'
+import { getStartDay } from './helpers/resolveDisplayMonth'
 
 /**
  * Hook options
@@ -47,6 +48,9 @@ export interface UseCalendarStateOptions {
   numberOfMonths?: 1 | 2 | 3
   /** First day of the week (0 = Sunday, 6 = Saturday) */
   weekStart?: number
+  /** First and last selectable day, for the month to open on */
+  minDate?: Day
+  maxDate?: Day
   /** Callback when value changes */
   onChange?: (
     normalizedValue: Day | Range | Multi | null,
@@ -54,7 +58,7 @@ export interface UseCalendarStateOptions {
     formattedString: string | null
   ) => void
   /** Callback when the user changes the value, before onChange */
-  onUserChange?: () => void
+  onUserChange?: (value: Day | Range | Multi | null) => void
   /** Callback after onChange, unless only the time changed */
   onDaySelect?: (value: Day | Range | Multi | null) => void
   /** Callback when the user changes the value */
@@ -72,15 +76,14 @@ export interface UseCalendarStateOptions {
 }
 
 /**
- * Get today, moved to the month the server rendered while hydrating
+ * Move the start day to the month the server rendered while hydrating
  */
 function getInitialMonth(
   serverMonth: string | null | undefined,
-  calendarSystem: CalendarLocale
+  startDay: Day
 ): Day {
-  const today = getToday(calendarSystem)
   const [year, month] = (serverMonth ?? '').split('-').map(Number)
-  return year && month ? { ...today, year, month } : today
+  return year && month ? { ...startDay, year, month } : startDay
 }
 
 /**
@@ -95,6 +98,8 @@ export function useCalendarState(options: UseCalendarStateOptions) {
     withTime = false,
     numberOfMonths = 1,
     weekStart,
+    minDate,
+    maxDate,
     onChange,
     onUserChange,
     onDaySelect,
@@ -111,7 +116,11 @@ export function useCalendarState(options: UseCalendarStateOptions) {
   const initialState: CalendarState = {
     selectedValue: initValue || null,
     displayMonth:
-      monthFromInitValue || getInitialMonth(serverMonth, calendarSystem),
+      monthFromInitValue ||
+      getInitialMonth(
+        serverMonth,
+        getStartDay(calendarSystem, { minDate, maxDate })
+      ),
     currentView: 'calendar'
   }
 
@@ -121,7 +130,9 @@ export function useCalendarState(options: UseCalendarStateOptions) {
     calendarSystem,
     withTime,
     numberOfMonths,
-    weekStart
+    weekStart,
+    minDate,
+    maxDate
   }
 
   // Track emitted values for callback handling
@@ -158,8 +169,11 @@ export function useCalendarState(options: UseCalendarStateOptions) {
   useEffect(() => {
     if (!isServerMonthRef.current) return
     isServerMonthRef.current = false
-    dispatch({ type: 'SET_DISPLAY_MONTH', payload: getToday(calendarSystem) })
-  }, [calendarSystem])
+    dispatch({
+      type: 'SET_DISPLAY_MONTH',
+      payload: getStartDay(calendarSystem, { minDate, maxDate })
+    })
+  }, [calendarSystem, minDate, maxDate])
 
   // Track previous initValue to detect changes
   const prevInitValueRef = useRef(initValue)
@@ -185,7 +199,12 @@ export function useCalendarState(options: UseCalendarStateOptions) {
       emittedValueRef.current = undefined // Clear before calling callbacks
 
       // Convert to JavaScript Date objects (always Gregorian)
-      const jsDateValue = convertToJsDate(normalizedValue, type, calendarSystem)
+      const jsDateValue = convertToJsDate(
+        normalizedValue,
+        type,
+        calendarSystem,
+        withTime
+      )
 
       // Determine number system from locale or translations
       const numberSystem =
@@ -204,10 +223,11 @@ export function useCalendarState(options: UseCalendarStateOptions) {
         dateFormat,
         fromLabel,
         toLabel,
-        translations?.labels?.week
+        translations?.labels?.week,
+        translations?.labels
       )
 
-      onUserChange?.()
+      onUserChange?.(normalizedValue)
 
       // Call onChange with three parameters
       onChange?.(normalizedValue, jsDateValue, formattedString)

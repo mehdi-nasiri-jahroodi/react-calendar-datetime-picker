@@ -79,6 +79,15 @@ export function formatNumber(
   return num.toString()
 }
 
+/** Texts for AM and PM in the language of the calendar */
+export interface AmPmLabels {
+  am: string
+  pm: string
+}
+
+const getDefaultAmPm = (numberSystem: 'latin' | 'persian'): AmPmLabels =>
+  numberSystem === 'persian' ? { am: 'ق.ظ', pm: 'ب.ظ' } : { am: 'AM', pm: 'PM' }
+
 const TIME_TOKENS = ['HH', 'hh', 'mm', 'A', 'a']
 
 /**
@@ -136,7 +145,8 @@ function formatDateWithCustomFormat(
   day: Day,
   format: string,
   numberSystem: 'latin' | 'persian',
-  showTime = false
+  showTime = false,
+  amPmLabels = getDefaultAmPm(numberSystem)
 ): string {
   const { year, month, day: dayNum, hour, minute } = day
   const pad = (value: number) => value.toString().padStart(2, '0')
@@ -151,7 +161,7 @@ function formatDateWithCustomFormat(
     tokens.HH = pad(hour)
     tokens.hh = pad(hour % 12 || 12)
     tokens.mm = pad(minute)
-    tokens.A = hour >= 12 ? 'PM' : 'AM'
+    tokens.A = hour >= 12 ? amPmLabels.pm : amPmLabels.am
     tokens.a = tokens.A.toLowerCase()
   }
 
@@ -169,7 +179,8 @@ function formatDay(
   day: Day,
   numberSystem: 'latin' | 'persian',
   showTime = false,
-  dateFormat?: string
+  dateFormat?: string,
+  amPmLabels?: AmPmLabels
 ): string {
   let formatted: string
 
@@ -179,7 +190,8 @@ function formatDay(
       day,
       dateFormat,
       numberSystem,
-      showTime
+      showTime,
+      amPmLabels
     )
   } else {
     // Default format: YYYY/MM/DD
@@ -217,12 +229,14 @@ export function formatDateForInput(
   fromLabel = 'from',
   toLabel = 'to',
   dateFormat?: string,
-  weekLabel = numberSystem === 'persian' ? 'هفته' : 'Week'
+  weekLabel = numberSystem === 'persian' ? 'هفته' : 'Week',
+  amPmLabels?: AmPmLabels
 ): string {
   if (!value) return ''
 
   // Helper to keep code DRY
-  const fmt = (d: Day) => formatDay(d, numberSystem, showTime, dateFormat)
+  const fmt = (d: Day) =>
+    formatDay(d, numberSystem, showTime, dateFormat, amPmLabels)
 
   if (type === 'single' && 'year' in value) {
     return fmt(value as Day)
@@ -271,7 +285,8 @@ export function formatValueToString(
   dateFormat?: string,
   fromLabel = 'from',
   toLabel = 'to',
-  weekLabel?: string
+  weekLabel?: string,
+  amPmLabels?: AmPmLabels
 ): string | null {
   if (value === null) {
     return null
@@ -285,7 +300,8 @@ export function formatValueToString(
     fromLabel,
     toLabel,
     dateFormat,
-    weekLabel
+    weekLabel,
+    amPmLabels
   )
 
   return formatted || null
@@ -324,6 +340,18 @@ function parseSimpleDate(dateStr: string): Day | null {
  */
 function escapeRegExp(string: string): string {
   return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
+ * Replace translated AM and PM with the English ones, to parse a text that was
+ * formatted in the language of the calendar
+ */
+export function toEnglishAmPm(text: string, { am, pm }: AmPmLabels): string {
+  const replace = (value: string, label: string, english: string) =>
+    label
+      ? value.replace(new RegExp(escapeRegExp(label), 'gi'), english)
+      : value
+  return replace(replace(text, am, 'AM'), pm, 'PM')
 }
 
 const TOKEN_PATTERNS: Record<string, string> = {
