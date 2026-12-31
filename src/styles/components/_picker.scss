@@ -170,17 +170,6 @@
     max-width: min(calc(var(--calendar-cell-size) * 7 * 3 + 100px), 100vw - 8px);
   }
 
-  // Leave space for the scrollbar next to the days
-  .calendar-core:not(.calendar-core-multi-months) {
-    width: auto;
-
-    > * {
-      width: calc(var(--calendar-cell-size) * 7);
-      // Not every browser adds the space
-      max-width: 100%;
-    }
-  }
-
   .calendar-header {
     position: sticky;
     top: 0;
@@ -203,6 +192,20 @@
       overflow-y: auto;
       overscroll-behavior: contain;
     }
+  }
+}
+
+// Leave space for the scrollbar next to the days. :where() keeps this as easy to
+// override as the width of .calendar-core.
+:where(.calendar-picker-modal)
+  .calendar-core:where(:not(.calendar-core-multi-months)) {
+  width: auto;
+
+  > :where(*) {
+    width: calc(var(--calendar-cell-size) * 7);
+    // Fill a calendar with another width
+    min-width: 100%;
+    max-width: 100%;
   }
 }
 

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 import { cell, expectValue, grid, openApp } from './test-helpers'
 
 const input = (page: Page, name = 'gregorian') =>
@@ -166,6 +166,24 @@ test.describe('DtPicker', () => {
     // The month can still be changed
     await expect(calendar.getByTitle('next')).toBeInViewport({ ratio: 1 })
   })
+
+  for (const selector of [
+    '.calendar-picker-modal',
+    '.calendar-picker-modal .calendar-core'
+  ]) {
+    test(`should fill a custom width of ${selector}`, async ({ page }) => {
+      await page.addStyleTag({ content: `${selector} { width: 420px }` })
+      await page.getByTestId('wheel-picker').getByRole('textbox').click()
+      const widthOf = (locator: Locator) =>
+        locator.evaluate((element: HTMLElement) => element.offsetWidth)
+      const calendar = dialog(page).locator('.calendar-core')
+      expect(await widthOf(calendar)).toBe(420)
+      expect(await widthOf(calendar.locator('.calendar-header'))).toBe(420)
+      // The days share the width
+      const day = calendar.locator('.calendar-day').first()
+      expect(await widthOf(day)).toBeGreaterThan(50)
+    })
+  }
 
   test('should work in shadow DOM', async ({ page }) => {
     const section = page.getByTestId('shadow-section')
