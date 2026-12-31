@@ -38,7 +38,7 @@ function App() {
   )
 }`,
       after:
-        'The picker also keeps the selected date itself. Without `initValue={date}` it still works, but you cannot reset it from your code. Changing `initValue` does not call `onChange`.'
+        'The picker also keeps the selected date itself. Without `initValue={date}` it still works, but you cannot reset it from your code. Changing `initValue` to another `Day` or to `null` does not call `onChange`. When the calendar has to convert the new value, such as a date string, `onChange` runs once with the converted value.'
     },
     {
       id: 'range',
@@ -59,6 +59,35 @@ function App() {
     </>
   )
 }`
+    },
+    {
+      id: 'max-dates',
+      title: 'Limit the number of dates',
+      text: 'With `type="multi"`, disable the other days when the user has selected enough dates. The selected days stay enabled, so the user can deselect one and select another.',
+      code: `import { useState } from 'react'
+import { DtCalendar, isSameDay } from 'react-calendar-datetime-picker'
+import type { Multi } from 'react-calendar-datetime-picker'
+
+const MAX_DATES = 3
+
+function App() {
+  const [dates, setDates] = useState<Multi>([])
+
+  return (
+    <DtCalendar
+      type="multi"
+      initValue={dates}
+      onChange={(value) => setDates(value ?? [])}
+      constraints={{
+        isDateDisabled: (day) =>
+          dates.length >= MAX_DATES &&
+          !dates.some((date) => isSameDay(date, day))
+      }}
+    />
+  )
+}`,
+      after:
+        'Do not remove the extra dates in `onChange`. The calendar keeps the selected dates itself, so it would still show them.'
     },
     {
       id: 'api',
