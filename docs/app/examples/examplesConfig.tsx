@@ -1750,7 +1750,7 @@ function App() {
     <DtCalendar
       constraints={{
         minDate: 'not-a-date', // Invalid - will trigger error and be excluded
-        maxDate: new Date('2024-12-31') // Valid - will be applied
+        maxDate: new Date(2024, 11, 31) // Valid - will be applied
       }}
       onError={handleError}
     />
@@ -1758,7 +1758,7 @@ function App() {
 }
 
 // Note: When minDate is invalid, it is excluded from constraints.
-// Only maxDate will be applied, so dates before 2024-12-31 remain selectable.`
+// Only maxDate will be applied, so dates up to December 31, 2024 remain selectable.`
     },
     InvalidRangeValue: {
       title: 'Invalid Range Value',
@@ -1783,8 +1783,9 @@ function App() {
         type="range"
         initValue={{
           from: 'invalid', // Invalid date - will trigger error
-          to: new Date('2024-12-31')
+          to: new Date(2024, 11, 31)
         }}
+        onChange={() => setErrors([])} // A new range replaces the invalid one
         onError={setErrors}
       />
       {errors.length > 0 && (
@@ -1810,7 +1811,7 @@ function App() {
       component: 'DtCalendar',
       props: {
         constraints: {
-          minDate: new Date('2024-01-01'),
+          minDate: new Date(2024, 0, 1),
           maxDate: (() => {
             // Use a future date so dates aren't all disabled
             const futureDate = new Date()
@@ -1853,7 +1854,7 @@ function App() {
   return (
     <DtCalendar
       constraints={{
-        minDate: new Date('2024-01-01'),
+        minDate: new Date(2024, 0, 1),
         maxDate: futureDate,
         isDateDisabled: isWeekend // Custom validation: disable weekends
       }}
@@ -1895,10 +1896,17 @@ function App() {
     <div>
       <DtPicker
         initValue="invalid-date"
-        onChange={setDate}
+        onChange={(value) => {
+          setDate(value)
+          // onError does not run without errors, so remove the old one here.
+          // The error of minDate stays, because it is still invalid.
+          setErrors((previous) =>
+            previous.filter((error) => !error.field.startsWith('initValue'))
+          )
+        }}
         constraints={{
           minDate: 'not-a-date', // Invalid - will trigger error
-          maxDate: new Date('2024-12-31')
+          maxDate: new Date(2024, 11, 31)
         }}
         onError={handleError}
         placeholder="Select a date"

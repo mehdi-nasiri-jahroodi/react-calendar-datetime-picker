@@ -147,6 +147,13 @@ export function InputWithIconTrigger({
       const value = e.target.value
       setInputValue(value)
 
+      // Removing the text also removes the date
+      if (!value.trim()) {
+        setSelectedDate(null)
+        onChange?.(null)
+        return
+      }
+
       // Parse and validate the date string
       const validation = parseAndValidateDate(value, 'gregorian')
       if (validation.success && validation.data) {

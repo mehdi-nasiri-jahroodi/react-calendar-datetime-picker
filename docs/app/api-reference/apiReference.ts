@@ -209,7 +209,7 @@ export const sharedProps: Prop[] = [
     type: '(errors: CalendarError[]) => void',
     default: 'undefined',
     description:
-      'Runs when initValue or constraints are invalid, such as 30 February or a range that ends before it starts, or when initValue is outside the constraints. Such a value is not shown. With multiple dates, the other dates stay selected. Gives you a list of errors with field, value and message.'
+      'Runs when initValue or constraints are invalid, such as 30 February, a range that ends before it starts or a week of more than 7 days, or when initValue is outside the constraints. Such a value is not shown. With multiple dates, the other dates stay selected. Gives you a list of errors with field, value and message. It does not run when the errors are gone.'
   }
 ]
 

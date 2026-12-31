@@ -221,7 +221,7 @@ interface CustomPresetRange {
   },
   'Error Handling': {
     intro:
-      '`onError` tells you when `initValue` or `constraints` are invalid. An invalid value is not used, and the calendar keeps working.',
+      '`onError` tells you when `initValue` or `constraints` are invalid. An invalid value is not used, and the calendar keeps working. It does not run when the errors are gone. If you show them, remove the errors of `initValue` in `onChange`.',
     typeDefinitions: [
       `onError?: (errors: CalendarError[]) => void
 
@@ -236,7 +236,7 @@ interface CalendarError {
       {
         title: 'Error Types:',
         content: `• \`normalization\` - The value cannot be read as a date, such as "not-a-date" or 30 February.
-• \`validation\` - The date exists, but your \`constraints\` do not allow it.`
+• \`validation\` - The date exists, but your \`constraints\` do not allow it, or a range or week is not possible.`
       },
       {
         title: 'Error Object Properties:',

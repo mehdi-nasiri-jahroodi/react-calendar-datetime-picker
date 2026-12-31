@@ -75,6 +75,10 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
     formattedString?: string | null
   ) => {
     setSelectedValue(normalizedValue as InitValueInput | undefined)
+    // The new value replaces an invalid one, but invalid constraints stay
+    setErrors((previous) =>
+      previous.filter((error) => !error.field.startsWith('initValue'))
+    )
     if (showFullOutput) {
       // The component should always call with three parameters via useCalendarState
       // Handle both undefined (not provided) and null (explicitly null) cases
@@ -406,7 +410,7 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
                         requestAnimationFrame(() => {
                           setErrorInitValue({
                             from: 'invalid',
-                            to: new Date('2024-12-31')
+                            to: new Date(2024, 11, 31)
                           })
                         })
                       }}

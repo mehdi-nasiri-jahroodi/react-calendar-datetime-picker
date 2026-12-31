@@ -179,7 +179,7 @@ const dateOnly: Day = {
 }`,
           exampleTitle: 'Example',
           exampleCode: `const week: Week = {
-  from: { year: 2025, month: 12, day: 1 },   // Monday
+  from: { year: 2025, month: 12, day: 1 },   // Monday, with weekStart={1}
   to: { year: 2025, month: 12, day: 7 }     // Sunday
 }`
         }
@@ -218,7 +218,7 @@ const timestamp: DateInput = 1766664000000`
 // Format depends on the 'type' prop:
 // - 'single': DateInput | null
 // - 'range': { from: DateInput; to: DateInput | null } | null (to is null while only the start is picked)
-// - 'week': any date of the week, or { from: DateInput; to: DateInput } | null
+// - 'week': any date of the week, or { from: DateInput; to: DateInput } | null (less than 7 days become a full week)
 // - 'multi': DateInput[] | null`,
       exampleTitle: 'Examples',
       exampleCode: `// Single date selection
