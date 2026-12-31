@@ -28,6 +28,7 @@
       "require": "./dist/locales.cjs"
     },
     "./style.css": {
+      "types": "./dist/style.css.d.ts",
       "import": "./dist/style.css",
       "require": "./dist/style.css"
     }
@@ -39,6 +40,9 @@
       ],
       "locales": [
         "./dist/locales.d.ts"
+      ],
+      "style.css": [
+        "./dist/style.css.d.ts"
       ]
     }
   },
