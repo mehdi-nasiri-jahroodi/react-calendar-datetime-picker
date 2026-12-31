@@ -1,22 +1,24 @@
-import { useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import {
   DtCalendar,
   DtPicker,
-  type CalendarError,
+  isBefore,
+  startOfDay,
+  endOfDay,
   type Day,
-  type RangeDate
+  type Multi,
+  type Range
 } from 'react-calendar-datetime-picker'
 import 'react-calendar-datetime-picker/style.css'
 import './App.css'
 
-/** 1 to 5 are fixed, so the page shows "Expected". */
 function Bug(props: {
   id: string
   title: string
   steps: string
   expected: string
   actual: string
-  isOpen?: boolean
+  isFixed?: boolean
   children: ReactNode
 }) {
   return (
@@ -27,7 +29,7 @@ function Bug(props: {
         <br />
         <strong>Expected:</strong> {props.expected}
         <br />
-        <strong>{props.isOpen ? 'Actual' : 'Before the fix'}:</strong>{' '}
+        <strong>{props.isFixed ? 'Before the fix' : 'Actual'}:</strong>{' '}
         {props.actual}
       </p>
       {props.children}
@@ -50,181 +52,210 @@ const day = (
   time?: { hour: number; minute: number }
 ): Day => ({ year, month, day, ...time })
 
-const MORNING = { hour: 8, minute: 15 }
-const EVENING = { hour: 20, minute: 45 }
+// --- 1. Month jumps ---
 
-// --- Package ---
-
-function WeekResult({ withTime }: { withTime: boolean }) {
-  const [week, setWeek] = useState<RangeDate | null>(null)
+function SortedDates() {
+  const [dates, setDates] = useState<Multi>([day(2026, 3, 5), day(2026, 5, 10)])
   return (
-    <div data-testid={withTime ? 'with-time' : 'without-time'}>
-      <h3>{withTime ? 'withTime' : 'Without withTime'}</h3>
+    <div data-testid='sorted'>
+      <h3>Dates are sorted: go to April, select a day</h3>
       <DtCalendar
-        type='week'
-        withTime={withTime}
-        onChange={(_week, jsDate) => setWeek(jsDate)}
+        type='multi'
+        initValue={dates}
+        onChange={(value) =>
+          setDates([...(value ?? [])].sort((a, b) => (isBefore(a, b) ? -1 : 1)))
+        }
       />
-      <Result>End: {week?.to?.toString() ?? 'click on a day'}</Result>
     </div>
   )
 }
 
-function ReversedRangeBug() {
-  const [errors, setErrors] = useState<CalendarError[]>([])
+function FullDays() {
+  const [range, setRange] = useState<Range | null>({
+    from: day(2026, 1, 20, { hour: 0, minute: 0 }),
+    to: null
+  })
   return (
-    <>
-      <DtPicker
+    <div data-testid='full-days'>
+      <h3>End is set to 23:59: go to February, select a day</h3>
+      <DtCalendar
         type='range'
         withTime
-        showTimeInput
-        initValue={{
-          from: day(2026, 12, 5, { hour: 15, minute: 0 }),
-          to: day(2026, 12, 5, { hour: 10, minute: 0 })
-        }}
-        onError={setErrors}
+        initValue={range}
+        onChange={(value) =>
+          setRange(
+            value?.to
+              ? { from: startOfDay(value.from), to: endOfDay(value.to) }
+              : value
+          )
+        }
       />
-      <Result>Errors: {errors.length}</Result>
-    </>
+    </div>
   )
 }
 
-// --- Docs ---
-
-const INVALID_LIMITS = { minDate: 'not-a-date', maxDate: 'not-a-date' }
-
-function ErrorFieldBug() {
-  const [errors, setErrors] = useState<CalendarError[]>([])
+function RoundedMinutes() {
+  const [date, setDate] = useState<Day | null>(
+    day(2026, 3, 5, { hour: 10, minute: 7 })
+  )
   return (
-    <>
-      <DtCalendar constraints={INVALID_LIMITS} onError={setErrors} />
-      <Result>Fields: {errors.map((error) => error.field).join(', ')}</Result>
-    </>
+    <div data-testid='rounded'>
+      <h3>Minutes are rounded to 0: select a day in April</h3>
+      <DtCalendar
+        withTime
+        numberOfMonths={2}
+        initValue={date}
+        onChange={(value) => setDate(value && { ...value, minute: 0 })}
+      />
+    </div>
   )
 }
 
-// --- To decide ---
+// --- 2 and 3. Times of a range ---
 
-function PastTimeToday() {
-  const [now] = useState(() => new Date())
+const FIRST_QUARTER = {
+  custom: [
+    { label: 'Q1', range: { from: day(2026, 1, 1), to: day(2026, 3, 31) } }
+  ]
+}
+
+function PresetTimes() {
   const [text, setText] = useState('')
   return (
     <>
       <DtCalendar
+        type='range'
         withTime
-        initValue={now}
-        constraints={{ minDate: now }}
-        onChange={(_day, _jsDate, formatted) => setText(formatted ?? '')}
+        presetRanges={FIRST_QUARTER}
+        onChange={(_range, _jsDate, formatted) => setText(formatted ?? '')}
       />
-      <Result>
-        minDate: {now.toString()}
-        {'\n'}Selected: {text || 'change the time'}
-      </Result>
+      <Result>{text || 'click on Q1'}</Result>
     </>
+  )
+}
+
+function BackwardsRange() {
+  const [text, setText] = useState('')
+  return (
+    <>
+      <DtCalendar
+        type='range'
+        withTime
+        initValue={{
+          from: day(2026, 1, 20, { hour: 9, minute: 0 }),
+          to: null
+        }}
+        onChange={(_range, _jsDate, formatted) => setText(formatted ?? '')}
+      />
+      <Result>{text || 'select 10 January'}</Result>
+    </>
+  )
+}
+
+// --- 6. Fonts ---
+
+function PersianFont() {
+  const [font, setFont] = useState('')
+  const readFont = useCallback((element: HTMLDivElement | null) => {
+    const name = element?.querySelector('.calendar-day-name')
+    if (name) setFont(getComputedStyle(name).fontFamily)
+  }, [])
+  return (
+    <div ref={readFont} data-testid='persian-font'>
+      <h3>Persian</h3>
+      <DtCalendar calendarSystem='jalali' />
+      <Result>Font of the weekdays: {font}</Result>
+    </div>
   )
 }
 
 function App() {
   return (
     <main className='app-main'>
-      <h1>Bugs in the package</h1>
+      <h1>Wrong value or confusing behavior</h1>
 
       <Bug
-        id='week-end'
-        title='1. A week with a time leaves out its last day'
-        steps='Click on a day in both calendars, and compare the end.'
-        expected='Both weeks end at 23:59.'
-        actual='With withTime, the week ends at 00:00, so its last day is not included.'
+        id='month-jump'
+        isFixed
+        title='1. The calendar jumps to another month'
+        steps='Follow the text above each calendar. The app changes the value in onChange and passes it back.'
+        expected='The month stays, because the selected day is already visible.'
+        actual='The calendar goes to the month of the first date.'
       >
         <div className='compare'>
-          <WeekResult withTime={false} />
-          <WeekResult withTime />
+          <SortedDates />
+          <FullDays />
+          <RoundedMinutes />
         </div>
       </Bug>
 
       <Bug
-        id='reversed-range'
-        title='2. A range can end before it starts'
-        steps='Look at the input. initValue is from 15:00 to 10:00 on the same day.'
-        expected='The input is empty, and onError runs, as with days in the wrong order.'
-        actual='The range ends 5 hours before it starts, and onError does not run.'
+        id='preset-times'
+        isFixed
+        title='2. A custom preset uses the current time'
+        steps='Click on Q1. Its range has no times.'
+        expected='From 2026/01/01 00:00 to 2026/03/31 23:59.'
+        actual='Both days get the current time, so a part of the first and last day is missing.'
       >
-        <ReversedRangeBug />
+        <PresetTimes />
       </Bug>
 
       <Bug
-        id='rtl-times'
-        title='3. The times are swapped from right to left'
-        steps='Look at the times below the Persian calendar. It is read from right to left.'
-        expected='The start (از, 08:15) is on the right, and the end (تا, 20:45) on the left.'
-        actual='The end is on the right, so it is read first.'
+        id='backwards-range'
+        isFixed
+        title='3. The start time moves to the end'
+        steps='The start is 20 January, 09:00. Select 10 January, so the range is picked backwards.'
+        expected='The start time is still 09:00.'
+        actual='The start gets the current time, and the end gets 09:00.'
       >
-        <div className='compare'>
-          {(['en', 'fa'] as const).map((locale) => (
-            <div key={locale}>
-              <h3>{locale}</h3>
-              <DtCalendar
-                type='range'
-                withTime
-                locale={locale}
-                initValue={{
-                  from: day(2026, 12, 5, MORNING),
-                  to: day(2026, 12, 12, EVENING)
-                }}
-              />
-            </div>
-          ))}
-        </div>
+        <BackwardsRange />
       </Bug>
-
-      <Bug
-        id='disabled-weekend'
-        title='4. Disabled weekend days look active'
-        steps='maxDate is 10 December. Compare Saturday 12 with Monday 14 December.'
-        expected='Both have the gray text of a disabled day.'
-        actual='Saturday is red, like a weekend day that can be selected.'
-      >
-        <DtCalendar
-          showWeekend
-          initValue={day(2026, 12, 9)}
-          constraints={{ maxDate: day(2026, 12, 10) }}
-        />
-      </Bug>
-
-      <h1>Bugs in the docs</h1>
-
-      <Bug
-        id='docs-error-field'
-        title='5. The docs have the wrong names for error fields'
-        steps='Look at the fields of the errors. Both limits are invalid.'
-        expected='The docs have the same names: constraints.minDate and constraints.maxDate.'
-        actual='"Error Handling" on the Examples page had minDate and maxDate.'
-      >
-        <ErrorFieldBug />
-      </Bug>
-
-      <h1>To decide</h1>
 
       <Bug
         id='missing-time'
-        title='6. A day without a time'
+        isFixed
+        title='4. The time jumps from 00:00 to the current time'
         steps='Look at the input, and open the picker. initValue has no time. Then select another day.'
         expected='The input and the calendar show the same time, and it stays the same.'
         actual='The input has no time, and the calendar shows 00:00. Another day gets the current time.'
-        isOpen
       >
         <DtPicker withTime showTimeInput initValue={day(2026, 12, 5)} />
       </Bug>
 
+      <h1>Smaller bugs</h1>
+
       <Bug
-        id='min-time'
-        title='7. Limits ignore the time'
-        steps='minDate is now. Set the hour to 00.'
-        expected='Not possible. The docs explain it now.'
-        actual='A time before minDate can be selected.'
-        isOpen
+        id='weekend-contrast'
+        isFixed
+        title='5. Selected weekend days of another month are hard to read'
+        steps='Compare 4 April with 3 April, in the last row.'
+        expected='Both have dark green text.'
+        actual='4 April is white on light green.'
       >
-        <PastTimeToday />
+        <DtCalendar
+          type='range'
+          showWeekend
+          initValue={{ from: day(2026, 3, 28), to: day(2026, 4, 7) }}
+        />
+      </Bug>
+
+      <Bug
+        id='fonts'
+        isFixed
+        title='6. The font is not used everywhere'
+        steps='Compare the weekdays with the days, and look at the font of the Persian calendar.'
+        expected='The first calendar and the input are completely in Georgia. In the Persian calendar, the days have the font of the weekdays.'
+        actual='Days, buttons and the input have the font of the browser.'
+      >
+        <div className='compare'>
+          <div className='georgia'>
+            <h3>Georgia</h3>
+            <DtCalendar calenderModalClass='georgia' />
+            <br />
+            <DtPicker initValue={day(2026, 12, 5)} />
+          </div>
+          <PersianFont />
+        </div>
       </Bug>
     </main>
   )
