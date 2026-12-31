@@ -38,6 +38,7 @@ import { isEmptyInput, normalizeInitValueWithErrors } from './normalize'
  *   Used for proper date conversion and validation.
  * @param _type - Calendar selection type (single, range, multi, week).
  *   Currently not used but kept for API consistency and future extensibility.
+ * @param dateFormat - Format of date strings, as for initValue.
  *
  * @returns An object containing:
  *   - constraints: Normalized constraints object with Day objects.
@@ -99,7 +100,8 @@ import { isEmptyInput, normalizeInitValueWithErrors } from './normalize'
 export function normalizeConstraintsProps(
   constraintsInput: CalendarConstraintsInput | undefined,
   calendarSystem: CalendarLocale,
-  _type: CalendarType
+  _type: CalendarType,
+  dateFormat?: string
 ): { constraints: CalendarConstraints; errors: CalendarError[] } {
   // Initialize empty constraints and errors arrays
   // These will be populated as we process each constraint
@@ -120,7 +122,9 @@ export function normalizeConstraintsProps(
       constraintsInput.maxDate,
       calendarSystem,
       'single', // Always 'single' since maxDate is a single date
-      'constraints.maxDate' // Field name for error reporting
+      'constraints.maxDate', // Field name for error reporting
+      undefined,
+      dateFormat
     )
 
     // Collect any normalization errors
@@ -144,7 +148,9 @@ export function normalizeConstraintsProps(
       constraintsInput.minDate,
       calendarSystem,
       'single', // Always 'single' since minDate is a single date
-      'constraints.minDate' // Field name for error reporting
+      'constraints.minDate', // Field name for error reporting
+      undefined,
+      dateFormat
     )
 
     // Collect any normalization errors
@@ -174,7 +180,9 @@ export function normalizeConstraintsProps(
         date,
         calendarSystem,
         'single', // Each disabled date is a single date
-        `constraints.disabledDates[${index}]` // Include index in field name for precise error reporting
+        `constraints.disabledDates[${index}]`, // Include index in field name for precise error reporting
+        undefined,
+        dateFormat
       )
 
       // Collect errors for this specific date

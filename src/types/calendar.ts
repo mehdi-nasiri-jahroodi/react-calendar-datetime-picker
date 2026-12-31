@@ -387,7 +387,8 @@ export interface SharedCalendarProps {
   presetRanges?: PresetRangesConfig
   /**
    * Date constraints (maxDate, minDate, disabledDates)
-   * Accepts Day objects, Date objects, date strings, timestamps, or timestamps
+   * Accepts Day objects, Date objects, timestamps, or date strings. Strings are
+   * read with dateFormat, as in initValue.
    */
   constraints?: CalendarConstraintsInput
   /**

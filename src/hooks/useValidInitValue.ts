@@ -48,8 +48,14 @@ export function useValidInitValue({
   dateFormat
 }: UseValidInitValueOptions): ValidInitValueResult {
   const { constraints, errors: constraintsErrors } = useMemo(
-    () => normalizeConstraintsProps(constraintsInput, calendarSystem, type),
-    [constraintsInput, calendarSystem, type]
+    () =>
+      normalizeConstraintsProps(
+        constraintsInput,
+        calendarSystem,
+        type,
+        dateFormat
+      ),
+    [constraintsInput, calendarSystem, type, dateFormat]
   )
 
   const normalized = useMemo(

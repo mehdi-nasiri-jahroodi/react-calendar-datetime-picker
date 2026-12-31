@@ -71,7 +71,7 @@ export const migrationContent = {
         changes: [
           'The JavaScript dates in `onChange` are in local time. If you read them with `toISOString()` or `getUTCDate()`, use the `Day` object or `getDate()` instead.',
           'Date strings without a time, such as `"2026-12-15"`, are read as local days, in `initValue` and in `constraints`. Before, they could be the previous day west of UTC.',
-          'Strings in `initValue` are also read with your `dateFormat`. With `DD/MM/YYYY`, `"05/12/2026"` is December 5, not May 12. Strings without a clear order are not guessed, but reported by `onError`.',
+          'Strings in `initValue` and `constraints` are also read with your `dateFormat`. With `DD/MM/YYYY`, `"05/12/2026"` is December 5, not May 12. Strings without a clear order are not guessed, but reported by `onError`.',
           'With the Jalali calendar, strings with a Jalali year such as `"1403/01/15"` are read as Jalali dates. Strings with a Gregorian year are converted.',
           'Dates that do not exist, such as `"2024/02/31"`, are reported by `onError`. Before, this was March 2.',
           'An `initValue` outside your `constraints` is reported by `onError`.',
