@@ -139,4 +139,34 @@ test.describe('DtCalendar', () => {
       day: 9
     })
   })
+
+  test('should focus the same day of the new month with Ctrl and an arrow key', async ({
+    page
+  }) => {
+    await cell(calendar(page), '15 December 2026').click()
+    await page.keyboard.press('End')
+    await expect(cell(calendar(page), '31 December 2026')).toBeFocused()
+
+    // January also shows 31 December
+    await page.keyboard.press('Control+ArrowRight')
+    await expect(cell(calendar(page), '31 January 2027')).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expectValue(page, 'dtcalendar-basic', {
+      year: 2027,
+      month: 1,
+      day: 31
+    })
+  })
+
+  test('should focus the day that Enter selects after clicking a day of another month', async ({
+    page
+  }) => {
+    // The first day of a range doesn't change the month
+    const range = page.getByTestId('time-range-section')
+    await cell(range, '2 January 2027').click()
+    await expect(grid(range, 'December 2026')).toBeVisible()
+
+    await page.keyboard.press('Home')
+    await expect(cell(range, '1 December 2026')).toBeFocused()
+  })
 })

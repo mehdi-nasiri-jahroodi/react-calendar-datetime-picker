@@ -283,8 +283,10 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
   // Clicking a day of another month doesn't always display that month
   const clickedRef = useRef<{ day: Day; displayMonth: Day } | null>(null)
 
-  // Sync focused date when displayMonth changes (e.g., after month navigation)
-  React.useEffect(() => {
+  // Sync focused date when displayMonth changes (e.g., after month navigation).
+  // A layout effect, so a requested focus never goes to the old date first: the
+  // new month can show it too, as a day of another month.
+  useIsomorphicLayoutEffect(() => {
     const clicked = clickedRef.current
     if (
       clicked?.day === focusedDate &&
