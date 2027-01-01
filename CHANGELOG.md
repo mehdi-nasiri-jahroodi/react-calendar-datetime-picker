@@ -2,7 +2,13 @@
 
 Older versions are on the [releases page](https://github.com/mehdi-nasiri-jahroodi/react-calendar-datetime-picker/releases).
 
-## Unreleased
+## 3.0.0-beta.2
+
+Fixes for the bugs found in 3.0.0-beta.1.
+
+```bash
+npm install react-calendar-datetime-picker@beta
+```
 
 ### Fixed
 
