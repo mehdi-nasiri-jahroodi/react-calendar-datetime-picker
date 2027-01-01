@@ -1,6 +1,6 @@
 {
   "name": "react-calendar-datetime-picker",
-  "version": "3.0.0-beta.1",
+  "version": "3.0.0-beta.2",
   "description": "React date picker, date range picker and time picker with Gregorian and Jalali (Persian, Shamsi) calendars. TypeScript, right to left and six languages, without dependencies.",
   "author": "MehdiNasiri",
   "license": "MIT",
