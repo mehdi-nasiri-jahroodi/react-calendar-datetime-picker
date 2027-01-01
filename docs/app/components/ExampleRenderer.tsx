@@ -464,18 +464,18 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
                     </button>
                     <button
                       onClick={() => {
-                        // Try to set a date after maxDate (30th of current month)
+                        // Try to set a date after maxDate. Every month has a 28th.
                         const now = new Date()
                         const year = now.getFullYear()
                         const month = now.getMonth()
-                        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-30`
+                        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-28`
                         // Set the date - the calendar will reject it if outside range
                         setErrorInitValue(dateStr)
                         setErrors([])
                       }}
                       className='px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-md text-sm font-medium transition-colors'
                     >
-                      Try Set Date After Max: 30th (Current Month)
+                      Try Set Date After Max: 28th (Current Month)
                     </button>
                     <button
                       onClick={() => {
@@ -745,8 +745,8 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
                   )}
                 {errors.length > 0 && (
                   <div className='text-red-600 dark:text-red-400 font-medium'>
-                    ⚠ {errors.length} error(s) detected - invalid constraints
-                    are excluded, dates remain selectable
+                    ⚠ {errors.length} error(s) detected - invalid values are
+                    ignored, dates remain selectable
                   </div>
                 )}
               </div>
@@ -757,10 +757,11 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
               <Component {...componentProps} onChange={typedOnChange} />
             </LiveDemo>
           </div>
-          {/* Display errors visually for Invalid Range Value example only */}
+          {/* Show the errors in the examples whose code shows them too */}
           {isErrorExample &&
             errors.length > 0 &&
-            config.title.includes('Invalid Range Value') && (
+            (config.title.includes('Invalid Range Value') ||
+              config.component === 'DtPicker') && (
               <div
                 style={{
                   marginTop: '1rem',

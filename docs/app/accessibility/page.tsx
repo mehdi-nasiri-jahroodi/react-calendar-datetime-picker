@@ -310,16 +310,18 @@ export default function Accessibility() {
             />
           </div>
           <div className='grid grid-cols-1 lg:grid-cols-2 gap-8'>
-            <div className='calendar-container'>
-              <LiveDemo minHeight={400}>
-                <style>{highContrastCss}</style>
-                <DtCalendar
-                  calenderModalClass='calendar-high-contrast'
-                  showWeekend
-                  todayBtn
-                  onChange={() => {}}
-                />
-              </LiveDemo>
+            <div>
+              <div className='calendar-container'>
+                <LiveDemo minHeight={400}>
+                  <style>{highContrastCss}</style>
+                  <DtCalendar
+                    calenderModalClass='calendar-high-contrast'
+                    showWeekend
+                    todayBtn
+                    onChange={() => {}}
+                  />
+                </LiveDemo>
+              </div>
             </div>
             <div>
               <CodeBlock

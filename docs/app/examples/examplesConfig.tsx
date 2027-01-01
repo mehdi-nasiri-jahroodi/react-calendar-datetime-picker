@@ -884,10 +884,10 @@ function App() {
               label: 'Next 7 days',
               range: (() => {
                 const today = getToday('gregorian') // { year: 2024, month: 12, day: 19 }
-                const sevenDaysLater = addDays(today, 7, 'gregorian') // { year: 2024, month: 12, day: 26 }
+                const sixDaysLater = addDays(today, 6, 'gregorian') // { year: 2024, month: 12, day: 25 }
                 return {
                   from: today,
-                  to: sevenDaysLater
+                  to: sixDaysLater
                 }
               })()
             }
@@ -925,10 +925,10 @@ function App() {
             label: 'Next 7 days',
             range: (() => {
               const today = getToday('gregorian') // { year: 2024, month: 12, day: 19 }
-              const sevenDaysLater = addDays(today, 7, 'gregorian') // { year: 2024, month: 12, day: 26 }
+              const sixDaysLater = addDays(today, 6, 'gregorian') // { year: 2024, month: 12, day: 25 }
               return {
                 from: today,
-                to: sevenDaysLater
+                to: sixDaysLater
               }
             })()
           }
@@ -1126,6 +1126,8 @@ function App() {
 
   return (
     <DtCalendar
+      showWeekend={true}
+      todayBtn={true}
       onChange={setDate}
       onViewChange={(view) => console.log('View changed:', view)}
       onMonthNavigate={(dir) => console.log('Month navigated:', dir)}
@@ -1157,6 +1159,8 @@ function App() {
   return (
     <DtCalendar
       type="range"
+      showWeekend={true}
+      todayBtn={true}
       onChange={(newRange) => {
         // Runs after each click. After the first click, to is null.
         setRange(newRange)
@@ -1194,6 +1198,7 @@ function App() {
 
   return (
     <DtCalendar
+      showWeekend={true}
       todayBtn={true}
       onChange={setDate}
       onGoToToday={() => {
@@ -1315,7 +1320,13 @@ import { WheelTimePicker } from 'react-calendar-datetime-picker/addons'
 import type { Day } from 'react-calendar-datetime-picker'
 
 function App() {
-  const [date, setDate] = useState<Day | null>(null)
+  const [date, setDate] = useState<Day | null>({
+    year: 2024,
+    month: 12,
+    day: 25,
+    hour: 14,
+    minute: 30
+  })
 
   return (
     <DtCalendar
@@ -1780,7 +1791,8 @@ function App() {
         'Complete example showing error handling in DtPicker. Click the buttons below to trigger different types of errors. Errors are displayed visually below the component.',
       component: 'DtPicker',
       props: {
-        onChange: () => {}
+        onChange: () => {},
+        placeholder: 'Select a date'
       },
       wrapper: 'picker-container',
       showConsoleLog: true,
