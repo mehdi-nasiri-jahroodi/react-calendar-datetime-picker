@@ -48,6 +48,7 @@ Older versions are on the [releases page](https://github.com/mehdi-nasiri-jahroo
   - `Ctrl` and an arrow key keep the focus on a day after picking a day of another month. The focus was lost
   - The calendar no longer takes the focus from another field after `Ctrl` and an arrow key
   - Picking a day of another month keeps the focus when your app renders very often
+  - When your app sets a date in another month, the keyboard starts on that date. It started on another day of that month
   - After clicking a day of another month, `Home`, `End`, `PageUp` and `PageDown` focus the day that Enter selects. Sometimes another day had the focus
 
 ## 3.0.0-beta.1

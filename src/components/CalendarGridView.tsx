@@ -56,6 +56,7 @@ import {
   useFocusManagement,
   useIsHydrating
 } from '../hooks'
+import { useIsomorphicLayoutEffect } from '../hooks/useIsomorphicLayoutEffect'
 
 export interface CalendarGridViewProps {
   /** Currently selected value */
@@ -116,9 +117,6 @@ export interface CalendarGridViewProps {
   /** Move the focus to the current day on mount */
   autoFocus?: boolean
 }
-
-const useIsomorphicLayoutEffect =
-  typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect
 
 const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
   const {

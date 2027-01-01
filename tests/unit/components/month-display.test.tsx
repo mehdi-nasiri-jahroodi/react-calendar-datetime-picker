@@ -183,6 +183,33 @@ describe('two months', () => {
     expect(titles()).toEqual(['December 2026', 'January 2027'])
   })
 
+  it('leaves the focus on a button that is clicked right after Ctrl and an arrow key', async () => {
+    render(
+      <DtCalendar
+        numberOfMonths={2}
+        initValue={{ year: 2026, month: 12, day: 9 }}
+      />
+    )
+    // 2 January stays visible, so the focused day doesn't change
+    cell('2027-1-2').focus()
+    fireEvent.click(cell('2027-1-2'))
+    await wait()
+    fireEvent.keyDown(document.activeElement!, {
+      key: 'ArrowRight',
+      ctrlKey: true
+    })
+    expect(titles()).toEqual(['January 2027', 'February 2027'])
+    // The day did not get the focus yet
+    const previous = document.querySelector<HTMLButtonElement>(
+      '.calendar-header button'
+    )!
+    previous.focus()
+    fireEvent.click(previous)
+    await wait()
+    expect(titles()).toEqual(['December 2026', 'January 2027'])
+    expect(previous).toHaveFocus()
+  })
+
   it('leaves the focus on the Next button after using the keyboard', async () => {
     setup()
     cell('2026-11-9').focus()

@@ -6,6 +6,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import type { Day } from '../types'
 import { focusInCalendar } from '../utils/focus'
+import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect'
 
 export interface UseFocusManagementOptions {
   /** Initial focused date */
@@ -164,9 +165,10 @@ export const useFocusManagement = (
   ])
 
   /**
-   * Focus the focused date cell when it changes, if requested
+   * Focus the focused date cell when it changes, if requested. A layout effect,
+   * so the timer of an earlier date is always cleared before it can run.
    */
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!focusRequestedRef.current) return
 
     const key = getDateKey(focusedDate)
