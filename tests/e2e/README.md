@@ -12,6 +12,8 @@ The tests are organized into the following files:
 - **`calendar-systems.spec.ts`** - Tests for different calendar systems (Gregorian, Jalali)
 - **`calendar-features.spec.ts`** - Tests for various calendar features (weekends, constraints, etc.)
 - **`wheel-time-picker.spec.ts`** - Tests for the wheel time picker
+- **`focus.spec.ts`** - Tests for the keyboard focus, in every browser and React version
+- **`focus-helpers.ts`** - Utility functions for the focus tests
 - **`test-helpers.ts`** - Utility functions for common test operations
 
 ## Running Tests
@@ -51,6 +53,32 @@ npx playwright test tests/e2e/dtpicker.spec.ts
 ```bash
 npx playwright test --grep "should select a day"
 ```
+
+## Browsers and React Versions
+
+The focus depends on when a browser and React run effects and timers. So `focus.spec.ts` runs in Chromium, Firefox and WebKit, each with:
+
+- `react19` - React 19
+- `react18` - React 18 with `createRoot`
+- `react18-legacy` - React 18 with `ReactDOM.render`, which renders after every update in a native event listener
+
+The other tests only run in Chromium with React 19.
+
+```bash
+# Install the browsers once
+npx playwright install chromium firefox webkit
+
+# One browser and React version
+npx playwright test --project=webkit-react18-legacy
+
+# Look for a bug that only happens sometimes
+npx playwright test focus.spec.ts --repeat-each=10
+
+# All tests, in every browser and React version
+E2E_ALL=1 pnpm run test:e2e
+```
+
+The servers use the ports 5005 to 5007. Set `E2E_PORT` to use other ports, such as to test two branches at the same time. React 18 is installed in `tests/react18`.
 
 ## Test Helpers
 

@@ -11,6 +11,19 @@ export function getActiveElement(): Element | null {
 }
 
 /**
+ * Check if the focus is on something else on the page, such as another field.
+ * Not when it is lost: removing the focused element moves it to the body, and
+ * some dialogs move it to themselves then.
+ */
+export function isFocusElsewhere(container: Element): boolean {
+  const root = container.getRootNode() as Document | ShadowRoot
+  const active = root.activeElement
+  if (active) return !active.contains(container) && !container.contains(active)
+  // In shadow DOM, the focus can be outside of it
+  return 'host' in root && isFocusElsewhere(root.host)
+}
+
+/**
  * Focus an element without moving the page. A calendar that is higher than the
  * screen scrolls on its own, so only the calendar scrolls to the element.
  */

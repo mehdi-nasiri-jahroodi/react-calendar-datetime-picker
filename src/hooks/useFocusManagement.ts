@@ -3,13 +3,22 @@
  * Manages focus state for calendar date grid
  */
 
-import { useState, useCallback, useRef, useEffect } from 'react'
+import { useState, useCallback, useRef, useEffect, type RefObject } from 'react'
 import type { Day } from '../types'
-import { focusInCalendar } from '../utils/focus'
+import { isSameMonth } from '../utils/date-comparison'
+import { focusInCalendar, isFocusElsewhere } from '../utils/focus'
+import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect'
+
+export interface FocusRequest {
+  /** Only move the focus when another month than this one is displayed */
+  unlessMonth?: Day
+}
 
 export interface UseFocusManagementOptions {
-  /** Initial focused date */
+  /** Initial focused date, in the displayed month */
   initialDate: Day
+  /** The days. A request takes no focus from elements outside of it. */
+  containerRef?: RefObject<Element | null>
   /** Currently selected date */
   selectedDate?: Day | null
   /**
@@ -35,8 +44,13 @@ export interface UseFocusManagementReturn {
   setFocusedDate: (date: Day) => void
   /** Set the focused date without taking the browser focus */
   syncFocusedDate: (date: Day) => void
-  /** Move the browser focus the next time the focused date changes, or not */
-  requestFocus: (enabled?: boolean) => void
+  /**
+   * Move the browser focus to the focused date, after the next render. Call it
+   * after all other updates: without batching, each of them renders on its own.
+   */
+  requestFocus: (request?: FocusRequest) => void
+  /** Leave the browser focus where it is */
+  cancelFocus: () => void
   /** Reset focus to selected date or initial date */
   resetFocus: () => void
   /** Get ref callback for a date cell */
@@ -53,6 +67,7 @@ export const useFocusManagement = (
 ): UseFocusManagementReturn => {
   const {
     initialDate,
+    containerRef,
     selectedDate,
     selectionStart = selectedDate,
     followSelection = true,
@@ -67,16 +82,23 @@ export const useFocusManagement = (
 
   // Only take the browser focus when the user asked for it, so a calendar on a
   // page doesn't take it away from other elements
-  const focusRequestedRef = useRef(autoFocus)
+  const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null)
+  const autoFocusRef = useRef(autoFocus)
 
-  const requestFocus = useCallback((enabled = true) => {
-    focusRequestedRef.current = enabled
+  const requestFocus = useCallback((request: FocusRequest = {}) => {
+    // A new object, so every request is handled
+    setFocusRequest({ ...request })
+  }, [])
+
+  const cancelFocus = useCallback(() => {
+    autoFocusRef.current = false
+    setFocusRequest(null)
   }, [])
 
   const setFocusedDate = useCallback(
     (date: Day) => {
-      requestFocus()
       syncFocusedDate(date)
+      requestFocus()
     },
     [requestFocus]
   )
@@ -113,9 +135,11 @@ export const useFocusManagement = (
     (date: Day) => {
       const key = getDateKey(date)
       const element = cellRefs.current.get(key)
-      if (element) {
-        focusInCalendar(element)
-      }
+      // Disabled days can't be focused. Their grid also handles the keyboard.
+      const target = element?.disabled
+        ? element.closest<HTMLElement>('[role="grid"]')
+        : element
+      if (target) focusInCalendar(target)
     },
     [getDateKey]
   )
@@ -160,34 +184,44 @@ export const useFocusManagement = (
   ])
 
   /**
-   * Focus the focused date cell when it changes, if requested
+   * Handle a focus request once, in the render that has it. The month and the
+   * focused date are both updated then. A request never waits for a later
+   * change, which can come from the app.
+   */
+  const handledRequestRef = useRef(focusRequest)
+  useIsomorphicLayoutEffect(() => {
+    if (focusRequest === handledRequestRef.current) return
+    handledRequestRef.current = focusRequest
+    if (!focusRequest) return
+    autoFocusRef.current = false
+
+    const { unlessMonth } = focusRequest
+    if (unlessMonth && isSameMonth(unlessMonth, initialDate)) return
+    const container = containerRef?.current
+    if (container && isFocusElsewhere(container)) return
+    focusDate(focusedDate)
+  }, [focusRequest, initialDate, containerRef, focusDate, focusedDate])
+
+  /**
+   * Focus the focused date when the calendar appears. Later than a request:
+   * useFocusTrap first has to remember which element had the focus.
    */
   useEffect(() => {
-    if (!focusRequestedRef.current) return
-
-    const key = getDateKey(focusedDate)
-    const element = cellRefs.current.get(key)
-
-    if (element) {
-      // Use a small delay to ensure DOM is ready after re-renders
-      const timeoutId = setTimeout(() => {
-        focusRequestedRef.current = false
-        // Disabled days can't be focused. Their grid also handles the keyboard.
-        const target = element.disabled
-          ? element.closest<HTMLElement>('[role="grid"]')
-          : element
-        if (target) focusInCalendar(target)
-      }, 0)
-
-      return () => clearTimeout(timeoutId)
-    }
-  }, [focusedDate, getDateKey])
+    if (!autoFocusRef.current) return
+    const timeoutId = setTimeout(() => {
+      if (!autoFocusRef.current) return
+      autoFocusRef.current = false
+      focusDate(focusedDate)
+    }, 0)
+    return () => clearTimeout(timeoutId)
+  }, [focusDate, focusedDate])
 
   return {
     focusedDate,
     setFocusedDate,
     syncFocusedDate,
     requestFocus,
+    cancelFocus,
     resetFocus,
     getCellRef,
     focusDate

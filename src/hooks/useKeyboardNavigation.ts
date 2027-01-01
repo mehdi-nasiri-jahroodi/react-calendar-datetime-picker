@@ -3,11 +3,12 @@
  * Handles arrow key navigation, keyboard shortcuts, and date selection
  */
 
-import { useEffect, useCallback, useRef, RefObject } from 'react'
+import { useCallback, useRef, RefObject } from 'react'
 import type { Day, CalendarLocale, CalendarType } from '../types'
 import { getFocusableDay } from '../utils/calendar-grid'
 import { addDays } from '../utils/date-comparison'
 import { getDaysInMonth } from '../utils/validation'
+import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect'
 
 export interface UseKeyboardNavigationOptions {
   /** Currently focused date */
@@ -30,6 +31,11 @@ export interface UseKeyboardNavigationOptions {
   onGoToToday?: () => void
   /** Callback to change month */
   onMonthNavigate?: (direction: 'prev' | 'next') => void
+  /**
+   * Callback after the user changed only the month, with Ctrl and an arrow key.
+   * The other keys call onFocusedDateChange last.
+   */
+  onMonthNavigated?: () => void
   /**
    * Get how many months to navigate until a date is displayed: 0 when it already
    * is, negative for earlier months
@@ -58,14 +64,15 @@ export const useKeyboardNavigation = (
     onDateSelect,
     onGoToToday,
     onMonthNavigate,
+    onMonthNavigated,
     getMonthOffset,
     isDateSelectable
   } = options
 
   const focusedDateRef = useRef(focusedDate)
 
-  // Keep ref in sync
-  useEffect(() => {
+  // Keep ref in sync. The next key can come before other effects run.
+  useIsomorphicLayoutEffect(() => {
     focusedDateRef.current = focusedDate
   }, [focusedDate])
 
@@ -169,13 +176,14 @@ export const useKeyboardNavigation = (
   const handlePageUpDown = useCallback(
     (key: 'PageUp' | 'PageDown') => {
       const direction = key === 'PageUp' ? 'prev' : 'next'
+      // Changing the month can render immediately, and change the ref
+      const current = focusedDateRef.current
 
       if (onMonthNavigate) {
         onMonthNavigate(direction)
       }
 
       // Keep the same day if possible, or the closest one
-      const current = focusedDateRef.current
       const monthDelta = key === 'PageUp' ? -1 : 1
 
       let newMonth = current.month + monthDelta
@@ -219,6 +227,7 @@ export const useKeyboardNavigation = (
         const nextKey = textDirection === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
         if (onMonthNavigate && (key === 'ArrowLeft' || key === 'ArrowRight')) {
           onMonthNavigate(key === nextKey ? 'next' : 'prev')
+          onMonthNavigated?.()
           handled = true
         }
         if (handled) {
@@ -301,12 +310,13 @@ export const useKeyboardNavigation = (
       onDateSelect,
       isDateSelectable,
       onGoToToday,
-      onMonthNavigate
+      onMonthNavigate,
+      onMonthNavigated
     ]
   )
 
   // Attach keyboard event listener
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const container = containerRef.current
     if (!container || !enabled) return
 
