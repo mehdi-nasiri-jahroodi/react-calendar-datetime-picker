@@ -77,3 +77,52 @@ describe.each(['gregorian', 'jalali'] as const)('%s', (calendarSystem) => {
     })
   })
 })
+
+describe('date strings with dateFormat', () => {
+  const enabledDays = (constraints: object, dateFormat = 'DD/MM/YYYY') => {
+    const onError = vi.fn()
+    render(
+      <DtCalendar
+        dateFormat={dateFormat}
+        initValue='10/12/2026'
+        constraints={constraints}
+        onError={onError}
+      />
+    )
+    const days = Array.from(
+      document.querySelectorAll<HTMLButtonElement>(
+        '.calendar-day:not(.calendar-day-other-month)'
+      )
+    )
+      .filter((day) => !day.disabled)
+      .map((day) => Number(day.textContent))
+    return { days, onError }
+  }
+  const from5To12 = [5, 6, 7, 8, 9, 10, 11, 12]
+
+  it('are read like initValue', () => {
+    const { days, onError } = enabledDays({
+      minDate: '05/12/2026',
+      maxDate: '12/12/2026',
+      disabledDates: ['07/12/2026']
+    })
+    expect(days).toEqual(from5To12.filter((day) => day !== 7))
+    expect(onError).not.toHaveBeenCalled()
+  })
+
+  it('can still be ISO strings', () => {
+    const { days } = enabledDays({
+      minDate: '2026-12-05',
+      maxDate: '2026-12-12'
+    })
+    expect(days).toEqual(from5To12)
+  })
+
+  it('are reported when their order is not clear', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { onError } = enabledDays({ minDate: '5/12/26' })
+    expect(onError).toHaveBeenCalledWith([
+      expect.objectContaining({ field: 'constraints.minDate' })
+    ])
+  })
+})

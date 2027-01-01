@@ -3,7 +3,7 @@
  */
 
 import type React from 'react'
-import type { Day, Range, Multi } from './index'
+import type { Day, Range, Week, Multi } from './index'
 
 /**
  * Acceptable date input formats that can be normalized
@@ -28,7 +28,7 @@ export interface TimeColumn {
   onChange: (value: number) => void
 }
 
-/** Props of the component in the timePicker prop, such as WheelTimePicker */
+/** Props of WheelTimePicker */
 export interface TimePickerProps {
   /** Hour and minute, and AM/PM in the 12-hour format */
   columns: TimeColumn[]
@@ -205,7 +205,7 @@ export interface CalendarConstraintsInput {
 export interface CalendarError {
   /** Error type */
   type: 'normalization' | 'validation'
-  /** Field that failed (e.g., 'initValue', 'maxDate', 'minDate', 'disabledDates') */
+  /** Field that failed (e.g., 'initValue', 'constraints.minDate', 'constraints.disabledDates[0]') */
   field: string
   /** Original value that failed */
   value: unknown
@@ -340,13 +340,13 @@ export interface SharedCalendarProps {
    */
   initValue?: InitValueInput
   /**
-   * Enable time selection
+   * Enable time selection. Has no effect with type='multi'
    * @default false
    */
   withTime?: boolean
   /**
-   * Component that selects the time, instead of the dropdowns. For scrolling
-   * wheels, use WheelTimePicker from react-calendar-datetime-picker/addons
+   * WheelTimePicker from react-calendar-datetime-picker/addons, for scrolling
+   * wheels instead of the dropdowns. Your own components are not supported.
    */
   timePicker?: React.ComponentType<TimePickerProps>
   /**
@@ -387,7 +387,8 @@ export interface SharedCalendarProps {
   presetRanges?: PresetRangesConfig
   /**
    * Date constraints (maxDate, minDate, disabledDates)
-   * Accepts Day objects, Date objects, date strings, timestamps, or timestamps
+   * Accepts Day objects, Date objects, timestamps, or date strings. Strings are
+   * read with dateFormat, as in initValue.
    */
   constraints?: CalendarConstraintsInput
   /**
@@ -572,12 +573,12 @@ export interface CalendarSelectionWeek {
   type: 'week'
   /**
    * Callback function called when date changes
-   * @param normalizedValue - Internal Range object (week is represented as Range)
+   * @param normalizedValue - Internal Week object (first and last day of the week)
    * @param jsDateValue - Range of JavaScript Date objects (always Gregorian)
    * @param formattedString - Formatted range string (e.g., "From X to Y")
    */
   onChange?(
-    normalizedValue: Range | null,
+    normalizedValue: Week | null,
     jsDateValue: RangeDate | null,
     formattedString: string | null
   ): void

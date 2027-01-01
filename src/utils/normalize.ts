@@ -14,13 +14,25 @@ import type {
 import type { CalendarError } from '../types/calendar'
 import { dateToDay, gregorianToJalali } from './date-conversion'
 import {
+  dayToString,
+  formatDateForInput,
   parseDateString,
   parseDateWithFormat,
   removeTimeFormat,
-  toEnglishNumeral
+  removeTimeTokens,
+  toEnglishAmPm,
+  toEnglishNumeral,
+  type AmPmLabels
 } from './formatting'
 import { getWeekBounds } from './calendar-grid'
-import { isValidDay } from './validation'
+import {
+  addDays,
+  endOfDay,
+  getDifferenceInDays,
+  startOfDay
+} from './date-comparison'
+import { compareDays, isValidDay } from './validation'
+import { END_TIME, getTime, resolveTime, START_TIME } from './time'
 
 /**
  * Check if we're in development mode
@@ -317,19 +329,17 @@ function parseJalaliString(value: string): Day | null {
  * Parse a string written in dateFormat. The time can be missing, as in the text
  * of onChange without withTime, or be added to a format that has none.
  */
-function parseFormattedString(
-  value: string,
-  calendarSystem: CalendarLocale,
-  dateFormat: string
-): Day | null {
-  const dateOnly = removeTimeFormat(dateFormat)
+function parseFormattedString(value: string, dateFormat: string): Day | null {
   const withoutSeconds = value.replace(/(\d:\d{2}):\d{2}(\.\d+)?/, '$1')
+  const readDate = (dateOnly: string) =>
+    parseDateWithFormat(value, dateOnly) ??
+    parseDateWithFormat(withoutSeconds, `${dateOnly} HH:mm`) ??
+    parseDateWithFormat(withoutSeconds, `${dateOnly} hh:mm A`)
 
   return (
-    parseDateWithFormat(value, calendarSystem, dateFormat) ??
-    parseDateWithFormat(value, calendarSystem, dateOnly) ??
-    parseDateWithFormat(withoutSeconds, calendarSystem, `${dateOnly} HH:mm`) ??
-    parseDateWithFormat(withoutSeconds, calendarSystem, `${dateOnly} hh:mm A`)
+    parseDateWithFormat(value, dateFormat) ??
+    readDate(removeTimeFormat(dateFormat)) ??
+    readDate(removeTimeTokens(dateFormat))
   )
 }
 
@@ -359,6 +369,50 @@ function resolveFormattedDay(
 }
 
 /**
+ * Check if a date string has a time. Parsed strings without one start at 00:00,
+ * so the parsed day can't tell.
+ */
+function hasTimeText(
+  value: string,
+  dateFormat?: string,
+  amPmLabels?: AmPmLabels
+): boolean {
+  const text = toEnglishNumeral(value.trim())
+  const formatted = dateFormat
+    ? parseFormattedString(
+        amPmLabels ? toEnglishAmPm(text, amPmLabels) : text,
+        dateFormat
+      )
+    : null
+  return formatted ? formatted.hour !== undefined : /\d:\d{2}/.test(text)
+}
+
+/**
+ * Convert a JavaScript date to a day. Dates before the first year of the
+ * calendar have no day, such as the empty date of .NET (year 1) in Jalali.
+ */
+function checkConvertedDate(
+  value: Date | number,
+  date: Date,
+  calendarSystem: CalendarLocale,
+  fieldName: string
+): { value: Day | null; error: CalendarError | null } {
+  const day = dateToDay(date, calendarSystem)
+  if (isValidDay(day, calendarSystem)) return { value: day, error: null }
+
+  const error: CalendarError = {
+    type: 'normalization',
+    field: fieldName,
+    value,
+    message: `Invalid date: it is before the first year of the ${calendarSystem} calendar`
+  }
+  if (isDevelopment) {
+    console.warn(`[react-calendar-datetime-picker] ${error.message}`, value)
+  }
+  return { value: null, error }
+}
+
+/**
  * Normalize a single day object
  * Ensures all required fields are present and valid
  * Supports: Day objects, Date objects, date strings, and timestamps (numbers)
@@ -368,7 +422,8 @@ function normalizeDayWithErrors(
   day: unknown,
   calendarSystem: CalendarLocale,
   fieldName: string = 'date',
-  dateFormat?: string
+  dateFormat?: string,
+  amPmLabels?: AmPmLabels
 ): { value: Day | null; error: CalendarError | null } {
   if (isEmptyInput(day)) {
     return { value: null, error: null }
@@ -383,8 +438,7 @@ function normalizeDayWithErrors(
           year: day.year,
           month: day.month,
           day: day.day,
-          hour: day.hour,
-          minute: day.minute
+          ...getTime(day)
         },
         error: null
       }
@@ -416,7 +470,7 @@ function normalizeDayWithErrors(
       }
       return { value: null, error }
     }
-    return { value: dateToDay(day, calendarSystem), error: null }
+    return checkConvertedDate(day, day, calendarSystem, fieldName)
   }
 
   // Handle numbers (timestamps)
@@ -434,7 +488,7 @@ function normalizeDayWithErrors(
       }
       return { value: null, error }
     }
-    return { value: dateToDay(date, calendarSystem), error: null }
+    return checkConvertedDate(day, date, calendarSystem, fieldName)
   }
 
   // Handle strings (date strings like "2024/12/25", "2024-12-25", ISO strings, etc.)
@@ -443,7 +497,10 @@ function normalizeDayWithErrors(
     // with DD/MM/YYYY, but JavaScript reads it as May 12
     const text = toEnglishNumeral(day.trim())
     const formatted = dateFormat
-      ? parseFormattedString(text, calendarSystem, dateFormat)
+      ? parseFormattedString(
+          amPmLabels ? toEnglishAmPm(text, amPmLabels) : text,
+          dateFormat
+        )
       : null
     let parsed: Day | null
     if (formatted) {
@@ -490,7 +547,51 @@ function normalizeDayWithErrors(
 }
 
 /**
+ * Extend a part of a week to the full week that has most of its days, and keep
+ * the times. 7 days stay the same, because the app can use another weekStart.
+ */
+function completeWeek(
+  { from, to }: Week,
+  days: number,
+  calendarSystem: CalendarLocale,
+  weekStart?: number
+): Week {
+  if (days === 7) return { from, to }
+
+  const middle = addDays(from, Math.floor((days - 1) / 2), calendarSystem)
+  const week = getWeekBounds(middle, calendarSystem, weekStart)
+  const { year, month, day } = week.to
+  return {
+    from: {
+      ...from,
+      year: week.from.year,
+      month: week.from.month,
+      day: week.from.day
+    },
+    to: { ...to, year, month, day }
+  }
+}
+
+/**
+ * Check if a range ends before it starts. The times only count withTime: without
+ * it, a range includes its whole last day.
+ */
+function isRangeReversed(
+  from: Day,
+  to: Day,
+  calendarSystem: CalendarLocale,
+  withTime: boolean
+): boolean {
+  const toMinutes = (day: Day) => (day.hour ?? 0) * 60 + (day.minute ?? 0)
+  const order = compareDays(from, to, calendarSystem)
+  return (
+    order > 0 || (withTime && order === 0 && toMinutes(from) > toMinutes(to))
+  )
+}
+
+/**
  * Normalize initial value based on calendar type with error information
+ * @param withTime - Whether the times of a range or week count
  */
 export function normalizeInitValueWithErrors(
   value: unknown,
@@ -498,11 +599,48 @@ export function normalizeInitValueWithErrors(
   type: CalendarType,
   fieldName: string = 'initValue',
   weekStart?: number,
-  dateFormat?: string
+  dateFormat?: string,
+  amPmLabels?: AmPmLabels,
+  withTime = false
 ): { value: Day | Range | Multi | Week | null; errors: CalendarError[] } {
   const errors: CalendarError[] = []
-  const normalizeDay = (day: unknown, field: string) =>
-    normalizeDayWithErrors(day, calendarSystem, field, dateFormat)
+  const normalizeDay = (day: unknown, field: string, isEnd = false) => {
+    const result = normalizeDayWithErrors(
+      day,
+      calendarSystem,
+      field,
+      dateFormat,
+      amPmLabels
+    )
+    // A day without a time starts at 00:00, or ends at 23:59 to include the whole
+    // last day. The time of multiple dates can't be selected.
+    if (result.value && withTime && type !== 'multi') {
+      const isDateOnly =
+        typeof day === 'string' && !hasTimeText(day, dateFormat, amPmLabels)
+      const { year, month, day: dayOfMonth } = result.value
+      result.value = resolveTime(
+        isDateOnly ? { year, month, day: dayOfMonth } : result.value,
+        withTime,
+        null,
+        isEnd ? END_TIME : START_TIME
+      )
+    }
+    return result
+  }
+  const toRange = (from: Day, to: Day | null, compareTimes: boolean) => {
+    if (!to || !isRangeReversed(from, to, calendarSystem, compareTimes)) {
+      return { value: { from, to }, errors }
+    }
+    const format = (day: Day) =>
+      formatDateForInput(day, 'latin', 'single', compareTimes)
+    errors.push({
+      type: 'validation',
+      field: fieldName,
+      value,
+      message: `Invalid range: from (${format(from)}) is after to (${format(to)})`
+    })
+    return { value: null, errors }
+  }
 
   if (isEmptyInput(value)) {
     return { value: null, errors }
@@ -521,14 +659,14 @@ export function normalizeInitValueWithErrors(
   if (type === 'range') {
     if (isRangeInput(value)) {
       const fromResult = normalizeDay(value.from, `${fieldName}.from`)
-      const toResult = normalizeDay(value.to, `${fieldName}.to`)
+      const toResult = normalizeDay(value.to, `${fieldName}.to`, true)
 
       if (fromResult.error) errors.push(fromResult.error)
       if (toResult.error) errors.push(toResult.error)
 
       // `to` is null while only the start of a range is picked
       if (fromResult.value && !toResult.error) {
-        return { value: { from: fromResult.value, to: toResult.value }, errors }
+        return toRange(fromResult.value, toResult.value, withTime)
       }
     } else {
       const error: CalendarError = {
@@ -545,18 +683,36 @@ export function normalizeInitValueWithErrors(
     return { value: null, errors }
   }
 
-  // Handle week (similar to range but always calculates week bounds)
+  // Handle week (similar to range but always a full week)
   if (type === 'week') {
     // Week can accept a single date (which will be converted to week bounds) or a week object
     if (isRangeInput(value) && !isEmptyInput(value.to)) {
       const fromResult = normalizeDay(value.from, `${fieldName}.from`)
-      const toResult = normalizeDay(value.to, `${fieldName}.to`)
+      const toResult = normalizeDay(value.to, `${fieldName}.to`, true)
 
       if (fromResult.error) errors.push(fromResult.error)
       if (toResult.error) errors.push(toResult.error)
 
       if (fromResult.value && toResult.value) {
-        return { value: { from: fromResult.value, to: toResult.value }, errors }
+        const week = { from: fromResult.value, to: toResult.value }
+        const days = getDifferenceInDays(week.to, week.from, calendarSystem) + 1
+        if (days > 7) {
+          errors.push({
+            type: 'validation',
+            field: fieldName,
+            value,
+            message: `Invalid week: ${dayToString(week.from)} to ${dayToString(week.to)} is ${days} days`
+          })
+          return { value: null, errors }
+        }
+        // Only the days count, because a part of a week becomes a full week
+        const range = toRange(week.from, week.to, false)
+        return range.value
+          ? {
+              value: completeWeek(week, days, calendarSystem, weekStart),
+              errors
+            }
+          : range
       }
     } else {
       // Single date - convert to week bounds
@@ -566,12 +722,18 @@ export function normalizeInitValueWithErrors(
         return { value: null, errors }
       }
       if (dayResult.value) {
-        const weekBounds = getWeekBounds(
+        const { from, to } = getWeekBounds(
           dayResult.value,
           calendarSystem,
           weekStart
         )
-        return { value: weekBounds, errors }
+        // The date only tells which week it is, so include all of its last day
+        return {
+          value: withTime
+            ? { from: startOfDay(from), to: endOfDay(to) }
+            : { from, to },
+          errors
+        }
       }
     }
     return { value: null, errors }

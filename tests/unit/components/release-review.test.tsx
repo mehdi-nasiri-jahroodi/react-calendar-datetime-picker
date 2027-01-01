@@ -7,6 +7,7 @@ import { normalizeInitValueWithErrors } from '../../../src/utils/normalize'
 import { isValidDay } from '../../../src/utils/validation'
 import type { CalendarUILocale } from '../../../src/types/calendar'
 import type { InitValueInput } from '../../../src/types'
+import { dayId } from './calendar-helpers'
 
 const december = (day: number) => ({ year: 2026, month: 12, day })
 const normalize = (
@@ -61,8 +62,8 @@ describe('passing the text from onChange back as initValue', () => {
         )
       }
       const { container } = render(<App />)
-      fireEvent.click(container.querySelector('#day-2026-12-5')!)
-      expect(container.querySelector('.calendar-day-selected')?.id).toBe(
+      fireEvent.click(container.querySelector('[id^="day-2026-12-5-"]')!)
+      expect(dayId(container.querySelector('.calendar-day-selected'))).toBe(
         'day-2026-12-5'
       )
       expect(new Set(texts).size).toBe(1)
@@ -163,7 +164,9 @@ describe('initValue created on every render', () => {
     return {
       onChange,
       pick: (day: number) =>
-        fireEvent.click(container.querySelector(`#day-2026-12-${day}`)!),
+        fireEvent.click(
+          container.querySelector(`[id^="day-2026-12-${day}-"]`)!
+        ),
       wait: (minutes: number) => {
         act(() => {
           vi.setSystemTime(Date.now() + minutes * 60_000)

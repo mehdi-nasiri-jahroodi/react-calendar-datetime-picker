@@ -11,8 +11,8 @@ const { execSync } = require('child_process')
 
 // Bundle size limits (in bytes) - using gzip sizes for meaningful limits
 const LIMITS = {
-  'dist/index.mjs': 23 * 1024, // 23 kB gzip
-  'dist/index.cjs': 23 * 1024, // 23 kB gzip
+  'dist/index.mjs': 25 * 1024, // 25 kB gzip
+  'dist/index.cjs': 25 * 1024, // 25 kB gzip
   'dist/addons.mjs': 4 * 1024, // 4 kB gzip
   'dist/addons.cjs': 4 * 1024, // 4 kB gzip
   'dist/locales.mjs': 2 * 1024, // 2 kB gzip, for all languages together

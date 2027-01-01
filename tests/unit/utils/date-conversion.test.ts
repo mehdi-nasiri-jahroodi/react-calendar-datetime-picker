@@ -299,7 +299,7 @@ describe('date-conversion utils', () => {
         expect(rangeDate.from).toBeInstanceOf(Date)
         expect(rangeDate.to).toBeInstanceOf(Date)
         expect(rangeDate.from).toEqual(new Date(2025, 11, 27))
-        expect(rangeDate.to).toEqual(new Date(2025, 11, 31))
+        expect(rangeDate.to).toEqual(new Date(2025, 11, 31, 23, 59))
       })
 
       it('handles incomplete range (to is null)', () => {
@@ -319,7 +319,7 @@ describe('date-conversion utils', () => {
         const result = convertToJsDate(range, 'range', 'jalali')
         expect(result).toEqual({
           from: new Date(2025, 10, 27),
-          to: new Date(2025, 11, 1)
+          to: new Date(2025, 11, 1, 23, 59)
         })
       })
     })
@@ -335,7 +335,7 @@ describe('date-conversion utils', () => {
         expect(result).toHaveProperty('to')
         const rangeDate = result as { from: Date | null; to: Date | null }
         expect(rangeDate.from).toEqual(new Date(2025, 11, 22))
-        expect(rangeDate.to).toEqual(new Date(2025, 11, 28))
+        expect(rangeDate.to).toEqual(new Date(2025, 11, 28, 23, 59))
       })
     })
 

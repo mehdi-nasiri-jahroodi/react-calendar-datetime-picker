@@ -133,7 +133,7 @@ describe('useCalendarState', () => {
     expect(lastCall[1]).toHaveProperty('from') // jsDateValue (RangeDate)
     expect(lastCall[1]).toHaveProperty('to')
     expect((lastCall[1] as RangeDate).from).toEqual(new Date(2023, 5, 1))
-    expect((lastCall[1] as RangeDate).to).toEqual(new Date(2023, 5, 5))
+    expect((lastCall[1] as RangeDate).to).toEqual(new Date(2023, 5, 5, 23, 59))
     // The hook has no labels here, the components pass the translated ones
     expect(lastCall[2]).toBe('from 2023/06/01 to 2023/06/05')
   })
@@ -210,7 +210,7 @@ describe('useCalendarState', () => {
     expect(call[1]).toHaveProperty('from') // jsDateValue (RangeDate)
     expect(call[1]).toHaveProperty('to')
     expect((call[1] as RangeDate).from).toEqual(new Date(2023, 5, 4))
-    expect((call[1] as RangeDate).to).toEqual(new Date(2023, 5, 10))
+    expect((call[1] as RangeDate).to).toEqual(new Date(2023, 5, 10, 23, 59))
     expect(call[2]).toBe('Week: 2023/06/04 - 2023/06/10')
   })
 
@@ -306,7 +306,7 @@ describe('useCalendarState', () => {
     expect(call[2]).toBe('2023/01/01 14:30') // formattedString
   })
 
-  it('adds system time if withTime is true', () => {
+  it('starts at 00:00 if withTime is true', () => {
     const { result } = renderHook(() =>
       useCalendarState({
         calendarSystem: 'gregorian',
@@ -322,10 +322,10 @@ describe('useCalendarState', () => {
       result.current.actions.selectDate(day)
     })
 
-    // System time is mocked to 12:00
+    // Not the current time, which is mocked to 12:00
     expect(result.current.state.selectedValue).toEqual({
       ...day,
-      hour: 12,
+      hour: 0,
       minute: 0
     })
   })
@@ -378,7 +378,7 @@ describe('useCalendarState', () => {
     expect(call[0]).toEqual(range) // normalizedValue
     expect(call[1]).toEqual({
       from: new Date(2023, 5, 1),
-      to: new Date(2023, 5, 10)
+      to: new Date(2023, 5, 10, 23, 59)
     })
     expect(call[2]).toBe('from 2023/06/01 to 2023/06/10')
     // Should update display month to range start
@@ -580,7 +580,9 @@ describe('useCalendarState', () => {
       expect(lastCall[1]).toHaveProperty('from') // jsDateValue (RangeDate)
       expect(lastCall[1]).toHaveProperty('to')
       expect((lastCall[1] as RangeDate).from).toEqual(new Date(2025, 11, 27))
-      expect((lastCall[1] as RangeDate).to).toEqual(new Date(2025, 11, 31))
+      expect((lastCall[1] as RangeDate).to).toEqual(
+        new Date(2025, 11, 31, 23, 59)
+      )
       expect(lastCall[2]).toBe('from 2025/12/27 to 2025/12/31')
     })
 

@@ -58,7 +58,7 @@ export interface UseCalendarCallbacksProps {
  *
  * Each handler:
  * 1. Calls the appropriate action method
- * 2. Optionally calls the corresponding user callback
+ * 2. Optionally calls the corresponding user callback (onDateSelect: before 1)
  * 3. Is memoized to prevent unnecessary child re-renders
  *
  * @param props - Configuration including actions and optional callbacks
@@ -88,8 +88,9 @@ export function useCalendarCallbacks({
 }: UseCalendarCallbacksProps): CalendarCallbackHandlers {
   const handleDateSelect = useCallback(
     (day: Day) => {
-      actions.selectDate(day)
+      // Before selectDate, which calls onChange
       onDateSelect?.(day)
+      actions.selectDate(day)
     },
     [actions, onDateSelect]
   )

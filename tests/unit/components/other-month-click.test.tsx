@@ -7,7 +7,7 @@ import { DtCalendar, DtPicker } from '../../../src'
 
 const day = (year: number, month: number, day: number) => ({ year, month, day })
 const cell = (id: string) =>
-  document.querySelector<HTMLButtonElement>(`#day-${id}`)!
+  document.querySelector<HTMLButtonElement>(`[id^="day-${id}-"]`)!
 const wait = () =>
   act(() => new Promise<void>((resolve) => setTimeout(resolve, 30)))
 const press = async (key: string) => {

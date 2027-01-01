@@ -29,18 +29,6 @@ export const CustomExampleRenderer: React.FC<CustomExampleRendererProps> = ({
       .replace(/\s+/g, '-')
       .replace(/[^a-z0-9-]/g, '')
 
-  // For code-only examples
-  if (config.codeOnly) {
-    return (
-      <div>
-        <h4 className='font-medium text-gray-900 dark:text-white mb-2'>
-          {config.title}
-        </h4>
-        <CodeBlock language='tsx' code={config.customCode || ''} />
-      </div>
-    )
-  }
-
   // For custom component examples
   if (config.customComponent) {
     const CustomComponent = config.customComponent
@@ -51,17 +39,14 @@ export const CustomExampleRenderer: React.FC<CustomExampleRendererProps> = ({
       onResultValueChange?.(value)
     }
 
+    const sectionId = category
+      ? `${toKebabCase(category)}-${toKebabCase(exampleKey)}`
+      : toKebabCase(exampleKey)
+
     return (
-      <section
-        id={
-          category
-            ? `${toKebabCase(category)}-${toKebabCase(exampleKey)}`
-            : toKebabCase(exampleKey)
-        }
-        className='mb-8'
-      >
+      <section id={sectionId} className='mb-8'>
         <div className='mb-6'>
-          <SectionHeader>{config.title}</SectionHeader>
+          <SectionHeader linkId={sectionId}>{config.title}</SectionHeader>
           {config.description && (
             <p className='text-gray-700 dark:text-gray-300'>
               {config.description}
@@ -102,6 +87,18 @@ export const CustomExampleRenderer: React.FC<CustomExampleRendererProps> = ({
               code={config.customCode || ''}
               className='mb-4'
             />
+            {config.extraCode && (
+              <>
+                <h3 className='text-lg font-semibold text-gray-900 dark:text-white mb-4'>
+                  {config.extraCode.title}
+                </h3>
+                <CodeBlock
+                  language='tsx'
+                  code={config.extraCode.code}
+                  className='mb-4'
+                />
+              </>
+            )}
             {config.cssCode && (
               <>
                 <h3 className='text-lg font-semibold text-gray-900 dark:text-white mb-4 mt-4'>

@@ -51,8 +51,8 @@ dateFormat?: string`
     details: [
       {
         title: 'Props:',
-        content: `• withTime - When set to \`true\`, enables time selection. The selected \`Day\` object will include \`hour\` and \`minute\` properties.
-• timePicker - A component that selects the time, instead of the dropdowns. \`WheelTimePicker\` shows wheels to scroll, drag or click. It has its own import, \`react-calendar-datetime-picker/addons\`, so only apps that use it download it.
+        content: `• withTime - When set to \`true\`, enables time selection. The selected \`Day\` object will include \`hour\` and \`minute\` properties. It has no effect with \`type="multi"\`.
+• timePicker - Only accepts \`WheelTimePicker\`, which shows wheels to scroll, drag or click instead of the dropdowns. Your own components are not supported. It has its own import, \`react-calendar-datetime-picker/addons\`, so only apps that use it download it.
 • dateFormat - Custom format string that supports time tokens:
   • \`HH\` - 24-hour format (00-23)
   • \`hh\` - 12-hour format (01-12) with \`A\` (AM/PM) or \`a\` (am/pm)
@@ -66,7 +66,7 @@ dateFormat?: string`
     intro:
       'The calendar component supports week configuration through the `weekStart` and `showWeekend` props. Control which day the week begins with and whether weekends are visually highlighted. Weekend days differ by calendar system: Saturday and Sunday for Gregorian, Thursday and Friday for Jalali.',
     typeDefinitions: [
-      `weekStart?: number // 0-6 (0 = Sunday, 6 = Saturday)
+      `weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6 // 0 = Sunday, 6 = Saturday
 showWeekend?: boolean`
     ],
     details: [
@@ -114,7 +114,7 @@ onGoToToday?: () => void`
   • type='single' - Receives \`Day | null\`
   • type='range' - Receives \`Range | null\`. Runs after each click: after the first click, \`to\` is \`null\`
   • type='multi' - Receives \`Multi | null\`
-  • type='week' - Receives \`Range | null\`
+  • type='week' - Receives \`Week | null\`
 • onDateSelect - Fired when a date is clicked, before the final selection is confirmed. Receives the raw \`Day\` object that was clicked.
 • onMonthSelect - Fired when a month is selected in the month selection view. Receives the month number (1-12).
 • onYearSelect - Fired when a year is selected in the year selection view. Receives the year number.
@@ -128,7 +128,7 @@ onGoToToday?: () => void`
     intro:
       'The calendar component supports date constraints through the `constraints` prop. You can restrict date selection by setting minimum and maximum dates, disabling specific dates, or using a custom validation function.',
     typeDefinitions: [
-      `interface CalendarConstraints {
+      `interface CalendarConstraintsInput {
   minDate?: Day | Date | string | number
   maxDate?: Day | Date | string | number
   disabledDates?: (Day | Date | string | number)[]
@@ -141,7 +141,8 @@ onGoToToday?: () => void`
         content: `• minDate - Sets the minimum selectable date. Dates before this date will be disabled. Accepts \`Day\`, \`Date\`, date string, or timestamp.
 • maxDate - Sets the maximum selectable date. Dates after this date will be disabled. Accepts \`Day\`, \`Date\`, date string, or timestamp.
 • disabledDates - Array of specific dates to disable. Each date can be a \`Day\`, \`Date\`, date string, or timestamp.
-• isDateDisabled - Custom function to determine if a date should be disabled. Receives a \`Day\` object and returns \`true\` if the date should be disabled. Useful for disabling weekends or for your own rules. With the Jalali calendar it receives a Jalali date, so convert it with \`jalaliToGregorian\` before you create a \`Date\`.`
+• isDateDisabled - Custom function to determine if a date should be disabled. Receives a \`Day\` object and returns \`true\` if the date should be disabled. Useful for disabling weekends or for your own rules. With the Jalali calendar it receives a Jalali date, so convert it with \`jalaliToGregorian\` before you create a \`Date\`.
+Limits are for whole days and ignore the time: with \`withTime\` and \`minDate: new Date()\`, an earlier time today can still be selected, and today starts at 00:00 when it is picked. Check the time in \`onChange\` if it matters.`
       }
     ]
   },
@@ -160,7 +161,7 @@ onGoToToday?: () => void`
         title: 'Examples:',
         content: `• \`"DD/MM/YYYY"\` - European format (e.g., 25/12/2025)
 • \`"MM-DD-YYYY"\` - US format (e.g., 12-25-2025)
-• \`"YYYY/MM/DD"\` - ISO format (e.g., 2025/12/25)
+• \`"YYYY-MM-DD"\` - ISO format (e.g., 2025-12-25)
 • \`"YYYY년 MM월 DD일"\` - Custom format with text (e.g., 2025년 12월 25일)`
       }
     ]
@@ -202,7 +203,8 @@ interface CustomPresetRange {
   • \`last30days\` - Show "Last 30 days" button
   • \`thisMonth\` - Show "This month" button
   • \`lastMonth\` - Show "Last month" button
-  • \`custom\` - Array of custom preset ranges with custom labels and date ranges`
+  • \`custom\` - Array of custom preset ranges with custom labels and date ranges
+  With \`withTime\`, presets start at 00:00 and end at 23:59. A custom preset can have its own times.`
       }
     ]
   },
@@ -221,7 +223,7 @@ interface CustomPresetRange {
   },
   'Error Handling': {
     intro:
-      '`onError` tells you when `initValue` or `constraints` are invalid. An invalid value is not used, and the calendar keeps working.',
+      '`onError` tells you when `initValue` or `constraints` are invalid. An invalid value is not used, and the calendar keeps working. It does not run when the errors are gone. If you show them, remove the errors of `initValue` in `onChange`.',
     typeDefinitions: [
       `onError?: (errors: CalendarError[]) => void
 
@@ -236,12 +238,12 @@ interface CalendarError {
       {
         title: 'Error Types:',
         content: `• \`normalization\` - The value cannot be read as a date, such as "not-a-date" or 30 February.
-• \`validation\` - The date exists, but your \`constraints\` do not allow it.`
+• \`validation\` - The date exists, but your \`constraints\` do not allow it, or a range or week is not possible.`
       },
       {
         title: 'Error Object Properties:',
         content: `• \`type\` - The type of error: 'normalization' or 'validation'
-• \`field\` - The field name where the error occurred (e.g., 'initValue', 'minDate', 'maxDate', 'initValue.from', 'initValue.to')
+• \`field\` - The field name where the error occurred (e.g., 'initValue', 'initValue.from', 'initValue[0]', 'constraints.minDate', 'constraints.maxDate', 'constraints.disabledDates[0]')
 • \`value\` - The original value that caused the error
 • \`message\` - A human-readable error message describing what went wrong`
       },

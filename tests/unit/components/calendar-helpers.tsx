@@ -17,12 +17,15 @@ export const setup = (props: Props = {}): RenderResult =>
     />
   )
 export const cell = (day: number, month = 12, year = 2026) =>
-  document.getElementById(`day-${year}-${month}-${day}`)!
+  document.querySelector<HTMLElement>(`[id^="day-${year}-${month}-${day}-"]`)!
 export const button = (name: string) => screen.getByRole('button', { name })
 export const names = (role: string) =>
   screen.getAllByRole(role).map((element) => element.getAttribute('aria-label'))
+/** The id of a day without the part of its calendar, such as "day-2026-12-9" */
+export const dayId = (cell: Element | null) =>
+  cell?.id.split('-').slice(0, 4).join('-')
 export const ids = (selector: string) =>
-  Array.from(document.querySelectorAll(selector), ({ id }) => id)
+  Array.from(document.querySelectorAll(selector), dayId)
 export const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i)
 

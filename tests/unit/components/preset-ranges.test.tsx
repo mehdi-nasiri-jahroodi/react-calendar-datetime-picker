@@ -118,7 +118,7 @@ describe('presetRanges', () => {
     expect(onChange.mock.calls).toEqual([
       [
         custom[0].range,
-        { from: new Date(2026, 11, 24), to: new Date(2026, 11, 27) },
+        { from: new Date(2026, 11, 24), to: new Date(2026, 11, 27, 23, 59) },
         'From 2026/12/24 To 2026/12/27'
       ]
     ])

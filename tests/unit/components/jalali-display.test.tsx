@@ -27,7 +27,9 @@ describe('showGregorianDays', () => {
 
     // Also the days of Bahman and Farvardin in the first and last week
     expect(gregorianDays()).toEqual([...range(17, 28), ...range(1, 23)])
-    expect(document.querySelector('#day-1435-12-29')).toHaveTextContent('۲۹19')
+    expect(document.querySelector('[id^="day-1435-12-29-"]')).toHaveTextContent(
+      '۲۹19'
+    )
     expect(
       screen.getByRole('gridcell', { name: '۲۹ اسفند ۱۴۳۵' })
     ).toHaveAccessibleDescription('2057/03/19')
@@ -39,7 +41,9 @@ describe('showGregorianDays', () => {
     )
     fireEvent.click(document.querySelector('.calendar-picker-input')!)
 
-    expect(document.querySelector('#day-1435-12-29')).toHaveTextContent('۲۹19')
+    expect(document.querySelector('[id^="day-1435-12-29-"]')).toHaveTextContent(
+      '۲۹19'
+    )
   })
 
   it('can be turned on and off', () => {
@@ -72,7 +76,8 @@ describe('showGregorianDays', () => {
 describe('month numbers', () => {
   it.each([
     ['jalali', 'fa', '۱. فروردین', '۱۲. اسفند', 'اسفند'],
-    ['jalali', 'en', '1. Farvardin', '12. Esfand', 'Esfand']
+    ['jalali', 'en', '1. Farvardin', '12. Esfand', 'Esfand'],
+    ['gregorian', 'en', '1. January', '12. December', 'December']
   ] as const)('%s, %s', (calendarSystem, locale, first, last, lastName) => {
     render(<DtCalendar calendarSystem={calendarSystem} locale={locale} />)
     fireEvent.click(document.querySelector('.calendar-month-btn')!)
@@ -84,16 +89,12 @@ describe('month numbers', () => {
     expect(months[11]).toHaveAccessibleName(lastName)
   })
 
-  // Korean month names are numbers already
-  it.each([
-    ['en', 'September'],
-    [ko, '9월']
-  ] as const)('are not shown in the Gregorian calendar, %#', (locale, name) => {
-    render(<DtCalendar locale={locale} />)
+  it('are not repeated in Korean, where the names are numbers already', () => {
+    render(<DtCalendar locale={ko} />)
     fireEvent.click(document.querySelector('.calendar-month-btn')!)
 
     expect(
       document.querySelectorAll('.calendar-month-item')[8].textContent
-    ).toBe(name)
+    ).toBe('9월')
   })
 })

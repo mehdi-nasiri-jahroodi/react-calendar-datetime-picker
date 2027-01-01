@@ -15,6 +15,16 @@ import { customizationContent } from './customizationContent'
 import { CustomExampleRenderer } from './CustomExampleRenderer'
 import type { CustomizationExampleConfig } from './customizationConfig'
 
+// The same as in the code of Custom CSS Classes
+const classesDemo = {
+  classes: {
+    header: 'my-header',
+    days: 'my-days',
+    months: 'my-months',
+    years: 'my-years'
+  }
+}
+
 export default function Customization() {
   const { theme } = useTheme()
   const [customDate, setCustomDate] = useState<any>(null)
@@ -41,11 +51,7 @@ export default function Customization() {
 
   // Helper to check if an example needs custom rendering
   const isCustomExample = (config: CustomizationExampleConfig) => {
-    return (
-      config.customComponent !== undefined ||
-      config.codeOnly === true ||
-      config.cssCode !== undefined
-    )
+    return config.customComponent !== undefined || config.cssCode !== undefined
   }
 
   // Helper to get result value for CSS examples
@@ -85,7 +91,9 @@ export default function Customization() {
           className='bg-bg-secondary rounded-lg border border-border p-8'
         >
           <div className='mb-6'>
-            <SectionHeader>Custom Trigger Elements</SectionHeader>
+            <SectionHeader linkId='custom-trigger-elements'>
+              Custom Trigger Elements
+            </SectionHeader>
             <CategoryContentDisplay
               categoryName='Custom Trigger Elements'
               source='examples'
@@ -100,10 +108,6 @@ export default function Customization() {
               customizationExamples['Custom Trigger Elements'] || {}
             ).map(([exampleKey, config]) => {
               if (isCustomExample(config)) {
-                if (config.codeOnly) {
-                  // Code-only examples go in Usage Examples section
-                  return null
-                }
                 return (
                   <CustomExampleRenderer
                     key={exampleKey}
@@ -134,27 +138,6 @@ export default function Customization() {
             })}
           </div>
 
-          <div className='mt-8'>
-            <h3 className='text-lg font-semibold text-gray-900 dark:text-white mb-4'>
-              Usage Examples
-            </h3>
-
-            <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
-              {Object.entries(
-                customizationExamples['Custom Trigger Elements'] || {}
-              )
-                .filter(([_, config]) => config.codeOnly === true)
-                .map(([exampleKey, config]) => (
-                  <CustomExampleRenderer
-                    key={exampleKey}
-                    config={config}
-                    exampleKey={exampleKey}
-                    category='Custom Trigger Elements'
-                  />
-                ))}
-            </div>
-          </div>
-
           <div className='mt-6'>
             <FeatureList
               title='Key Benefits'
@@ -175,7 +158,7 @@ export default function Customization() {
           className='bg-bg-secondary rounded-lg border border-border p-8'
         >
           <div className='mb-6'>
-            <SectionHeader>Themes</SectionHeader>
+            <SectionHeader linkId='themes'>Themes</SectionHeader>
             <CategoryContentDisplay
               categoryName='Themes'
               source='examples'
@@ -205,7 +188,9 @@ export default function Customization() {
           className='bg-bg-secondary rounded-lg border border-border p-8'
         >
           <div className='mb-6'>
-            <SectionHeader>CSS Variables (Recommended)</SectionHeader>
+            <SectionHeader linkId='css-variables'>
+              CSS Variables (Recommended)
+            </SectionHeader>
             <CategoryContentDisplay
               categoryName='CSS Variables'
               source='examples'
@@ -312,7 +297,11 @@ export default function Customization() {
                     className='mb-8'
                   >
                     <div className='mb-6'>
-                      <SectionHeader>{config.title}</SectionHeader>
+                      <SectionHeader
+                        linkId={`css-variables-${exampleKey.toLowerCase()}`}
+                      >
+                        {config.title}
+                      </SectionHeader>
                       {config.description && (
                         <p className='text-gray-700 dark:text-gray-300'>
                           {config.description}
@@ -389,7 +378,9 @@ export default function Customization() {
           className='bg-bg-secondary rounded-lg border border-border p-8'
         >
           <div className='mb-6'>
-            <SectionHeader>Year List Style</SectionHeader>
+            <SectionHeader linkId='year-list-style'>
+              Year List Style
+            </SectionHeader>
             <p className='text-gray-700 dark:text-gray-300'>
               Control how the year selection view is displayed. Choose between a
               grid layout (default) or a vertical list layout.
@@ -417,7 +408,9 @@ export default function Customization() {
           className='bg-bg-secondary rounded-lg border border-border p-8'
         >
           <div className='mb-6'>
-            <SectionHeader>Custom CSS Classes</SectionHeader>
+            <SectionHeader linkId='custom-classes'>
+              Custom CSS Classes
+            </SectionHeader>
             <CategoryContentDisplay
               categoryName='Custom CSS Classes'
               source='examples'
@@ -428,10 +421,47 @@ export default function Customization() {
 
           {customizationContent['Custom CSS Classes']?.codeExample && (
             <div className='space-y-6'>
-              <CodeBlock
-                language='tsx'
-                code={customizationContent['Custom CSS Classes'].codeExample}
-              />
+              <div className='grid grid-cols-1 lg:grid-cols-2 gap-8'>
+                <div>
+                  <h3 className='text-lg font-semibold text-gray-900 dark:text-white mb-4'>
+                    Component
+                  </h3>
+                  <div className='calendar-container'>
+                    <LiveDemo minHeight={400}>
+                      <style>
+                        {customizationContent['Custom CSS Classes'].cssCode}
+                      </style>
+                      <DtCalendar
+                        customization={classesDemo}
+                        onChange={() => {}}
+                      />
+                    </LiveDemo>
+                  </div>
+                  <p className='mt-4 text-sm text-gray-700 dark:text-gray-300'>
+                    Click the month or the year in the header to see the other
+                    two classes.
+                  </p>
+                </div>
+                <div>
+                  <h3 className='text-lg font-semibold text-gray-900 dark:text-white mb-4'>
+                    CSS Styles
+                  </h3>
+                  <CodeBlock
+                    language='css'
+                    code={customizationContent['Custom CSS Classes'].cssCode}
+                    className='mb-4'
+                  />
+                  <h3 className='text-lg font-semibold text-gray-900 dark:text-white mb-4'>
+                    Code
+                  </h3>
+                  <CodeBlock
+                    language='tsx'
+                    code={
+                      customizationContent['Custom CSS Classes'].codeExample
+                    }
+                  />
+                </div>
+              </div>
 
               {customizationContent['Custom CSS Classes']?.cssClasses && (
                 <div>
@@ -480,7 +510,7 @@ export default function Customization() {
           className='bg-bg-secondary rounded-lg border border-border p-8'
         >
           <div className='mb-6'>
-            <SectionHeader>Custom Icons</SectionHeader>
+            <SectionHeader linkId='icons-labels'>Custom Icons</SectionHeader>
             <CategoryContentDisplay
               categoryName='Custom Icons'
               source='examples'

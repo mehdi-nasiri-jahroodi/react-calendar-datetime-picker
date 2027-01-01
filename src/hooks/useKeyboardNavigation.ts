@@ -148,19 +148,19 @@ export const useKeyboardNavigation = (
       let newDate: Day
 
       if (key === 'Home') {
-        // Go to first day of current month
+        // Go to first selectable day of current month
         newDate = { ...current, day: 1 }
       } else {
-        // Go to last day of current month
+        // Go to last selectable day of current month
         newDate = {
           ...current,
           day: getDaysInMonth(current.year, current.month, calendarSystem)
         }
       }
 
-      navigateToDate(newDate)
+      navigateToDate(getFocusableDay(newDate, calendarSystem, isDateSelectable))
     },
-    [calendarSystem, navigateToDate]
+    [calendarSystem, navigateToDate, isDateSelectable]
   )
 
   /**

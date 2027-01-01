@@ -10,7 +10,7 @@ import type {
   ReducerContext,
   ReducerResult
 } from '../types'
-import { resolveTime } from '../helpers/time'
+import { resolveTime } from '../../../utils/time'
 import { resolveDisplayMonth } from '../helpers/resolveDisplayMonth'
 
 export function dateSelectionReducer(

@@ -1,10 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
-import { useState, useMemo, useEffect } from 'react'
+import { usePathname } from 'next/navigation'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import React from 'react'
 import { examples } from '../examples/examplesConfig'
+import { useActiveHref } from './useActiveHref'
 
 // Icon mapping for sections
 const sectionIcons: Record<string, React.ReactNode> = {
@@ -141,6 +142,7 @@ const navigation = [
         href: '/types',
         subItems: [
           { name: 'CalendarSystem', href: '/types#calendarsystem' },
+          { name: 'CalendarLocale', href: '/types#calendarlocale' },
           { name: 'CalendarType', href: '/types#calendartype' },
           {
             name: 'SelectionTypes',
@@ -149,7 +151,8 @@ const navigation = [
               { name: 'Day', href: '/types#day' },
               { name: 'Range', href: '/types#range' },
               { name: 'Multi', href: '/types#multi' },
-              { name: 'Week', href: '/types#week' }
+              { name: 'Week', href: '/types#week' },
+              { name: 'RangeDate', href: '/types#rangedate' }
             ]
           },
           { name: 'DateInput', href: '/types#dateinput' },
@@ -158,14 +161,21 @@ const navigation = [
             name: 'CalendarConstraintsInput',
             href: '/types#calendarconstraintsinput'
           },
+          { name: 'CalendarError', href: '/types#calendarerror' },
           {
             name: 'CalendarCustomization',
             href: '/types#calendarcustomization'
           },
+          {
+            name: 'CalendarTranslationsInput',
+            href: '/types#calendartranslationsinput'
+          },
           { name: 'PresetRangesConfig', href: '/types#presetrangesconfig' },
           { name: 'Locale', href: '/types#locale' },
           { name: 'CalendarListStyle', href: '/types#calendarliststyle' },
-          { name: 'TimePickerProps', href: '/types#timepickerprops' }
+          { name: 'TimePickerProps', href: '/types#timepickerprops' },
+          { name: 'Other Types', href: '/types#other-types' },
+          { name: 'Type Safety', href: '/types#type-safety' }
         ]
       }
     ]
@@ -202,12 +212,16 @@ const navigation = [
     title: 'INTERNATIONALIZATION',
     items: [
       {
+        name: 'Calendar and Language',
+        href: '/internationalization#calendar-and-language'
+      },
+      {
         name: 'Locales',
         href: '/internationalization#locales',
         subItems: [
           {
             name: 'Persian (fa)',
-            href: '/internationalization#locales'
+            href: '/internationalization#locale-persiancalendar'
           },
           {
             name: 'French (fr)',
@@ -232,14 +246,8 @@ const navigation = [
         href: '/internationalization#translation-customization',
         subItems: [
           {
-            name: 'Preset Date Ranges',
-            href: '/internationalization#translation-customization',
-            subItems: [
-              {
-                name: 'Custom Preset Labels',
-                href: '/internationalization#preset-ranges'
-              }
-            ]
+            name: 'Custom Preset Labels',
+            href: '/internationalization#preset-ranges'
           },
           {
             name: 'Custom Button Labels',
@@ -369,7 +377,11 @@ const navigation = [
       {
         name: 'ARIA & Screen Readers',
         href: '/accessibility#aria-support-and-screen-readers'
-      }
+      },
+      { name: 'Focus Management', href: '/accessibility#focus-management' },
+      { name: 'Right-to-Left', href: '/accessibility#rtl-support' },
+      { name: 'High Contrast', href: '/accessibility#high-contrast-mode' },
+      { name: 'Testing', href: '/accessibility#testing-accessibility' }
     ]
   },
   {
@@ -378,271 +390,171 @@ const navigation = [
   }
 ]
 
-interface CollapsibleSectionProps {
-  section: {
-    title: string
-    items: SidebarItem[]
-  }
-  pathname: string
-}
-
 interface SidebarItem {
   name: string
   href: string
   subItems?: SidebarItem[]
 }
 
-function CollapsibleItem({
-  item,
-  pathname,
-  searchQuery,
-  onLinkClick
-}: {
+const navigationHrefs = navigation.flatMap((section) =>
+  (section.items as SidebarItem[]).flatMap(function hrefs(item): string[] {
+    return [item.href, ...(item.subItems ?? []).flatMap(hrefs)]
+  })
+)
+
+const LINK_CLASS =
+  'block px-3 py-1.5 text-sm rounded-md transition-colors hover:bg-bg-tertiary'
+const IDLE_CLASS =
+  'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
+const ACTIVE_CLASS = 'font-semibold text-green-700 dark:text-accent-light'
+
+const containsHref = (item: SidebarItem, href: string | null): boolean =>
+  item.href === href ||
+  (item.subItems ?? []).some((subItem) => containsHref(subItem, href))
+
+/** Tells screen readers which link is active */
+const currentValue = (item: SidebarItem, activeHref: string | null) => {
+  if (item.href !== activeHref) return undefined
+  return item.href.includes('#') ? 'location' : 'page'
+}
+
+/** Mark the part of the name that matches the search */
+function HighlightedName({ name, query }: { name: string; query: string }) {
+  const search = query.toLowerCase().trim()
+  const index = name.toLowerCase().indexOf(search)
+  if (!search || index === -1) return <>{name}</>
+
+  return (
+    <>
+      {name.substring(0, index)}
+      <mark className='bg-blue-200 dark:bg-blue-900/40 text-blue-900 dark:text-blue-100 px-0.5 rounded font-medium'>
+        {name.substring(index, index + search.length)}
+      </mark>
+      {name.substring(index + search.length)}
+    </>
+  )
+}
+
+interface ItemProps {
   item: SidebarItem
-  pathname: string
+  activeHref: string | null
   searchQuery: string
   onLinkClick?: () => void
-}) {
-  const router = useRouter()
-  const hasSubItems = item.subItems && item.subItems.length > 0
-  const [isOpen, setIsOpen] = useState(false)
+}
 
-  // Filter sub-items based on search query (recursively check nested subItems)
-  const filteredSubItems = useMemo(() => {
-    if (!hasSubItems) return []
-    if (!searchQuery.trim()) return item.subItems!
+function SidebarLink({
+  item,
+  activeHref,
+  searchQuery,
+  onLinkClick
+}: ItemProps) {
+  const isActive = item.href === activeHref
 
-    const query = searchQuery.toLowerCase().trim()
-    return item.subItems!.filter((subItem) => {
-      // Check if subItem name matches
-      if (subItem.name.toLowerCase().includes(query)) return true
-
-      // Check if any nested subItems match
-      if (subItem.subItems) {
-        return subItem.subItems.some((nestedSubItem) =>
-          nestedSubItem.name.toLowerCase().includes(query)
-        )
-      }
-
-      return false
-    })
-  }, [item.subItems, searchQuery, hasSubItems])
-
-  // Auto-open if search query matches sub-items
-  const shouldAutoOpen = useMemo(() => {
-    if (!searchQuery.trim() || !hasSubItems) return false
-    const query = searchQuery.toLowerCase().trim()
-    return (
-      filteredSubItems.length > 0 || item.name.toLowerCase().includes(query)
-    )
-  }, [searchQuery, filteredSubItems.length, item.name, hasSubItems])
-
-  // Auto-open when search matches
-  useEffect(() => {
-    if (shouldAutoOpen && !isOpen) {
-      setIsOpen(true)
-    }
-  }, [shouldAutoOpen, isOpen])
-
-  // Don't render if no sub-items match search and item name doesn't match
-  if (hasSubItems) {
-    if (
-      searchQuery.trim() &&
-      filteredSubItems.length === 0 &&
-      !item.name.toLowerCase().includes(searchQuery.toLowerCase().trim())
-    ) {
-      return null
-    }
-    const handleClick = (e: React.MouseEvent) => {
-      e.preventDefault()
-      setIsOpen(!isOpen)
-
-      // Don't close sidebar for items with sub-items - they just toggle the submenu
-      // Only navigate if item doesn't have sub-items
-      if (!hasSubItems) {
-        // Close sidebar on small screens when navigating
-        if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-          onLinkClick?.()
-        }
-
-        // Navigate to the section
-        if (item.href.includes('#')) {
-          const [path, hash] = item.href.split('#')
-          const currentPath = pathname.split('#')[0]
-          if (currentPath !== path) {
-            // Navigate to different page
-            router.push(item.href)
-          } else {
-            // If we're already on the page, just scroll to the hash
-            setTimeout(() => {
-              const element = document.getElementById(hash)
-              if (element) {
-                element.scrollIntoView({ behavior: 'smooth' })
-              }
-            }, 0)
-          }
-        } else {
-          router.push(item.href)
-        }
-      }
-    }
-
-    // Highlight matching text in item name
-    const itemName = item.name
-    const query = searchQuery.toLowerCase().trim()
-    const itemNameIndex = itemName.toLowerCase().indexOf(query)
-
-    let highlightedItemName: React.ReactNode = itemName
-    if (query && itemNameIndex !== -1) {
-      const before = itemName.substring(0, itemNameIndex)
-      const match = itemName.substring(
-        itemNameIndex,
-        itemNameIndex + query.length
-      )
-      const after = itemName.substring(itemNameIndex + query.length)
-      highlightedItemName = (
-        <>
-          {before}
-          <mark className='bg-blue-200 dark:bg-blue-900/40 text-blue-900 dark:text-blue-100 px-0.5 rounded font-medium'>
-            {match}
-          </mark>
-          {after}
-        </>
-      )
-    }
-
-    return (
-      <div>
-        <button
-          onClick={handleClick}
-          className='w-full flex items-center justify-between px-3 py-1.5 text-sm rounded-md transition-colors text-gray-600 dark:text-gray-300 hover:bg-bg-tertiary hover:text-gray-900 dark:hover:text-white'
-        >
-          <span className='flex-1 text-left'>{highlightedItemName}</span>
-          <svg
-            className={`w-4 h-4 transition-transform ${
-              isOpen ? 'transform rotate-90' : ''
-            }`}
-            fill='none'
-            viewBox='0 0 24 24'
-            stroke='currentColor'
-          >
-            <path
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth={2}
-              d='M9 5l7 7-7 7'
-            />
-          </svg>
-        </button>
-        {(isOpen || shouldAutoOpen) && filteredSubItems.length > 0 && (
-          <ul className='ml-4 mt-1 space-y-1 border-l border-border pl-2'>
-            {filteredSubItems.map((subItem) => {
-              // If subItem has its own subItems, render it as a collapsible item
-              if (subItem.subItems && subItem.subItems.length > 0) {
-                return (
-                  <li key={subItem.name}>
-                    <CollapsibleItem
-                      item={subItem}
-                      pathname={pathname}
-                      searchQuery={searchQuery}
-                      onLinkClick={onLinkClick}
-                    />
-                  </li>
-                )
-              }
-
-              // Otherwise, render as a simple link
-              // Highlight matching text in sub-items
-              const subItemName = subItem.name
-              const query = searchQuery.toLowerCase().trim()
-              const index = subItemName.toLowerCase().indexOf(query)
-
-              let highlightedName: React.ReactNode = subItemName
-              if (query && index !== -1) {
-                const before = subItemName.substring(0, index)
-                const match = subItemName.substring(index, index + query.length)
-                const after = subItemName.substring(index + query.length)
-                highlightedName = (
-                  <>
-                    {before}
-                    <mark className='bg-blue-200 dark:bg-blue-900/40 text-blue-900 dark:text-blue-100 px-0.5 rounded font-medium'>
-                      {match}
-                    </mark>
-                    {after}
-                  </>
-                )
-              }
-
-              const handleSubItemClick = () => {
-                // Close sidebar on small screens when clicking link
-                if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-                  onLinkClick?.()
-                }
-              }
-
-              return (
-                <li key={subItem.name}>
-                  <Link
-                    href={subItem.href}
-                    onClick={handleSubItemClick}
-                    className='block px-3 py-1.5 text-sm rounded-md transition-colors text-gray-600 dark:text-gray-300 hover:bg-bg-tertiary hover:text-gray-900 dark:hover:text-white'
-                  >
-                    {highlightedName}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
-    )
-  }
-
-  // Highlight matching text in item name
-  const itemName = item.name
-  const query = searchQuery.toLowerCase().trim()
-  const itemNameIndex = itemName.toLowerCase().indexOf(query)
-
-  let highlightedItemName: React.ReactNode = itemName
-  if (query && itemNameIndex !== -1) {
-    const before = itemName.substring(0, itemNameIndex)
-    const match = itemName.substring(
-      itemNameIndex,
-      itemNameIndex + query.length
-    )
-    const after = itemName.substring(itemNameIndex + query.length)
-    highlightedItemName = (
-      <>
-        {before}
-        <mark className='bg-blue-200 dark:bg-blue-900/40 text-blue-900 dark:text-blue-100 px-0.5 rounded font-medium'>
-          {match}
-        </mark>
-        {after}
-      </>
-    )
-  }
-
-  const handleLinkClick = () => {
+  const handleClick = () => {
     // Close sidebar on small screens when clicking link
-    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-      onLinkClick?.()
-    }
+    if (window.innerWidth < 1024) onLinkClick?.()
   }
 
   return (
     <Link
       href={item.href}
-      onClick={handleLinkClick}
-      className='block px-3 py-1.5 text-sm rounded-md transition-colors text-gray-600 dark:text-gray-300 hover:bg-bg-tertiary hover:text-gray-900 dark:hover:text-white'
+      onClick={handleClick}
+      aria-current={currentValue(item, activeHref)}
+      className={`${LINK_CLASS} ${
+        isActive ? `bg-bg-tertiary ${ACTIVE_CLASS}` : IDLE_CLASS
+      }`}
     >
-      {highlightedItemName}
+      <HighlightedName name={item.name} query={searchQuery} />
     </Link>
   )
 }
 
+function CollapsibleItem(props: ItemProps) {
+  const { item, activeHref, searchQuery } = props
+  const isActive = containsHref(item, activeHref)
+  // What the user chose. Without a choice, the group of the active link is open
+  const [userChoice, setUserChoice] = useState<boolean | null>(null)
+  const [wasActive, setWasActive] = useState(isActive)
+  if (isActive !== wasActive) {
+    setWasActive(isActive)
+    setUserChoice(null)
+  }
+
+  const query = searchQuery.toLowerCase().trim()
+  const matches = (subItem: SidebarItem): boolean =>
+    subItem.name.toLowerCase().includes(query) ||
+    (subItem.subItems ?? []).some(matches)
+
+  const filteredSubItems = (item.subItems ?? []).filter(matches)
+  const nameMatches = item.name.toLowerCase().includes(query)
+
+  // Don't render if no sub-items match search and item name doesn't match
+  if (query && filteredSubItems.length === 0 && !nameMatches) return null
+
+  const isOpen = query !== '' || (userChoice ?? isActive)
+
+  return (
+    <div>
+      <button
+        onClick={() => setUserChoice(!isOpen)}
+        aria-expanded={isOpen}
+        aria-current={currentValue(item, activeHref)}
+        className={`w-full flex items-center justify-between ${LINK_CLASS} ${
+          isActive ? ACTIVE_CLASS : IDLE_CLASS
+        }`}
+      >
+        <span className='flex-1 text-left'>
+          <HighlightedName name={item.name} query={searchQuery} />
+        </span>
+        <svg
+          className={`w-4 h-4 transition-transform ${
+            isOpen ? 'transform rotate-90' : ''
+          }`}
+          fill='none'
+          viewBox='0 0 24 24'
+          stroke='currentColor'
+        >
+          <path
+            strokeLinecap='round'
+            strokeLinejoin='round'
+            strokeWidth={2}
+            d='M9 5l7 7-7 7'
+          />
+        </svg>
+      </button>
+      {isOpen && filteredSubItems.length > 0 && (
+        <ul className='ml-4 mt-1 space-y-1 border-l border-border pl-2'>
+          {filteredSubItems.map((subItem) => (
+            <li key={subItem.name}>
+              <SidebarEntry {...props} item={subItem} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+/** A link, or a group of links that opens */
+function SidebarEntry(props: ItemProps) {
+  return props.item.subItems?.length ? (
+    <CollapsibleItem {...props} />
+  ) : (
+    <SidebarLink {...props} />
+  )
+}
+
+interface CollapsibleSectionProps {
+  section: {
+    title: string
+    items: SidebarItem[]
+  }
+  activeHref: string | null
+}
+
 function CollapsibleSection({
   section,
-  pathname,
+  activeHref,
   searchQuery,
   onLinkClick
 }: CollapsibleSectionProps & {
@@ -694,9 +606,9 @@ function CollapsibleSection({
       <ul className='space-y-1'>
         {filteredItems.map((item) => (
           <li key={item.name}>
-            <CollapsibleItem
+            <SidebarEntry
               item={item}
-              pathname={pathname}
+              activeHref={activeHref}
               searchQuery={searchQuery}
               onLinkClick={onLinkClick}
             />
@@ -713,11 +625,27 @@ interface SidebarProps {
 }
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
-  const pathname = usePathname()
+  const activeHref = useActiveHref(usePathname(), navigationHrefs)
+  const asideRef = useRef<HTMLElement>(null)
   const [searchQuery, setSearchQuery] = useState('')
+
+  // Keep the active link in view. Only the sidebar scrolls, not the page.
+  useEffect(() => {
+    const aside = asideRef.current
+    // A group can have the same link as its first item, so take the last one
+    const link = [...(aside?.querySelectorAll('[aria-current]') ?? [])].pop()
+    if (!aside || !link) return
+    const box = aside.getBoundingClientRect()
+    const { top, bottom } = link.getBoundingClientRect()
+    // The search input covers the top of the sidebar
+    if (top < box.top + 80 || bottom > box.bottom - 20) {
+      aside.scrollTop += top - box.top - box.height / 3
+    }
+  }, [activeHref])
 
   return (
     <aside
+      ref={asideRef}
       className={`fixed top-14 left-0 z-50 w-80 bg-bg-secondary border-r border-border overflow-y-auto h-[calc(100vh-3.5rem)] sidebar-scrollbar flex flex-col transition-transform duration-300 ease-in-out ${
         isOpen ? 'translate-x-0' : '-translate-x-full'
       }`}
@@ -775,7 +703,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           <CollapsibleSection
             key={section.title}
             section={section}
-            pathname={pathname}
+            activeHref={activeHref}
             searchQuery={searchQuery}
             onLinkClick={onClose}
           />

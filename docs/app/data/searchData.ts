@@ -120,13 +120,12 @@ import {
   sharedProps,
   dtPickerOnlyProps,
   dtCalendarOnlyProps,
-  types,
   utilityCategories,
   type Prop,
-  type Type,
   type UtilityCategory,
   type Utility
 } from '../api-reference/apiReference'
+import { documentedTypes } from '../types/documentedTypes'
 
 // API reference items
 const apiItems: SearchItem[] = [
@@ -176,8 +175,7 @@ const apiItems: SearchItem[] = [
     tags: ['prop', 'calendar', 'dtcalendar']
   })),
   // Types
-  ...types.map((type: Type) => {
-    // Generate tags based on type definition content
+  ...documentedTypes.map((type) => {
     const tags = ['type', 'typescript', 'interface']
 
     // Add calendar-related tags for CalendarSystem and CalendarLocale
@@ -188,14 +186,11 @@ const apiItems: SearchItem[] = [
       }
     }
 
-    // Convert type name to lowercase for anchor (e.g., "CalendarSystem" -> "calendarsystem")
-    const anchorId = type.name.toLowerCase()
-
     return {
       id: `type-${type.name}`,
       title: type.name,
-      description: type.definition,
-      href: `/api-reference#${anchorId}`,
+      description: type.description,
+      href: type.href,
       category: 'api' as const,
       tags
     }
@@ -514,10 +509,8 @@ export function getGroupInfo(item: SearchItem): {
         }
       }
       if (item.id.startsWith('type-')) {
-        // Extract type name from href (e.g., "/types#day" -> "Day")
-        const typeName = item.href.split('#')[1]
         return {
-          label: `Data Types - ${typeName.charAt(0).toUpperCase() + typeName.slice(1)}`,
+          label: 'Data Types',
           color: 'text-green-600 dark:text-green-400'
         }
       }

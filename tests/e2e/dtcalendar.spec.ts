@@ -34,7 +34,7 @@ test.describe('DtCalendar', () => {
   test('should select a day', async ({ page }) => {
     await cell(calendar(page), '15 December 2026').click()
     await expect(calendar(page).locator('[aria-selected="true"]')).toHaveId(
-      'day-2026-12-15'
+      /^day-2026-12-15-/
     )
     await expectValue(page, 'dtcalendar-basic', {
       year: 2026,
@@ -45,7 +45,7 @@ test.describe('DtCalendar', () => {
     // Another day replaces it
     await cell(calendar(page), '16 December 2026').click()
     await expect(calendar(page).locator('[aria-selected="true"]')).toHaveId(
-      'day-2026-12-16'
+      /^day-2026-12-16-/
     )
   })
 

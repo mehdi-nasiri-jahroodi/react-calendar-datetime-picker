@@ -51,8 +51,8 @@ test.describe('Calendar Systems', () => {
       page
         .getByTestId(`dtcalendar-${name}-container`)
         .locator('[aria-current="date"]')
-    await expect(today('gregorian')).toHaveId('day-2026-12-9')
-    await expect(today('jalali')).toHaveId('day-1405-9-18')
+    await expect(today('gregorian')).toHaveId(/^day-2026-12-9-/)
+    await expect(today('jalali')).toHaveId(/^day-1405-9-18-/)
   })
 
   test('should go to the next Jalali month and select a day', async ({
@@ -102,5 +102,53 @@ test.describe('Calendar Systems', () => {
       day: 10
     })
     await expect(page.getByTestId('dtcalendar-basic-result')).toHaveCount(0)
+  })
+
+  test('should not mirror a left-to-right calendar on a right-to-left page', async ({
+    page
+  }) => {
+    await page.evaluate(() => (document.documentElement.dir = 'rtl'))
+
+    const arrow = (testId: string) =>
+      page.getByTestId(testId).locator('.calendar-nav-icon').first()
+    await expect(arrow('dtcalendar-gregorian-container')).toHaveCSS(
+      'transform',
+      'none'
+    )
+    await expect(arrow('dtcalendar-jalali-container')).toHaveCSS(
+      'transform',
+      'matrix(-1, 0, 0, 1, 0, 0)'
+    )
+
+    // The button to open the picker stays on the right
+    const picker = page.getByTestId('dtpicker-gregorian-container')
+    const input = (await picker.locator('input').boundingBox())!
+    const toggle = (await picker
+      .locator('.calendar-picker-toggle')
+      .boundingBox())!
+    expect(toggle.x).toBeGreaterThan(input.x + input.width / 2)
+  })
+
+  test('should show the start time first from right to left', async ({
+    page
+  }) => {
+    const times = page
+      .getByTestId('time-range-rtl-section')
+      .locator('.time-selector')
+    const start = (await times.filter({ hasText: 'از' }).boundingBox())!
+    const end = (await times.filter({ hasText: 'تا' }).boundingBox())!
+    expect(start.y).toBe(end.y)
+    expect(start.x).toBeGreaterThan(end.x)
+
+    // Hours stay left of the minutes
+    const hour = (await times
+      .first()
+      .locator('.time-selector-hour')
+      .boundingBox())!
+    const minute = (await times
+      .first()
+      .locator('.time-selector-minute')
+      .boundingBox())!
+    expect(hour.x).toBeLessThan(minute.x)
   })
 })

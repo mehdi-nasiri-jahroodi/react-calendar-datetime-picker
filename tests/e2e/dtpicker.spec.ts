@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 import { cell, expectValue, grid, openApp } from './test-helpers'
 
 const input = (page: Page, name = 'gregorian') =>
@@ -27,7 +27,7 @@ test.describe('DtPicker', () => {
     // The selected day is marked the next time
     await input(page).click()
     await expect(dialog(page).locator('[aria-selected="true"]')).toHaveId(
-      'day-2026-12-15'
+      /^day-2026-12-15-/
     )
   })
 
@@ -154,6 +154,80 @@ test.describe('DtPicker', () => {
       }
     })
   })
+
+  test('should scroll to the footer on a short screen', async ({ page }) => {
+    await page.setViewportSize({ width: 667, height: 375 })
+    await page.getByTestId('wheel-picker').getByRole('textbox').click()
+    const calendar = dialog(page).locator('.calendar-core')
+    await expect(calendar).toBeInViewport({ ratio: 1 })
+
+    await calendar.evaluate((element) => element.scrollTo(0, 1000))
+    await expect(calendar.getByLabel('Minute')).toBeInViewport({ ratio: 1 })
+    // The month can still be changed
+    await expect(calendar.getByTitle('next')).toBeInViewport({ ratio: 1 })
+  })
+
+  for (const selector of [
+    '.calendar-picker-modal',
+    '.calendar-picker-modal .calendar-core'
+  ]) {
+    test(`should fill a custom width of ${selector}`, async ({ page }) => {
+      await page.addStyleTag({ content: `${selector} { width: 420px }` })
+      await page.getByTestId('wheel-picker').getByRole('textbox').click()
+      const widthOf = (locator: Locator) =>
+        locator.evaluate((element: HTMLElement) => element.offsetWidth)
+      const calendar = dialog(page).locator('.calendar-core')
+      expect(await widthOf(calendar)).toBe(420)
+      expect(await widthOf(calendar.locator('.calendar-header'))).toBe(420)
+      // The days share the width
+      const day = calendar.locator('.calendar-day').first()
+      expect(await widthOf(day)).toBeGreaterThan(50)
+    })
+  }
+
+  test('should work in shadow DOM', async ({ page }) => {
+    const section = page.getByTestId('shadow-section')
+    await section.getByRole('textbox').click()
+    await expect(cell(dialog(page), '9 December 2026, Today')).toBeFocused()
+    // Clicks are watched a moment after opening
+    await page.waitForTimeout(200)
+
+    // The focus stays in the calendar
+    await page.keyboard.press('Tab')
+    await expect(
+      dialog(page).getByRole('button', { name: 'Today' })
+    ).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(dialog(page).getByTitle('previous')).toBeFocused()
+
+    await cell(dialog(page), '15 December 2026').click()
+    await expect(section.getByRole('textbox')).toHaveValue('2026/12/15')
+
+    await section.getByRole('textbox').click()
+    await page.waitForTimeout(200)
+    await section.getByRole('heading').click()
+    await expect(dialog(page)).toHaveCount(0)
+  })
+
+  for (const [name, edge] of [
+    ['gregorian', 'right'],
+    ['jalali', 'left']
+  ] as const) {
+    test(`should keep large days on the screen at the ${edge} edge`, async ({
+      page
+    }) => {
+      await page
+        .getByTestId(`dtpicker-${name}-container`)
+        .evaluate((element, side) => {
+          element.style.cssText = `position: fixed; top: 0; ${side}: 0; width: 250px; padding: 0`
+          element.style.setProperty('--calendar-cell-size', '60px')
+        }, edge)
+      await input(page, name).click()
+      const calendar = dialog(page).locator('.calendar-core')
+      await expect(calendar).toBeInViewport({ ratio: 1 })
+      expect((await calendar.boundingBox())!.width).toBe(420)
+    })
+  }
 
   for (const [name, width, height] of [
     ['mobile', 375, 667],

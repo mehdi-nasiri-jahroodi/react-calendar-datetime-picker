@@ -1,6 +1,6 @@
 /**
  * Time update reducer
- * Handles UPDATE_TIME action
+ * Handles UPDATE_TIME and ADD_MISSING_TIMES actions
  * All time merging logic is centralized here
  */
 
@@ -10,15 +10,28 @@ import type {
   ReducerContext,
   ReducerResult
 } from '../types'
-import type { Range, Week } from '../../../types'
+import type { Day, Range, Week } from '../../../types'
 import { isSameDay } from '../../../utils/date-comparison'
-import { limitEndTime } from '../helpers/time'
+import { addFullDayTimes, limitEndTime, resolveTime } from '../../../utils/time'
 
 export function timeReducer(
   state: CalendarState,
   action: CalendarAction,
   context: ReducerContext
 ): ReducerResult | null {
+  if (action.type === 'ADD_MISSING_TIMES') {
+    const { selectedValue } = state
+    if (!selectedValue || context.type === 'multi') return null
+    return {
+      state: {
+        selectedValue:
+          context.type === 'single'
+            ? resolveTime(selectedValue as Day, context.withTime)
+            : addFullDayTimes(selectedValue as Range, context.withTime)
+      }
+    }
+  }
+
   if (action.type !== 'UPDATE_TIME') {
     return null
   }

@@ -6,7 +6,7 @@ import { normalizeInitValueWithErrors } from '../../../src/utils/normalize'
 
 const december = (day: number) => ({ year: 2026, month: 12, day })
 const getDay = (container: HTMLElement, day: number) =>
-  container.querySelector<HTMLButtonElement>(`#day-2026-12-${day}`)!
+  container.querySelector<HTMLButtonElement>(`[id^="day-2026-12-${day}-"]`)!
 
 describe('focus trap', () => {
   const open = () => {

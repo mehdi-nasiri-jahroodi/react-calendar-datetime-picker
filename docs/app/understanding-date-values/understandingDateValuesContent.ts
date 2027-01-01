@@ -52,12 +52,12 @@ function App() {
   )
 }`,
       after:
-        'With `withTime`, the `Day` object also has `hour` (0-23) and `minute` (0-59). When the date is cleared, `value` is `null`.'
+        'With `withTime`, the `Day` object also has `hour` (0-23) and `minute` (0-59). They are 00:00 until the user selects a time. When the date is cleared, `value` is `null`.'
     },
     {
       id: 'range',
       title: 'Range and week',
-      text: '`onChange` runs after each click. After the first click of a range, `to` is `null`. Wait until `to` has a value before you use the range. A week is always complete.',
+      text: '`onChange` runs after each click. After the first click of a range, `to` is `null`. Wait until `to` has a value before you use the range. A week is always complete. Without `withTime`, `jsDate.to` is 23:59 on the last day, so the range includes the whole day. With `withTime`, a range or week starts at 00:00 and ends at 23:59 until the user changes the times. `onChange` also runs once when the calendar converts or completes `initValue`, at the start and when you change it: a date string, a timestamp, a JavaScript `Date` in the Jalali calendar, one day of a week, or a range without times when you use `withTime`.',
       code: `import { DtPicker } from 'react-calendar-datetime-picker'
 
 function App() {
@@ -69,7 +69,8 @@ function App() {
 
         console.log(value.from)      // { year: 2025, month: 12, day: 1 }
         console.log(value.to)        // { year: 2025, month: 12, day: 15 }
-        console.log(jsDate?.from)    // Date: 1 December 2025
+        console.log(jsDate?.from)    // Date: 1 December 2025, 00:00
+        console.log(jsDate?.to)      // Date: 15 December 2025, 23:59
         console.log(formattedString) // "From 2025/12/01 To 2025/12/15"
       }}
     />
@@ -133,6 +134,32 @@ function App() {
     />
   )
 }`
+    },
+    {
+      id: 'timezone',
+      title: 'Dates with a timezone',
+      text: 'In `initValue`, a date without a time is the same day everywhere. A date with a `Z` at the end is an exact moment in UTC. The calendar shows it in the timezone of the user, like `new Date()` does, and that can be another day.',
+      code: `import { DtPicker } from 'react-calendar-datetime-picker'
+
+function App() {
+  return (
+    <>
+      {/* Only a day, such as a birthday: 25 December everywhere */}
+      <DtPicker initValue="2024-12-25" onChange={() => {}} />
+
+      {/* An exact moment, such as a meeting: 25 December, 00:00 in Berlin,
+          and 24 December, 18:00 in New York */}
+      <DtPicker
+        initValue="2024-12-24T23:00:00.000Z"
+        withTime
+        showTimeInput
+        onChange={() => {}}
+      />
+    </>
+  )
+}`,
+      after:
+        '`jsDate.toISOString()` gives you a date with a `Z`. Use it to save an exact moment. To save only a day, use `dayToString(value, "-")`.'
     }
   ] as Array<{
     id: string

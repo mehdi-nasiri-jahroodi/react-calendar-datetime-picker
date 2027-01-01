@@ -11,19 +11,19 @@ export interface Component {
   props: Prop[]
 }
 
-export interface Type {
-  name: string
-  definition: string
-}
-
 export interface Utility {
   name: string
   signature: string
   description: string
+  /** Code with the result of every call in a comment. A test runs it. */
+  example: string
 }
 
 export interface UtilityCategory {
+  /** For links to the section */
+  id: string
   name: string
+  description: string
   utilities: Utility[]
 }
 
@@ -55,14 +55,14 @@ export const sharedProps: Prop[] = [
     type: 'boolean',
     default: 'false',
     description:
-      'Lets the user select a time too. The Day object then has hour and minute.'
+      'Lets the user select a time too. The Day object then has hour and minute. Has no effect with type="multi".'
   },
   {
     name: 'timePicker',
     type: 'ComponentType<TimePickerProps>',
     default: 'undefined',
     description:
-      'A component that selects the time, instead of the dropdowns. For scrolling wheels, use WheelTimePicker from react-calendar-datetime-picker/addons. Needs withTime.'
+      'Pass WheelTimePicker from react-calendar-datetime-picker/addons for scrolling wheels instead of the dropdowns. Your own components are not supported. Needs withTime.'
   },
   {
     name: 'calendarSystem',
@@ -110,7 +110,7 @@ export const sharedProps: Prop[] = [
     type: 'CalendarConstraintsInput',
     default: 'undefined',
     description:
-      'Limits what can be selected: minDate, maxDate, disabledDates and isDateDisabled.'
+      'Limits what can be selected: minDate, maxDate, disabledDates and isDateDisabled. Limits are for whole days and ignore the time.'
   },
   {
     name: 'calenderModalClass',
@@ -209,7 +209,7 @@ export const sharedProps: Prop[] = [
     type: '(errors: CalendarError[]) => void',
     default: 'undefined',
     description:
-      'Runs when initValue or constraints are invalid, such as 30 February, or when initValue is outside the constraints. Such a value is not shown. Gives you a list of errors with field, value and message.'
+      'Runs when initValue or constraints are invalid, such as 30 February, a range that ends before it starts or a week of more than 7 days, or when initValue is outside the constraints. Such a value is not shown. With multiple dates, the other dates stay selected. Gives you a list of errors with field, value and message. It does not run when the errors are gone.'
   }
 ]
 
@@ -331,383 +331,476 @@ export const dtCalendarOnlyProps: Prop[] = [
 // Keep components array for backward compatibility (not used in new structure)
 export const components: Component[] = []
 
-export const types: Type[] = [
-  {
-    name: 'CalendarType',
-    definition: "type CalendarType = 'single' | 'range' | 'multi' | 'week'"
-  },
-  {
-    name: 'CalendarLocale',
-    definition: "type CalendarLocale = 'gregorian' | 'jalali'"
-  },
-  {
-    name: 'CalendarSystem',
-    definition: "type CalendarSystem = 'gregorian' | 'jalali' | 'ge' | 'ja'"
-  },
-  {
-    name: 'DateInput',
-    definition: 'type DateInput = Day | Date | string | number'
-  },
-  {
-    name: 'InitValueInput',
-    definition: `type InitValueInput =
-  | DateInput
-  | { from: DateInput; to: DateInput | null }
-  | DateInput[]
-  | null`
-  },
-  {
-    name: 'Day',
-    definition: `interface Day {
-  year: number
-  month: number
-  day: number
-  fullDay?: string
-  hour?: number
-  minute?: number
-}`
-  },
-  {
-    name: 'Range',
-    definition: `interface Range {
-  from: Day
-  to: Day | null // null while only the start is picked
-}`
-  },
-  {
-    name: 'CalendarConstraintsInput',
-    definition: `interface CalendarConstraintsInput {
-  maxDate?: DateInput
-  minDate?: DateInput
-  disabledDates?: DateInput[]
-  isDateDisabled?: (date: Day) => boolean
-}`
-  },
-  {
-    name: 'CalendarClasses',
-    definition: `interface CalendarClasses {
-  header?: string
-  days?: string
-  months?: string
-  years?: string
-}`
-  },
-  {
-    name: 'CalendarIcons',
-    definition: `interface CalendarIcons {
-  next?: React.ComponentType<{ className?: string }>
-  previous?: React.ComponentType<{ className?: string }>
-  calendar?: React.ComponentType<{ className?: string }>
-}`
-  },
-  {
-    name: 'CalendarUILocale',
-    definition: "type CalendarUILocale = 'en' | 'fa' | CalendarTranslations"
-  },
-  {
-    name: 'RangeDate',
-    definition: `interface RangeDate {
-  from: Date
-  to: Date | null
-}`
-  },
-  {
-    name: 'ValidationResult',
-    definition: `interface ValidationResult<T> {
-  success: boolean
-  data?: T // Only when success is true
-  error?: { code: string; message: string; details?: unknown }
-}`
-  },
-  {
-    name: 'CalendarLabels',
-    definition: `interface CalendarLabels {
-  nextMonth?: string // Title of the next button
-  previousMonth?: string // Title of the previous button
-}`
-  },
-  {
-    name: 'CalendarCustomization',
-    definition: `interface CalendarCustomization {
-  classes?: CalendarClasses
-  icons?: CalendarIcons
-  labels?: CalendarLabels
-  translations?: CalendarTranslationsInput
-}`
-  },
-  {
-    name: 'CalendarListStyle',
-    definition: "type CalendarListStyle = 'grid' | 'list'"
-  },
-  {
-    name: 'TimePickerProps',
-    definition: `interface TimePickerProps {
-  columns: TimeColumn[] // hour, minute and, with 12 hours, AM/PM
-  hour: number // 0-23
-  minute: number // 0-59
-  onTimeChange: (hour: number, minute: number) => void // sets both at once
-  label?: string
-  disabled: boolean
-}
-
-interface TimeColumn {
-  name: 'hour' | 'minute' | 'ampm'
-  label: string
-  options: { value: number; label: string }[]
-  value: number
-  onChange: (value: number) => void
-}`
-  }
-]
-
 export const utilityCategories: UtilityCategory[] = [
   {
+    id: 'calendar-conversion',
     name: 'Date Conversion',
+    description:
+      "Get today's date, and convert dates between the Gregorian and Jalali calendars.",
     utilities: [
       {
         name: 'getToday',
         signature: 'getToday(calendarSystem: CalendarLocale): Day',
-        description: "Today's date"
+        description: "Today's date in the time zone of the user",
+        example: `getToday('gregorian')
+// { year: 2026, month: 5, day: 8 }
+
+getToday('jalali')
+// { year: 1405, month: 2, day: 18 }`
       },
       {
         name: 'gregorianToJalali',
         signature: 'gregorianToJalali(date: Day): Day',
-        description: 'Convert a Gregorian date to Jalali'
+        description: 'Convert a Gregorian date to Jalali',
+        example: `gregorianToJalali({ year: 2026, month: 5, day: 8 })
+// { year: 1405, month: 2, day: 18 }`
       },
       {
         name: 'jalaliToGregorian',
         signature: 'jalaliToGregorian(date: Day): Day',
-        description: 'Convert a Jalali date to Gregorian'
+        description: 'Convert a Jalali date to Gregorian',
+        example: `jalaliToGregorian({ year: 1405, month: 2, day: 18 })
+// { year: 2026, month: 5, day: 8 }`
       }
     ]
   },
   {
+    id: 'date-comparison',
     name: 'Date Comparison',
+    description:
+      'Compare dates, and count the time between them. They only look at the day, not at the time.',
     utilities: [
       {
         name: 'isBefore',
         signature:
           'isBefore(date1: Day, date2: Day, calendarSystem?: CalendarLocale): boolean',
-        description: 'True if date1 is before date2'
+        description: 'True if date1 is before date2',
+        example: `const checkIn = { year: 2026, month: 5, day: 8 }
+const checkOut = { year: 2026, month: 5, day: 12 }
+
+isBefore(checkIn, checkOut) // true
+isBefore(checkOut, checkIn) // false
+isBefore(checkIn, checkIn) // false`
       },
       {
         name: 'isAfter',
         signature:
           'isAfter(date1: Day, date2: Day, calendarSystem?: CalendarLocale): boolean',
-        description: 'True if date1 is after date2'
+        description: 'True if date1 is after date2',
+        example: `const checkIn = { year: 2026, month: 5, day: 8 }
+const checkOut = { year: 2026, month: 5, day: 12 }
+
+isAfter(checkOut, checkIn) // true
+isAfter(checkIn, checkOut) // false
+isAfter(checkIn, checkIn) // false`
       },
       {
         name: 'isSameDay',
         signature:
           'isSameDay(date1: Day, date2: Day, calendarSystem?: CalendarLocale): boolean',
-        description: 'True if both are the same day'
+        description: 'True if both are the same day',
+        example: `const morning = { year: 2026, month: 5, day: 8, hour: 9 }
+const evening = { year: 2026, month: 5, day: 8, hour: 20 }
+const nextDay = { year: 2026, month: 5, day: 9 }
+
+isSameDay(morning, evening) // true
+isSameDay(morning, nextDay) // false`
       },
       {
         name: 'isSameMonth',
         signature: 'isSameMonth(date1: Day, date2: Day): boolean',
-        description: 'True if both are in the same month and year'
+        description: 'True if both are in the same month and year',
+        example: `const may8 = { year: 2026, month: 5, day: 8 }
+const may30 = { year: 2026, month: 5, day: 30 }
+const may8LastYear = { year: 2025, month: 5, day: 8 }
+
+isSameMonth(may8, may30) // true
+isSameMonth(may8, may8LastYear) // false`
       },
       {
         name: 'isSameYear',
         signature: 'isSameYear(date1: Day, date2: Day): boolean',
-        description: 'True if both are in the same year'
+        description: 'True if both are in the same year',
+        example: `const may = { year: 2026, month: 5, day: 8 }
+const december = { year: 2026, month: 12, day: 31 }
+const january = { year: 2027, month: 1, day: 1 }
+
+isSameYear(may, december) // true
+isSameYear(december, january) // false`
       },
       {
         name: 'isBetween',
         signature:
           'isBetween(date: Day, start: Day, end: Day, calendarSystem?: CalendarLocale): boolean',
-        description: 'True if the date is between start and end, including both'
+        description:
+          'True if the date is between start and end, including both. The order of start and end does not matter',
+        example: `const start = { year: 2026, month: 5, day: 1 }
+const end = { year: 2026, month: 5, day: 31 }
+
+isBetween({ year: 2026, month: 5, day: 8 }, start, end) // true
+isBetween({ year: 2026, month: 5, day: 31 }, start, end) // true
+isBetween({ year: 2026, month: 6, day: 1 }, start, end) // false`
       },
       {
         name: 'isLeapYear',
         signature:
           'isLeapYear(year: number, calendarSystem?: CalendarLocale): boolean',
-        description: 'True if the year is a leap year'
+        description: 'True if the year is a leap year in the calendar',
+        example: `isLeapYear(2028) // true
+isLeapYear(2026) // false
+isLeapYear(1403, 'jalali') // true`
       },
       {
         name: 'getDifferenceInDays',
         signature:
           'getDifferenceInDays(date1: Day, date2: Day, calendarSystem?: CalendarLocale): number',
-        description: 'Days from date2 to date1. Positive if date1 is later'
+        description:
+          'Days from date2 to date1. Positive if date1 is later, negative if it is earlier, and 0 for the same day',
+        example: `const checkIn = { year: 2026, month: 5, day: 8 }
+const checkOut = { year: 2026, month: 5, day: 12 }
+
+getDifferenceInDays(checkOut, checkIn) // 4
+getDifferenceInDays(checkIn, checkOut) // -4`
       },
       {
         name: 'getDifferenceInMonths',
         signature: 'getDifferenceInMonths(date1: Day, date2: Day): number',
         description:
-          'Months from date2 to date1. Only compares year and month, not the day'
+          'Months from date2 to date1. Only compares year and month, not the day',
+        example: `const january31 = { year: 2026, month: 1, day: 31 }
+const february1 = { year: 2026, month: 2, day: 1 }
+const may8 = { year: 2026, month: 5, day: 8 }
+
+getDifferenceInMonths(may8, january31) // 4
+getDifferenceInMonths(february1, january31) // 1`
       },
       {
         name: 'getDifferenceInYears',
         signature: 'getDifferenceInYears(date1: Day, date2: Day): number',
-        description: 'Full years from date2 to date1, such as an age'
+        description: 'Full years from date2 to date1, such as an age',
+        example: `const birthday = { year: 1990, month: 5, day: 15 }
+
+getDifferenceInYears({ year: 2026, month: 5, day: 14 }, birthday) // 35
+getDifferenceInYears({ year: 2026, month: 5, day: 15 }, birthday) // 36`
       }
     ]
   },
   {
+    id: 'date-manipulation',
     name: 'Date Manipulation',
+    description:
+      'Add or subtract days, months and years. They return a new date, and keep the time if it has one.',
     utilities: [
       {
         name: 'addDays',
         signature:
           'addDays(date: Day, days: number, calendarSystem?: CalendarLocale): Day',
-        description: 'Add days'
+        description: 'Add days. A negative number subtracts them',
+        example: `addDays({ year: 2026, month: 5, day: 30 }, 3)
+// { year: 2026, month: 6, day: 2 }
+
+addDays({ year: 1405, month: 2, day: 30 }, 3, 'jalali')
+// { year: 1405, month: 3, day: 2 }`
       },
       {
         name: 'addMonths',
         signature:
           'addMonths(date: Day, months: number, calendarSystem?: CalendarLocale): Day',
-        description: 'Add months'
+        description:
+          'Add months. If the new month is shorter, you get its last day',
+        example: `addMonths({ year: 2026, month: 5, day: 8 }, 2)
+// { year: 2026, month: 7, day: 8 }
+
+addMonths({ year: 2026, month: 1, day: 31 }, 1)
+// { year: 2026, month: 2, day: 28 }`
       },
       {
         name: 'addYears',
         signature:
           'addYears(date: Day, years: number, calendarSystem?: CalendarLocale): Day',
-        description: 'Add years'
+        description:
+          'Add years. February 29 becomes February 28 when the new year is not a leap year',
+        example: `addYears({ year: 2026, month: 5, day: 8 }, 1)
+// { year: 2027, month: 5, day: 8 }
+
+addYears({ year: 2028, month: 2, day: 29 }, 1)
+// { year: 2029, month: 2, day: 28 }`
       },
       {
         name: 'subtractDays',
         signature:
           'subtractDays(date: Day, days: number, calendarSystem?: CalendarLocale): Day',
-        description: 'Subtract days'
+        description: 'Subtract days',
+        example: `subtractDays({ year: 2026, month: 5, day: 2 }, 3)
+// { year: 2026, month: 4, day: 29 }`
       },
       {
         name: 'subtractMonths',
         signature:
           'subtractMonths(date: Day, months: number, calendarSystem?: CalendarLocale): Day',
-        description: 'Subtract months'
+        description:
+          'Subtract months. If the new month is shorter, you get its last day',
+        example: `subtractMonths({ year: 2026, month: 1, day: 8 }, 2)
+// { year: 2025, month: 11, day: 8 }`
       },
       {
         name: 'subtractYears',
         signature:
           'subtractYears(date: Day, years: number, calendarSystem?: CalendarLocale): Day',
-        description: 'Subtract years'
+        description: 'Subtract years',
+        example: `subtractYears({ year: 2026, month: 5, day: 8 }, 18)
+// { year: 2008, month: 5, day: 8 }`
       }
     ]
   },
   {
+    id: 'date-boundaries',
     name: 'Start and End',
+    description:
+      'Get the first or last day of a period, or all days of a range. Useful for filters and reports.',
     utilities: [
       {
         name: 'startOfDay',
         signature: 'startOfDay(date: Day): Day',
-        description: 'The date at 00:00'
+        description:
+          'The date at 00:00. Use it as the start of a filter that includes the whole day',
+        example: `startOfDay({ year: 2026, month: 5, day: 8 })
+// { year: 2026, month: 5, day: 8, hour: 0, minute: 0 }`
       },
       {
         name: 'endOfDay',
         signature: 'endOfDay(date: Day): Day',
-        description: 'The date at 23:59'
+        description:
+          'The date at 23:59. Use it as the end of a filter that includes the whole day',
+        example: `endOfDay({ year: 2026, month: 5, day: 8 })
+// { year: 2026, month: 5, day: 8, hour: 23, minute: 59 }`
       },
       {
         name: 'getStartOfWeek',
         signature:
           'getStartOfWeek(date: Day, weekStart: number, calendarSystem?: CalendarLocale): Day',
         description:
-          'First day of the week. weekStart is 0 (Sunday) to 6 (Saturday)'
+          'First day of the week, at 00:00. weekStart is the day that weeks start on: 0 (Sunday), 1 (Monday) to 6 (Saturday)',
+        example: `const friday = { year: 2026, month: 5, day: 8 }
+const sunday = 0
+const monday = 1
+
+getStartOfWeek(friday, monday)
+// { year: 2026, month: 5, day: 4, hour: 0, minute: 0 }
+
+getStartOfWeek(friday, sunday)
+// { year: 2026, month: 5, day: 3, hour: 0, minute: 0 }`
       },
       {
         name: 'getEndOfWeek',
         signature:
           'getEndOfWeek(date: Day, weekStart: number, calendarSystem?: CalendarLocale): Day',
         description:
-          'Last day of the week. weekStart is 0 (Sunday) to 6 (Saturday)'
+          'Last day of the week, at 23:59. weekStart is the day that weeks start on: 0 (Sunday), 1 (Monday) to 6 (Saturday)',
+        example: `const friday = { year: 2026, month: 5, day: 8 }
+const sunday = 0
+const monday = 1
+
+getEndOfWeek(friday, monday)
+// { year: 2026, month: 5, day: 10, hour: 23, minute: 59 }
+
+getEndOfWeek(friday, sunday)
+// { year: 2026, month: 5, day: 9, hour: 23, minute: 59 }`
       },
       {
         name: 'startOfMonth',
         signature: 'startOfMonth(date: Day): Day',
-        description: 'First day of the month'
+        description: 'First day of the month, at 00:00',
+        example: `startOfMonth({ year: 2026, month: 5, day: 8 })
+// { year: 2026, month: 5, day: 1, hour: 0, minute: 0 }`
       },
       {
         name: 'endOfMonth',
         signature:
           'endOfMonth(date: Day, calendarSystem?: CalendarLocale): Day',
-        description: 'Last day of the month'
+        description: 'Last day of the month, at 23:59',
+        example: `endOfMonth({ year: 2026, month: 5, day: 8 })
+// { year: 2026, month: 5, day: 31, hour: 23, minute: 59 }
+
+endOfMonth({ year: 1405, month: 2, day: 18 }, 'jalali')
+// { year: 1405, month: 2, day: 31, hour: 23, minute: 59 }`
       },
       {
         name: 'startOfYear',
         signature: 'startOfYear(date: Day): Day',
-        description: 'First day of the year'
+        description: 'First day of the year, at 00:00',
+        example: `startOfYear({ year: 2026, month: 5, day: 8 })
+// { year: 2026, month: 1, day: 1, hour: 0, minute: 0 }`
       },
       {
         name: 'endOfYear',
         signature: 'endOfYear(date: Day, calendarSystem?: CalendarLocale): Day',
-        description: 'Last day of the year'
+        description: 'Last day of the year, at 23:59',
+        example: `endOfYear({ year: 2026, month: 5, day: 8 })
+// { year: 2026, month: 12, day: 31, hour: 23, minute: 59 }
+
+endOfYear({ year: 1405, month: 2, day: 18 }, 'jalali')
+// { year: 1405, month: 12, day: 29, hour: 23, minute: 59 }`
       },
       {
         name: 'getDaysInRange',
         signature:
           'getDaysInRange(range: Range, calendarSystem?: CalendarLocale): Day[]',
-        description: 'All days of a range, including the first and last'
+        description:
+          'All days of a range, including the first and last. Useful to loop over them',
+        example: `getDaysInRange({
+  from: { year: 2026, month: 5, day: 30 },
+  to: { year: 2026, month: 6, day: 1 }
+})
+// [
+//   { year: 2026, month: 5, day: 30 },
+//   { year: 2026, month: 5, day: 31 },
+//   { year: 2026, month: 6, day: 1 }
+// ]`
       }
     ]
   },
   {
+    id: 'validation',
     name: 'Validation',
+    description: 'Check if a date exists, and if a user could select it.',
     utilities: [
       {
         name: 'isValidDay',
         signature:
           'isValidDay(date: Day, calendarSystem: CalendarLocale): boolean',
-        description: 'True if the date exists in the calendar'
+        description: 'True if the date exists in the calendar',
+        example: `isValidDay({ year: 2026, month: 2, day: 28 }, 'gregorian') // true
+isValidDay({ year: 2026, month: 2, day: 30 }, 'gregorian') // false`
       },
       {
         name: 'validateDay',
         signature:
           'validateDay(date: unknown, calendarSystem: CalendarLocale): ValidationResult<Day>',
-        description: 'Like isValidDay, but also tells you what is wrong'
+        description: 'Like isValidDay, but also tells you what is wrong',
+        example: `const february30 = { year: 2026, month: 2, day: 30 }
+const result = validateDay(february30, 'gregorian')
+
+result.success // false
+result.error?.code // 'INVALID_DATE'
+result.error?.message
+// 'Invalid gregorian date: Day 30 does not exist in month 2 of year 2026'`
       },
       {
         name: 'isDateInRange',
         signature:
           'isDateInRange(date: Day, minDate?: Day, maxDate?: Day, calendarSystem?: CalendarLocale): boolean',
         description:
-          'True if the date is between minDate and maxDate, including both'
+          'True if the date is between minDate and maxDate, including both',
+        example: `const minDate = { year: 2026, month: 5, day: 1 }
+const maxDate = { year: 2026, month: 5, day: 31 }
+
+isDateInRange({ year: 2026, month: 5, day: 8 }, minDate, maxDate) // true
+isDateInRange({ year: 2026, month: 6, day: 8 }, minDate, maxDate) // false
+isDateInRange({ year: 2026, month: 6, day: 8 }, minDate) // true`
       },
       {
         name: 'isDateSelectable',
         signature:
           'isDateSelectable(date: Day, options: { minDate?: Day; maxDate?: Day; disabledDates?: Day[]; isDateDisabled?: (date: Day) => boolean; calendarSystem?: CalendarLocale }): boolean',
-        description: 'True if a user could select the date with these limits'
+        description: 'True if a user could select the date with these limits',
+        example: `const limits = {
+  minDate: { year: 2026, month: 5, day: 1 },
+  disabledDates: [{ year: 2026, month: 5, day: 9 }]
+}
+
+isDateSelectable({ year: 2026, month: 5, day: 8 }, limits) // true
+isDateSelectable({ year: 2026, month: 5, day: 9 }, limits) // false
+isDateSelectable({ year: 2026, month: 4, day: 30 }, limits) // false`
       }
     ]
   },
   {
+    id: 'parsing-and-formatting',
     name: 'Parsing and Formatting',
+    description: 'Turn dates into text, and text into dates.',
     utilities: [
       {
         name: 'dayToString',
         signature: 'dayToString(date: Day, divider?: string): string',
         description:
-          'Date as text, such as 2025/12/25. The default divider is /'
+          'Date as text, such as 2025/12/25. The default divider is /',
+        example: `const date = { year: 2026, month: 5, day: 8 }
+
+dayToString(date) // '2026/05/08'
+dayToString(date, '-') // '2026-05-08'`
       },
       {
         name: 'formatDateForInput',
         signature:
-          "formatDateForInput(value: Day | Range | Multi | Week | null, numberSystem: 'latin' | 'persian', type: CalendarType, showTime?: boolean, fromLabel?: string, toLabel?: string, dateFormat?: string, weekLabel?: string): string",
-        description: 'The text that DtPicker shows in its input'
+          "formatDateForInput(value: Day | Range | Multi | Week | null, numberSystem: 'latin' | 'persian', type: CalendarType, showTime?: boolean, fromLabel?: string, toLabel?: string, dateFormat?: string, weekLabel?: string, amPmLabels?: { am: string; pm: string }): string",
+        description: 'The text that DtPicker shows in its input',
+        example: `const from = { year: 2026, month: 5, day: 8, hour: 14, minute: 30 }
+const to = { year: 2026, month: 5, day: 12, hour: 10, minute: 0 }
+
+formatDateForInput(from, 'latin', 'single') // '2026/05/08'
+formatDateForInput(from, 'latin', 'single', true) // '2026/05/08 14:30'
+formatDateForInput({ from, to }, 'latin', 'range')
+// 'from 2026/05/08 to 2026/05/12'
+
+formatDateForInput(
+  from,
+  'latin',
+  'single',
+  false,
+  'from',
+  'to',
+  'DD.MM.YYYY'
+)
+// '08.05.2026'`
       },
       {
         name: 'toPersianNumeral',
         signature: 'toPersianNumeral(num: number | string): string',
-        description: 'Convert digits to Persian numerals'
+        description: 'Convert digits to Persian numerals',
+        example: `toPersianNumeral(1405) // '۱۴۰۵'
+toPersianNumeral('1405/02/18') // '۱۴۰۵/۰۲/۱۸'`
       },
       {
         name: 'parseDateString',
         signature:
           'parseDateString(dateString: string, calendarSystem: CalendarLocale, dateFormat?: string): Day | null',
-        description: 'Read a date from text. Returns null if it cannot be read'
+        description: 'Read a date from text. Returns null if it cannot be read',
+        example: `parseDateString('2026-05-08', 'gregorian')
+// { year: 2026, month: 5, day: 8 }
+
+parseDateString('08.05.2026', 'gregorian', 'DD.MM.YYYY')
+// { year: 2026, month: 5, day: 8 }
+
+parseDateString('tomorrow', 'gregorian') // null`
       },
       {
         name: 'parseAndValidateDate',
         signature:
           'parseAndValidateDate(dateString: string, calendarSystem: CalendarLocale, dateFormat?: string): ValidationResult<Day>',
         description:
-          'Like parseDateString, but also checks that the date exists and that the calendar can show the year. Without dateFormat it reads YYYY/MM/DD with /, - or . between the parts'
+          'Like parseDateString, but also checks that the date exists and that the calendar can show the year. Without dateFormat it reads YYYY/MM/DD with /, - or . between the parts',
+        example: `parseAndValidateDate('2026-05-08', 'gregorian')
+// { success: true, data: { year: 2026, month: 5, day: 8 } }
+
+const result = parseAndValidateDate('2026-02-30', 'gregorian')
+
+result.success // false
+result.error?.code // 'INVALID_DATE'`
       },
       {
         name: 'normalizeInitValue',
         signature:
           'normalizeInitValue(value: unknown, calendarSystem: CalendarLocale, type: CalendarType): Day | Range | Multi | Week | null',
-        description: 'Convert any value that initValue accepts to Day objects'
+        description: 'Convert any value that initValue accepts to Day objects',
+        example: `normalizeInitValue('2026-05-08', 'gregorian', 'single')
+// { year: 2026, month: 5, day: 8, hour: 0, minute: 0 }
+
+normalizeInitValue(new Date(2026, 4, 8, 14, 30), 'gregorian', 'single')
+// { year: 2026, month: 5, day: 8, hour: 14, minute: 30 }
+
+normalizeInitValue('2026-05-08', 'jalali', 'single')
+// { year: 1405, month: 2, day: 18, hour: 0, minute: 0 }`
       }
     ]
   }

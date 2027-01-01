@@ -11,7 +11,7 @@ import {
   dayToString
 } from 'react-calendar-datetime-picker'
 import { WheelTimePicker } from 'react-calendar-datetime-picker/addons'
-import { de, fr } from 'react-calendar-datetime-picker/locales'
+import { fr } from 'react-calendar-datetime-picker/locales'
 
 // A language that is not in the library
 const dari: CalendarTranslations = {
@@ -943,21 +943,10 @@ function App() {
     }
   },
   'Week Settings': {
-    DefaultWeekStart: {
-      title: 'Default Week Start (Sunday)',
-      description:
-        'Configure week start day and weekend highlighting. Control which day the week begins with and whether weekends are visually highlighted. Calendar with default week start (Sunday for Gregorian calendar).',
-      component: 'DtCalendar',
-      props: {
-        showWeekend: true,
-        todayBtn: true
-      },
-      wrapper: 'calendar-container'
-    },
     WeekStartMonday: {
       title: 'Week Starting on Monday',
       description:
-        'Calendar with week starting on Monday (common in Europe and many countries)',
+        'For Europe and many other countries. Use 0 for Sunday up to 6 for Saturday. It does not change with the language, so set it for a German calendar too.',
       component: 'DtCalendar',
       props: {
         weekStart: 1,
@@ -965,113 +954,31 @@ function App() {
         todayBtn: true
       },
       wrapper: 'calendar-container'
-    },
-    WeekStartSaturday: {
-      title: 'Week Starting on Saturday',
-      description:
-        'Calendar with week starting on Saturday (Jalali/Persian default)',
-      component: 'DtCalendar',
-      props: {
-        weekStart: 6,
-        showWeekend: true,
-        todayBtn: true
-      },
-      wrapper: 'calendar-container'
-    },
-    GermanCalendarMondayStart: {
-      title: 'German Calendar - Monday Start',
-      description:
-        'German calendar with week starting on Monday (common German convention)',
-      component: 'DtCalendar',
-      props: {
-        locale: de,
-        weekStart: 1,
-        showWeekend: true,
-        todayBtn: true
-      },
-      wrapper: 'calendar-container',
-      customCode: `import { useState } from 'react'
-import { DtCalendar } from 'react-calendar-datetime-picker'
-import { de } from 'react-calendar-datetime-picker/locales'
-import type { Day } from 'react-calendar-datetime-picker'
-
-function App() {
-  const [date, setDate] = useState<Day | null>(null)
-
-  return (
-    <DtCalendar
-      locale={de}
-      weekStart={1}
-      showWeekend
-      todayBtn
-      initValue={date}
-      onChange={setDate}
-    />
-  )
-}`
     },
     JalaliCalendarSaturdayStart: {
-      title: 'Jalali Calendar - Saturday Start',
+      title: 'Jalali Calendar',
       description:
-        'Persian (Jalali) calendar with week starting on Saturday (traditional Persian week)',
+        'The week starts on Saturday without weekStart, and the weekend is Thursday and Friday.',
       component: 'DtCalendar',
       props: {
         calendarSystem: 'jalali',
-        weekStart: 6,
         showWeekend: true,
         todayBtn: true
       },
       wrapper: 'calendar-container'
     },
-    DatePickerWithMondayStart: {
-      title: 'Date Picker - Monday Start',
-      description: 'Date picker with week starting on Monday',
-      component: 'DtPicker',
-      props: {
-        weekStart: 1,
-        placeholder: 'Select a date (Monday start)',
-        showWeekend: true,
-        todayBtn: true
-      },
-      wrapper: 'picker-container'
-    },
-    RangePickerTuesdayStart: {
-      title: 'Range Picker - Tuesday Start',
-      description: 'Date range picker with week starting on Tuesday',
+    RangePickerMondayStart: {
+      title: 'Range Picker',
+      description:
+        'weekStart works the same with an input and with every type.',
       component: 'DtPicker',
       props: {
         type: 'range',
-        weekStart: 2,
-        placeholder: 'Select date range (Tuesday start)',
-        showWeekend: true,
-        todayBtn: true
+        weekStart: 1,
+        placeholder: 'Select a date range',
+        showWeekend: true
       },
       wrapper: 'picker-container'
-    },
-    WednesdayStartWithWeekendHighlighting: {
-      title: 'Wednesday Start with Weekend Highlighting',
-      description:
-        'Calendar starting on Wednesday with weekend days clearly highlighted',
-      component: 'DtCalendar',
-      props: {
-        weekStart: 3,
-        showWeekend: true,
-        todayBtn: true
-      },
-      wrapper: 'calendar-container'
-    },
-    JalaliWithoutWeekendHighlighting: {
-      title: 'Jalali Calendar without Weekend Highlighting',
-      description:
-        'Persian calendar without weekend highlighting - all days look the same. Week start is set to Monday (different from Jalali default of Saturday).',
-      component: 'DtCalendar',
-      props: {
-        calendarSystem: 'jalali',
-        weekStart: 1,
-        showWeekend: false,
-        todayBtn: true
-      },
-      wrapper: 'calendar-container'
     }
   },
   Callbacks: {
@@ -1750,7 +1657,7 @@ function App() {
     <DtCalendar
       constraints={{
         minDate: 'not-a-date', // Invalid - will trigger error and be excluded
-        maxDate: new Date('2024-12-31') // Valid - will be applied
+        maxDate: new Date(2024, 11, 31) // Valid - will be applied
       }}
       onError={handleError}
     />
@@ -1758,7 +1665,7 @@ function App() {
 }
 
 // Note: When minDate is invalid, it is excluded from constraints.
-// Only maxDate will be applied, so dates before 2024-12-31 remain selectable.`
+// Only maxDate will be applied, so dates up to December 31, 2024 remain selectable.`
     },
     InvalidRangeValue: {
       title: 'Invalid Range Value',
@@ -1783,8 +1690,9 @@ function App() {
         type="range"
         initValue={{
           from: 'invalid', // Invalid date - will trigger error
-          to: new Date('2024-12-31')
+          to: new Date(2024, 11, 31)
         }}
+        onChange={() => setErrors([])} // A new range replaces the invalid one
         onError={setErrors}
       />
       {errors.length > 0 && (
@@ -1810,7 +1718,7 @@ function App() {
       component: 'DtCalendar',
       props: {
         constraints: {
-          minDate: new Date('2024-01-01'),
+          minDate: new Date(2024, 0, 1),
           maxDate: (() => {
             // Use a future date so dates aren't all disabled
             const futureDate = new Date()
@@ -1853,7 +1761,7 @@ function App() {
   return (
     <DtCalendar
       constraints={{
-        minDate: new Date('2024-01-01'),
+        minDate: new Date(2024, 0, 1),
         maxDate: futureDate,
         isDateDisabled: isWeekend // Custom validation: disable weekends
       }}
@@ -1895,10 +1803,17 @@ function App() {
     <div>
       <DtPicker
         initValue="invalid-date"
-        onChange={setDate}
+        onChange={(value) => {
+          setDate(value)
+          // onError does not run without errors, so remove the old one here.
+          // The error of minDate stays, because it is still invalid.
+          setErrors((previous) =>
+            previous.filter((error) => !error.field.startsWith('initValue'))
+          )
+        }}
         constraints={{
           minDate: 'not-a-date', // Invalid - will trigger error
-          maxDate: new Date('2024-12-31')
+          maxDate: new Date(2024, 11, 31)
         }}
         onError={handleError}
         placeholder="Select a date"

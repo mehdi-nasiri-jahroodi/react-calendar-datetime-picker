@@ -33,6 +33,7 @@ export const TranslationCustomizationContent: React.FC = () => {
   labels: {
     today: string
     clear: string
+    ok: string // Required, but not shown in the calendar yet
     nextMonth: string
     previousMonth: string
     selectMonth: string

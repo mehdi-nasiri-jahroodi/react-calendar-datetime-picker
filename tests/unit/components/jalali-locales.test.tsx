@@ -3,6 +3,7 @@ import { act, render, fireEvent, screen } from '@testing-library/react'
 import { DtPicker, DtCalendar } from '../../../src'
 import type { CalendarTranslations } from '../../../src'
 import { de, es, fr, ko } from '@/locales'
+import { dayId } from './calendar-helpers'
 
 const wait = () =>
   act(() => new Promise<void>((resolve) => setTimeout(resolve, 30)))
@@ -47,7 +48,7 @@ describe('Jalali calendar in every locale', () => {
       expect(text('.calendar-year-btn')).toBe(year)
       expect(text('.calendar-today-btn')).toBe(today)
 
-      const cell = document.querySelector('[id="day-1405-10-9"]')!
+      const cell = document.querySelector('[id^="day-1405-10-9-"]')!
       const column = Array.from(cell.parentElement!.children).indexOf(cell)
       const names = screen
         .getAllByRole('columnheader')
@@ -59,7 +60,7 @@ describe('Jalali calendar in every locale', () => {
       expect(cell).toHaveFocus()
       fireEvent.keyDown(cell, { key: 'ArrowLeft' })
       await wait()
-      expect(document.activeElement?.id).toBe(
+      expect(dayId(document.activeElement)).toBe(
         `day-1405-10-${dir === 'rtl' ? 10 : 8}`
       )
     }

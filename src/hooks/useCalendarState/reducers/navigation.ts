@@ -11,7 +11,10 @@ import type {
 } from '../types'
 import { getToday } from '../../../utils/date-conversion'
 import { extractMonthFromValue } from '../../../utils/normalize'
-import { resolveDisplayMonth } from '../helpers/resolveDisplayMonth'
+import {
+  getStartDay,
+  resolveDisplayMonth
+} from '../helpers/resolveDisplayMonth'
 
 /**
  * Navigate to next/previous month
@@ -104,7 +107,7 @@ export function navigationReducer(
                 context.calendarSystem,
                 context.type
               )
-            : getToday(context.calendarSystem),
+            : getStartDay(context.calendarSystem, context),
           currentView: 'calendar'
         }
       }

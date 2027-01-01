@@ -11,7 +11,8 @@ import type {
 } from '../types'
 import type { Week } from '../../../types'
 import { getWeekBounds } from '../../../utils/calendar-grid'
-import { addSystemTimeIfNeeded, getTime } from '../helpers/time'
+import { endOfDay, startOfDay } from '../../../utils/date-comparison'
+import { getTime } from '../../../utils/time'
 import { resolveDisplayMonth } from '../helpers/resolveDisplayMonth'
 
 export function weekReducer(
@@ -34,16 +35,15 @@ export function weekReducer(
       context.weekStart
     )
     const currentWeek = state.selectedValue as Week | null
-    // getWeekBounds fills in 00:00 when the picked day has no time, so the
-    // previous times have to replace it
+    // Without a time, keep the previous times, or include the whole last day
     const keepTime = context.withTime && getTime(dayToUse) === null
     const newValue: Week = {
       from: {
-        ...addSystemTimeIfNeeded(weekBounds.from, context.withTime),
+        ...(keepTime ? startOfDay(weekBounds.from) : weekBounds.from),
         ...(keepTime && getTime(currentWeek?.from))
       },
       to: {
-        ...addSystemTimeIfNeeded(weekBounds.to, context.withTime),
+        ...(keepTime ? endOfDay(weekBounds.to) : weekBounds.to),
         ...(keepTime && getTime(currentWeek?.to))
       }
     }

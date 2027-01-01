@@ -2,6 +2,49 @@
 
 Older versions are on the [releases page](https://github.com/mehdi-nasiri-jahroodi/react-calendar-datetime-picker/releases).
 
+## Unreleased
+
+### Fixed
+
+- **Right-to-left pages:** a left-to-right calendar, such as an English one, no longer has mirrored arrows and the minutes before the hours
+- **Several calendars on one page:** every day has its own `id`, so a screen reader reads the day of the right calendar. If your tests or styles use `#day-2026-12-9`, change it to `[id^="day-2026-12-9-"]`
+- **Right-to-left picker:** the calendar opens at its input when there is not enough space on the left, and not at the other side of the screen
+- **Picker with large days:** with a large `--calendar-cell-size`, the calendar stays on the screen
+- **Picker on a short screen:** a calendar that is higher than the screen can be scrolled, so the time, the presets and the today button can be reached
+- **Limits with `dateFormat`:** strings in `minDate`, `maxDate` and `disabledDates` are read with `dateFormat`, like `initValue`. With `DD/MM/YYYY`, `"05/12/2026"` is December 5. It was May 12, so the wrong days were disabled. A limit that can't be read is ignored and reported by `onError`
+- **Shadow DOM:** the picker works in an open shadow root. Every click closed it without selecting a day
+- **Range with a 12-hour time:** the end time is below the start time now. The first hour and the last AM/PM were cut off. 24-hour times do the same in a small calendar
+- **`dateFormat` without the time:** the text around the time is removed too. `DD/MM/YYYY, HH:mm` showed `09/05/2026,` and `YYYY-MM-DDTHH:mm` showed `2026-05-09T`
+- **Dark picker with several months:** the names of the months are light, and not dark on dark
+- **Picker in a `<label>`:** a click on the name of a weekday, an empty space or a time wheel no longer closes the calendar
+- **Label of a picker:** a second click on the label closes the calendar. It closed and opened again
+- **Clear button:** it no longer covers the text. Text that is too long ends with `…`
+- **Weeks:** an `initValue` of more than 7 days is not used and is reported by `onError`. Fewer than 7 days become the full week, so a part of a week that `minDate` or `maxDate` cuts off is reported too
+- **Weeks with a time:** a week ends at 23:59, so its last day is included. It ended at 00:00
+- **Ranges with a time:** an `initValue` that ends at an earlier time on the same day is not used and is reported by `onError`, like one that ends on an earlier day
+- **Right-to-left ranges with a time:** the start time is on the right, so it is read first
+- **Disabled weekend days:** with `showWeekend`, they have the color of other disabled days
+- **Months:** the calendar no longer jumps to another month when your app changes the value in `onChange`, such as sorting the dates or rounding the minutes
+- **Time of a picked day:** with `withTime`, a day starts at 00:00 and the end of a range is 23:59 until the user selects a time. Both got the current time. A time that is already selected is kept
+- **Changing `withTime`:** the date that the user selected stays. It no longer changes back to `initValue`. A selected range or week without times ends at 23:59
+- **`initValue` without a time:** with `withTime`, a `Day` without `hour` and `minute` shows 00:00 in the input too, like the calendar. The end of a range or week is 23:59, also for date strings such as `"2026-05-08"`, and `onChange` reports it once
+- **Ranges picked backwards:** the selected start time stays at the start. It moved to the end
+- **Font:** the days, the buttons and the input have the font of the calendar or your page, and not the font of the browser
+- **Presets with a time:** a preset without its own times starts at 00:00 and ends at 23:59. "Last 7 days", "Last 30 days" and custom presets used the current time
+- **Selected weekend days of another month:** with `showWeekend`, they are no longer white on light green
+- **Closing the calendar in `onDateSelect`:** `onChange` runs too. The selected date was lost when your app removed the calendar in `onDateSelect`, such as to close its own popover
+- **Very old dates in the Jalali calendar:** a JavaScript `Date` or timestamp before the first Jalali year, such as the empty date of .NET (`0001-01-01`), is ignored and reported by `onError`. It crashed the app
+- **Picker in a scrolling panel:** the calendar closes when its input is scrolled out of the panel. It only closed when the input left the window
+- **Persian numerals:** `parseDateString` and `parseAndValidateDate` read them in the Gregorian calendar too
+- **Date functions:** `addDays`, `addMonths`, `addYears` and the `subtract` functions no longer add 00:00 to a day without a time. With `withTime`, a range or preset made with them ended at 00:00, without its last day
+- **`getStartOfWeek` and `getEndOfWeek`:** they return 00:00 and 23:59, like `startOfMonth` and `endOfMonth`
+- **Weeks without `withTime`:** the days in `onChange` have no `hour` and `minute`, like those of a range
+- **Month names in a small calendar:** the number is above the name, so long names no longer overlap
+- **`--calendar-month-view-font-size-selected`:** it works for months with a number too. The default is 14px, the size that these months already had
+- **Days with only an `hour`:** `hour: 14` without a minute is 14:00. It became 00:00. An `hour` of `null` is a day without a time, and no longer crashes the picker
+- **Multiple dates:** `withTime` has no effect with `type="multi"`. Some dates in the text had a time and others did not
+- **The `Week` type:** `onChange` of `type="week"` gives a `Week`, so it can be used for the state. `Range` still works
+
 ## 3.0.0-beta.1
 
 Version 3 has a wheel time picker, your own languages, no dependencies and many bug fixes. Most apps only need the new version. The [Migration Guide](https://mehdi-nasiri-jahroodi.github.io/react-calendar-datetime-picker/migration/) has all changes with examples.
@@ -45,7 +88,7 @@ Smaller changes, such as translated placeholders, are in the Migration Guide.
 
 ### New
 
-- `WheelTimePicker` from `react-calendar-datetime-picker/addons`: select the time with scrolling wheels. The new `timePicker` prop also accepts your own component (#50, #54)
+- `WheelTimePicker` from `react-calendar-datetime-picker/addons`: select the time with scrolling wheels. Pass it to the new `timePicker` prop (#50, #54)
 - `showGregorianDays` shows the Gregorian days in the Jalali calendar (#52)
 - `locale` accepts an object with the texts of your own language (#54, #55)
 - Month numbers in the month list of the Jalali calendar (#52)

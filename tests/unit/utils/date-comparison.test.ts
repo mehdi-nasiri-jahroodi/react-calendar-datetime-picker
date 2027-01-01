@@ -63,16 +63,12 @@ describe('date-comparison utils', () => {
       expect(addDays(start, 2)).toEqual({
         year: 2023,
         month: 2,
-        day: 1,
-        hour: 0,
-        minute: 0
+        day: 1
       })
       expect(addDays(start, -1)).toEqual({
         year: 2023,
         month: 1,
-        day: 29,
-        hour: 0,
-        minute: 0
+        day: 29
       })
     })
 
@@ -81,9 +77,7 @@ describe('date-comparison utils', () => {
       expect(subtractDays(start, 2)).toEqual({
         year: 2023,
         month: 1,
-        day: 30,
-        hour: 0,
-        minute: 0
+        day: 30
       })
     })
 
@@ -93,9 +87,7 @@ describe('date-comparison utils', () => {
       expect(addMonths(start, 1)).toEqual({
         year: 2023,
         month: 2,
-        day: 28,
-        hour: 0,
-        minute: 0
+        day: 28
       })
 
       const startLeap: Day = { year: 2024, month: 1, day: 31 }
@@ -103,9 +95,7 @@ describe('date-comparison utils', () => {
       expect(addMonths(startLeap, 1)).toEqual({
         year: 2024,
         month: 2,
-        day: 29,
-        hour: 0,
-        minute: 0
+        day: 29
       })
     })
 
@@ -114,9 +104,7 @@ describe('date-comparison utils', () => {
       expect(subtractMonths(start, 1)).toEqual({
         year: 2023,
         month: 2,
-        day: 28,
-        hour: 0,
-        minute: 0
+        day: 28
       })
     })
 
@@ -125,18 +113,14 @@ describe('date-comparison utils', () => {
       expect(addYears(start, 1)).toEqual({
         year: 2024,
         month: 1,
-        day: 1,
-        hour: 0,
-        minute: 0
+        day: 1
       })
 
       const leapDay: Day = { year: 2024, month: 2, day: 29 }
       expect(addYears(leapDay, 1)).toEqual({
         year: 2025,
         month: 2,
-        day: 28,
-        hour: 0,
-        minute: 0
+        day: 28
       })
     })
 
@@ -145,9 +129,7 @@ describe('date-comparison utils', () => {
       expect(subtractYears(start, 1)).toEqual({
         year: 2023,
         month: 1,
-        day: 1,
-        hour: 0,
-        minute: 0
+        day: 1
       })
     })
   })
@@ -270,9 +252,7 @@ describe('date-comparison utils', () => {
         expect(nextMonth).toEqual({
           year: 1402,
           month: 3,
-          day: 31,
-          hour: 0,
-          minute: 0
+          day: 31
         })
 
         // 31 Shahrivar 1402 -> +1 month -> 30 Mehr 1402 (Mehr has 30 days)
@@ -281,9 +261,7 @@ describe('date-comparison utils', () => {
         expect(nextMonthMehr).toEqual({
           year: 1402,
           month: 7,
-          day: 30,
-          hour: 0,
-          minute: 0
+          day: 30
         })
       })
 
@@ -294,9 +272,7 @@ describe('date-comparison utils', () => {
         expect(nextMonth).toEqual({
           year: 1403,
           month: 1,
-          day: 29,
-          hour: 0,
-          minute: 0
+          day: 29
         })
       })
 
@@ -307,9 +283,7 @@ describe('date-comparison utils', () => {
         expect(prevMonth).toEqual({
           year: 1402,
           month: 12,
-          day: 10,
-          hour: 0,
-          minute: 0
+          day: 10
         })
       })
 
@@ -320,9 +294,7 @@ describe('date-comparison utils', () => {
         expect(nextYear).toEqual({
           year: 1404,
           month: 12,
-          day: 29,
-          hour: 0,
-          minute: 0
+          day: 29
         })
       })
     })

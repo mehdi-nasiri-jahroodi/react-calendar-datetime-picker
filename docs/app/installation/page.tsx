@@ -1,5 +1,6 @@
 'use client'
 
+import { HeadingLink } from '../components/HeadingLink'
 import { CodeBlock, Breadcrumb, FeatureList } from '../components'
 import { renderText } from '../components/renderText'
 import { SITE_URL } from '../config/pages'
@@ -14,7 +15,10 @@ export default function Installation() {
 
         <p>{installationContent.intro}</p>
 
-        <h2>{installationContent.packageManagers.title}</h2>
+        <h2 id='package-managers'>
+          {installationContent.packageManagers.title}
+          <HeadingLink id='package-managers' />
+        </h2>
 
         <p>{installationContent.packageManagers.description}</p>
 
@@ -36,7 +40,10 @@ export default function Installation() {
           className='mb-4'
         />
 
-        <h2>{installationContent.importStyles.title}</h2>
+        <h2 id='import-styles'>
+          {installationContent.importStyles.title}
+          <HeadingLink id='import-styles' />
+        </h2>
 
         <p>{installationContent.importStyles.description}</p>
 
@@ -46,7 +53,10 @@ export default function Installation() {
           className='mb-4'
         />
 
-        <h2 id='ai-tools'>{installationContent.aiTools.title}</h2>
+        <h2 id='ai-tools'>
+          {installationContent.aiTools.title}
+          <HeadingLink id='ai-tools' />
+        </h2>
 
         <p>{installationContent.aiTools.description}</p>
 

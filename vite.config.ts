@@ -24,7 +24,18 @@ export default defineConfig({
         'performance/**' // Added performance exclude
       ],
       rollupTypes: true
-    })
+    }),
+    {
+      // TypeScript 6 and newer need types for the import of style.css
+      name: 'style-types',
+      generateBundle() {
+        this.emitFile({
+          type: 'asset',
+          fileName: 'style.css.d.ts',
+          source: 'export {}\n'
+        })
+      }
+    }
   ],
   resolve: {
     alias: {

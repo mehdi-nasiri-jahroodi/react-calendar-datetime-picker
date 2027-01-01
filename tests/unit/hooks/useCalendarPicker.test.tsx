@@ -186,7 +186,7 @@ describe('useCalendarPicker', () => {
     expect(result.current.displayValue).toBe('2023/01/01 14:30')
   })
 
-  it('uses system time when selecting date without initValue and withTime is true', () => {
+  it('starts at 00:00 when selecting date without initValue and withTime is true', () => {
     const { result } = renderHook(() =>
       useCalendarPicker(
         undefined, // No initValue
@@ -209,15 +209,15 @@ describe('useCalendarPicker', () => {
       result.current.actions.selectDate(day)
     })
 
-    // Should include mocked system time (12:00)
-    const expectedDay = { ...day, hour: 12, minute: 0 }
+    // Not the current time, which is mocked to 12:00
+    const expectedDay = { ...day, hour: 0, minute: 0 }
 
     // onChange should be called with three parameters
     const call = onChange.mock.calls[0]
     expect(call[0]).toEqual(expectedDay) // normalizedValue
-    expect(call[1]).toEqual(new Date(2023, 0, 20, 12, 0)) // jsDateValue
-    expect(call[2]).toBe('2023/01/20 12:00') // formattedString
-    expect(result.current.displayValue).toBe('2023/01/20 12:00')
+    expect(call[1]).toEqual(new Date(2023, 0, 20)) // jsDateValue
+    expect(call[2]).toBe('2023/01/20 00:00') // formattedString
+    expect(result.current.displayValue).toBe('2023/01/20 00:00')
   })
 
   it('calls onChange with normalized value when initValue format differs', () => {

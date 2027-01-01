@@ -5,24 +5,7 @@
 
 import { useState, useCallback, useRef, useEffect } from 'react'
 import type { Day } from '../types'
-
-/**
- * Focus an element without moving the page. Stacked months in a picker scroll
- * on their own, so only that container scrolls to the element.
- */
-const focusInCalendar = (element: HTMLElement) => {
-  element.focus({ preventScroll: true })
-
-  const container = element.closest('.calendar-months-wrapper')
-  if (!container || container.scrollHeight <= container.clientHeight) return
-  const { top, bottom } = element.getBoundingClientRect()
-  const visible = container.getBoundingClientRect()
-  if (top < visible.top) {
-    container.scrollTop -= visible.top - top
-  } else if (bottom > visible.bottom) {
-    container.scrollTop += bottom - visible.bottom
-  }
-}
+import { focusInCalendar } from '../utils/focus'
 
 export interface UseFocusManagementOptions {
   /** Initial focused date */

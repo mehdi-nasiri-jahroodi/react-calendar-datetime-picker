@@ -17,7 +17,7 @@ describe.each([
   ['jalali', { year: 1405, month: 10, day: 9 }]
 ] as const)('%s', (calendarSystem, day) => {
   const cell = (d: number, month: number = day.month) =>
-    query(`[id="day-${day.year}-${month}-${d}"]`)
+    query(`[id^="day-${day.year}-${month}-${d}-"]`)
 
   describe('initValue={new Date()} during render', () => {
     it('does not loop when onChange updates the state', async () => {
@@ -125,7 +125,7 @@ describe('Jalali date strings', () => {
       />
     )
     const enabled = (d: number) =>
-      !query(`[id="day-1403-1-${d}"]`).hasAttribute('disabled')
+      !query(`[id^="day-1403-1-${d}-"]`).hasAttribute('disabled')
     expect([9, 10, 12, 20, 21].map(enabled)).toEqual([
       false,
       true,

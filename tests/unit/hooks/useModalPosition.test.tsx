@@ -111,6 +111,28 @@ describe('useModalPosition', () => {
     })
   })
 
+  // The window is 1000px wide and the modal 300px
+  it.each([
+    ['stays at the left edge when there is no space on the left', 0, 250, 4],
+    [
+      'stays on the screen when the input goes off the right edge',
+      900,
+      1100,
+      696
+    ]
+  ])('%s (RTL)', (_, left, right, expected) => {
+    inputRef.current!.getBoundingClientRect = vi.fn(
+      () => new DOMRect(left, 100, right - left, 40)
+    )
+    const { result } = renderHook(() =>
+      useModalPosition(inputRef, modalRef, true, 'rtl')
+    )
+    act(() => {
+      vi.advanceTimersByTime(20)
+    })
+    expect(result.current.modalPosition?.left).toBe(expected)
+  })
+
   it('adjusts if horizontally overflowing (LTR)', () => {
     // Move input to right edge
     inputRef.current!.getBoundingClientRect = vi.fn(() => ({

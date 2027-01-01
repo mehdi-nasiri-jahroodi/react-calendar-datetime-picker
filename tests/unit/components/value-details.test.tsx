@@ -8,6 +8,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { DtCalendar } from '@/components/DtCalendar'
 import { DtPicker } from '@/components/DtPicker'
 import type { Day } from '@/types'
+import { dayId } from './calendar-helpers'
 
 type Props = ComponentProps<typeof DtCalendar>
 type PickerProps = ComponentProps<typeof DtPicker>
@@ -16,9 +17,9 @@ const december = (day: number, year = 2026): Day => ({ year, month: 12, day })
 const calendar = (props: object) => <DtCalendar {...(props as Props)} />
 const picker = (props: object) => <DtPicker {...(props as PickerProps)} />
 const cell = (day: number, month = 12, year = 2026) =>
-  document.getElementById(`day-${year}-${month}-${day}`)!
+  document.querySelector<HTMLElement>(`[id^="day-${year}-${month}-${day}-"]`)!
 const ids = (selector: string) =>
-  Array.from(document.querySelectorAll(selector), ({ id }) => id)
+  Array.from(document.querySelectorAll(selector), dayId)
 const selected = () => ids('[role=gridcell][aria-selected=true]')
 const isOpen = () => screen.queryByRole('dialog') !== null
 
@@ -147,7 +148,7 @@ describe('a parent that passes a copy of the value back', () => {
     expect(
       screen.getByRole('grid', { name: 'January 2027' })
     ).toBeInTheDocument()
-    expect(selected().filter((id) => id.includes('2027'))).toEqual(days)
+    expect(selected().filter((id) => id?.includes('2027'))).toEqual(days)
   })
 })
 
@@ -177,8 +178,7 @@ describe('onError', () => {
   it.each([
     ['range that starts too early', 'range', [4, 9]],
     ['range that ends too late', 'range', [9, 21]],
-    ['week that starts too early', 'week', [-1, 5]],
-    ['list with one day too late', 'multi', [9, 21]]
+    ['week that starts too early', 'week', [-1, 5]]
   ])('reports a %s, and does not show it', (_name, type, [first, last]) => {
     const from =
       first < 1 ? { year: 2026, month: 11, day: 29 } : december(first)
@@ -189,11 +189,25 @@ describe('onError', () => {
         type,
         constraints,
         onError,
-        initValue: type === 'multi' ? [from, to] : { from, to }
+        initValue: { from, to }
       })
     )
     expect(onError).toHaveBeenCalledTimes(1)
     expect(selected()).toEqual([])
+  })
+
+  it('reports a list with one day too late, and only shows the other day', () => {
+    const onError = vi.fn()
+    render(
+      calendar({
+        type: 'multi',
+        constraints,
+        onError,
+        initValue: [december(9), december(21)]
+      })
+    )
+    expect(onError).toHaveBeenCalledTimes(1)
+    expect(selected()).toHaveLength(1)
   })
 
   it.each([

@@ -1,5 +1,6 @@
 'use client'
 
+import { HeadingLink } from './HeadingLink'
 import { LiveDemo } from './LiveDemo'
 import React, { useState, useRef } from 'react'
 import { DtPicker, DtCalendar } from 'react-calendar-datetime-picker'
@@ -34,6 +35,17 @@ const toCode = (value: unknown): string => {
   return JSON.stringify(value)
 }
 
+// Show a selected value. JSON has dates in UTC, and that can look like another day
+const toResult = (value: unknown): string =>
+  JSON.stringify(
+    value ?? null,
+    function (this: Record<string, unknown>, key, jsonValue) {
+      const original = this[key]
+      return original instanceof Date ? original.toString() : jsonValue
+    },
+    2
+  )
+
 export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
   config,
   exampleKey,
@@ -63,6 +75,10 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
     formattedString?: string | null
   ) => {
     setSelectedValue(normalizedValue as InitValueInput | undefined)
+    // The new value replaces an invalid one, but invalid constraints stay
+    setErrors((previous) =>
+      previous.filter((error) => !error.field.startsWith('initValue'))
+    )
     if (showFullOutput) {
       // The component should always call with three parameters via useCalendarState
       // Handle both undefined (not provided) and null (explicitly null) cases
@@ -284,13 +300,13 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
       'Custom Icons'
     ].includes(category)
 
+  const sectionId = category
+    ? `${toKebabCase(category)}-${toKebabCase(exampleKey)}`
+    : toKebabCase(exampleKey)
+
   return (
     <section
-      id={
-        category
-          ? `${toKebabCase(category)}-${toKebabCase(exampleKey)}`
-          : toKebabCase(exampleKey)
-      }
+      id={sectionId}
       className={
         isCustomizationCategory
           ? 'mb-8'
@@ -300,6 +316,7 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
       <div className='mb-6'>
         <h2 className='text-2xl font-bold text-gray-900 dark:text-white mb-2'>
           {config.title}
+          <HeadingLink id={sectionId} />
         </h2>
         {config.description && (
           <p className='text-gray-700 dark:text-gray-300'>
@@ -393,7 +410,7 @@ export const ExampleRenderer: React.FC<ExampleRendererProps> = ({
                         requestAnimationFrame(() => {
                           setErrorInitValue({
                             from: 'invalid',
-                            to: new Date('2024-12-31')
+                            to: new Date(2024, 11, 31)
                           })
                         })
                       }}
@@ -962,9 +979,7 @@ ${propsCode ? propsCode + '\n' : ''}${onChangeCode}
                           padding: '0.75rem'
                         }}
                       >
-                        {selectedValue
-                          ? JSON.stringify(selectedValue, null, 2)
-                          : 'null'}
+                        {toResult(selectedValue)}
                       </SyntaxHighlighter>
                     </div>
                   </div>
@@ -984,32 +999,7 @@ ${propsCode ? propsCode + '\n' : ''}${onChangeCode}
                           padding: '0.75rem'
                         }}
                       >
-                        {jsDateValue === null || jsDateValue === undefined
-                          ? 'null'
-                          : Array.isArray(jsDateValue)
-                            ? JSON.stringify(
-                                jsDateValue.map((d) => d.toString()),
-                                null,
-                                2
-                              )
-                            : jsDateValue instanceof Date
-                              ? JSON.stringify(jsDateValue.toString(), null, 2)
-                              : jsDateValue &&
-                                  typeof jsDateValue === 'object' &&
-                                  'from' in jsDateValue
-                                ? JSON.stringify(
-                                    {
-                                      from: jsDateValue.from
-                                        ? jsDateValue.from.toString()
-                                        : null,
-                                      to: jsDateValue.to
-                                        ? jsDateValue.to.toString()
-                                        : null
-                                    },
-                                    null,
-                                    2
-                                  )
-                                : 'null'}
+                        {toResult(jsDateValue)}
                       </SyntaxHighlighter>
                     </div>
                   </div>
@@ -1053,9 +1043,7 @@ ${propsCode ? propsCode + '\n' : ''}${onChangeCode}
                         padding: '0.75rem'
                       }}
                     >
-                      {selectedValue
-                        ? JSON.stringify(selectedValue, null, 2)
-                        : 'null'}
+                      {toResult(selectedValue)}
                     </SyntaxHighlighter>
                   </div>
                 </div>

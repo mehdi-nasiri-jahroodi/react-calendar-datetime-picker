@@ -2,6 +2,7 @@
 
 import React from 'react'
 import '../../../src/styles/index.scss'
+import { HeadingLink } from '../components/HeadingLink'
 import { examples } from './examplesConfig'
 import { ExampleRenderer } from '../components/ExampleRenderer'
 import { CategoryContentDisplay } from '../components/CategoryContentDisplay'
@@ -9,6 +10,7 @@ import { BasicCategoryContent } from './BasicCategoryContent'
 import { examplesContent } from './examplesContent'
 import { ScrollToExample } from '../components/ScrollToExample'
 import { Note } from '../components/Note'
+import { OldIds } from '../components/OldIds'
 import Link from 'next/link'
 
 // Helper function to convert string to kebab case for IDs
@@ -17,6 +19,19 @@ const toKebabCase = (str: string) =>
     .toLowerCase()
     .replace(/\s+/g, '-')
     .replace(/[^a-z0-9-]/g, '')
+
+// Examples that were removed, because others show the same
+const OLD_IDS: Record<string, string[]> = {
+  'Week Settings': [
+    'week-settings-defaultweekstart',
+    'week-settings-weekstartsaturday',
+    'week-settings-germancalendarmondaystart',
+    'week-settings-datepickerwithmondaystart',
+    'week-settings-rangepickertuesdaystart',
+    'week-settings-wednesdaystartwithweekendhighlighting',
+    'week-settings-jalaliwithoutweekendhighlighting'
+  ]
+}
 
 export default function Examples() {
   return (
@@ -43,8 +58,10 @@ export default function Examples() {
           )
           .map(([groupName, groupExamples]) => (
             <div key={groupName} id={toKebabCase(groupName)}>
+              <OldIds ids={OLD_IDS[groupName] ?? []} />
               <h2 className='text-3xl font-bold text-gray-900 dark:text-white mb-8 pb-4 border-b border-border'>
                 {groupName === 'Types' ? 'Calendar Types' : groupName}
+                <HeadingLink id={toKebabCase(groupName)} />
               </h2>
               {groupName === 'Basic' ? (
                 <BasicCategoryContent />

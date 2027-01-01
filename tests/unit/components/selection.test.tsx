@@ -10,7 +10,7 @@ const day = (d: number, hour?: number, minute?: number) => ({
   ...(hour !== undefined && { hour, minute: minute ?? 0 })
 })
 const cell = (d: number) =>
-  document.querySelector(`[id="day-2026-12-${d}"]`) as HTMLButtonElement
+  document.querySelector(`[id^="day-2026-12-${d}-"]`) as HTMLButtonElement
 const openPicker = () =>
   fireEvent.click(document.querySelector('.calendar-picker-input')!)
 const lastValue = (onChange: ReturnType<typeof vi.fn>) =>
@@ -157,7 +157,7 @@ describe('Jalali calendar', () => {
     ...(hour !== undefined && { hour, minute: 0 })
   })
   const jalaliCell = (year: number, month: number, d: number) =>
-    document.querySelector(`[id="day-${year}-${month}-${d}"]`)!
+    document.querySelector(`[id^="day-${year}-${month}-${d}-"]`)!
 
   it('switches from single to multi', () => {
     const onChange = vi.fn()
@@ -212,7 +212,7 @@ describe('Jalali calendar', () => {
       expect(week.to).toMatchObject(jalali(1405, 10, to))
       expect(dates).toEqual({
         from: new Date(jsFrom[0], jsFrom[1], jsFrom[2]),
-        to: new Date(jsTo[0], jsTo[1], jsTo[2])
+        to: new Date(jsTo[0], jsTo[1], jsTo[2], 23, 59)
       })
     }
   )

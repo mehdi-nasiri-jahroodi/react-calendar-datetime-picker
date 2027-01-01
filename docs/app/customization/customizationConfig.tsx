@@ -15,7 +15,7 @@ export interface CustomizationExampleConfig extends ExampleConfig {
     items: string[]
     variant?: 'default' | 'info' | 'next-steps'
   }
-  codeOnly?: boolean // For examples that are just code snippets
+  extraCode?: { title: string; code: string } // A second way to write the example
   cssCode?: string // For CSS examples that need both TSX and CSS code
   resultValueGetter?: () => any // Function to get the result value for display
 }
@@ -104,8 +104,7 @@ export const customizationExamples: CustomizationExamplesConfig = {
           >
             📅 Pick Date
           </button>
-        ),
-        placeholder: 'Select a date...'
+        )
       },
       wrapper: 'calendar-container',
       customCode: `import { DtPicker } from 'react-calendar-datetime-picker'
@@ -132,7 +131,6 @@ function App() {
           📅 Pick Date
         </button>
       }
-      placeholder="Select a date..."
       onChange={setDate}
     />
   )
@@ -311,6 +309,13 @@ function InputWithIconTrigger({
       const value = e.target.value
       setInputValue(value)
 
+      // Removing the text also removes the date
+      if (!value.trim()) {
+        setSelectedDate(null)
+        onChange?.(null)
+        return
+      }
+
       // Parse and validate the date string
       const validation = parseAndValidateDate(value, 'gregorian')
       if (validation.success && validation.data) {
@@ -480,45 +485,10 @@ function App() {
           '• Format the date using <code>dayToString</code> in the input value'
         ],
         variant: 'info'
-      }
-    },
-    BasicButtonTrigger: {
-      title: 'Basic Button Trigger',
-      description: 'Simple button trigger example',
-      component: 'DtPicker',
-      props: {},
-      codeOnly: true,
-      customCode: `import { DtPicker } from 'react-calendar-datetime-picker'
-
-function App() {
-  return (
-    <DtPicker
-      triggerElement={
-        <button
-          style={{
-            padding: '10px 20px',
-            backgroundColor: '#007bff',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: 'pointer'
-          }}
-        >
-          📅 Select Date
-        </button>
-      }
-      onChange={(date) => console.log(date)}
-    />
-  )
-}`
-    },
-    FormIntegration: {
-      title: 'Form Integration',
-      description: 'React Hook Form Integration code example',
-      component: 'DtPicker',
-      props: {},
-      codeOnly: true,
-      customCode: `import { Controller } from 'react-hook-form'
+      },
+      extraCode: {
+        title: 'As Your Own Field Component',
+        code: `import { Controller } from 'react-hook-form'
 import type { Control } from 'react-hook-form'
 import { DtPicker, dayToString } from 'react-calendar-datetime-picker'
 import type { Day } from 'react-calendar-datetime-picker'
@@ -552,6 +522,7 @@ function BirthDateField({ control }: { control: Control<FormValues> }) {
     />
   )
 }`
+      }
     }
   },
   Themes: {
@@ -768,7 +739,7 @@ function App() {
   /* Smaller grid cells - calendar width = 35px * 7 = 245px */
   --calendar-cell-size: 35px;
   --calendar-month-view-font-size: 12px;
-  --calendar-month-view-font-size-selected: 16px;
+  --calendar-month-view-font-size-selected: 14px;
   --calendar-year-view-font-size: 12px;
   --calendar-year-view-font-size-selected: 16px;
 }`

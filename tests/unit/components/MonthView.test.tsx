@@ -74,7 +74,7 @@ describe('the month view', () => {
     fireEvent.click(button('Dec'))
     expect(
       screen.getAllByRole('gridcell').map(({ textContent }) => textContent)
-    ).toEqual(months)
+    ).toEqual(months.map((name, index) => `${index + 1}. ${name}`))
   })
 
   it('has the class of customization', () => {

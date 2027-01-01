@@ -5,8 +5,48 @@
 
 import type { Day, Range, Multi, Week, CalendarLocale } from '../../../types'
 import { extractMonthFromValue } from '../../../utils/normalize'
-import { isSameMonth } from '../../../utils/date-comparison'
+import { isAfter, isBefore, isSameMonth } from '../../../utils/date-comparison'
+import { getToday } from '../../../utils/date-conversion'
 import { getMonthsToDisplay } from '../../../utils/calendar-grid'
+
+/**
+ * Get the day to open the calendar on without a selection: today, or the
+ * closest limit when today is outside the limits
+ */
+export function getStartDay(
+  calendarSystem: CalendarLocale,
+  { minDate, maxDate }: { minDate?: Day; maxDate?: Day }
+): Day {
+  const today = getToday(calendarSystem)
+  if (minDate && isBefore(today, minDate, calendarSystem)) return minDate
+  if (maxDate && isAfter(today, maxDate, calendarSystem)) return maxDate
+  return today
+}
+
+/**
+ * Check if a selected day is in one of the displayed months. For a range, the
+ * days between its start and end count too.
+ */
+export function isValueVisible(
+  value: Day | Range | Multi | Week | null,
+  displayMonth: Day,
+  numberOfMonths: number,
+  calendarSystem: CalendarLocale
+): boolean {
+  if (!value) return false
+  const toMonths = ({ year, month }: Day) => year * 12 + month
+  const months = getMonthsToDisplay(
+    displayMonth,
+    numberOfMonths,
+    calendarSystem
+  ).map(toMonths)
+  const isVisible = (from: Day, to: Day) =>
+    months.some((month) => month >= toMonths(from) && month <= toMonths(to))
+
+  if (Array.isArray(value)) return value.some((day) => isVisible(day, day))
+  if ('from' in value) return isVisible(value.from, value.to ?? value.from)
+  return isVisible(value, value)
+}
 
 /**
  * Resolve the display month based on the new value and current state

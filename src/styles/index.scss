@@ -21,6 +21,12 @@
   box-sizing: border-box;
 }
 
+// Browsers give buttons and inputs their own font. :where() keeps this as easy to
+// override as the styles of the browser.
+:where(.calendar-core, .calendar-picker-input-wrapper) :where(button, input) {
+  font-family: inherit;
+}
+
 // Library root class
 .react-calendar-datetime-picker {
   font-family:

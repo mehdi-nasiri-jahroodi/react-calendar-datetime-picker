@@ -67,7 +67,14 @@ export const typesContent = {
 <DtCalendar calendarSystem="ge" onChange={setDate} />
 <DtCalendar calendarSystem="jalali" onChange={setDate} />
 <DtCalendar calendarSystem="ja" onChange={setDate} />`,
-      note: "`'ge'` and `'ja'` are short names for the same calendars. The utility functions use the type `CalendarLocale`, which only has the full names. Despite its name, `CalendarLocale` is about the calendar and not the language."
+      note: "`'ge'` and `'ja'` are short names for the same calendars."
+    },
+    {
+      id: 'calendarlocale',
+      title: 'CalendarLocale',
+      description:
+        'The calendar in the utility functions, such as `getToday`. It only has the full names. Despite its name, it is about the calendar and not the language.',
+      interfaceCode: `type CalendarLocale = 'gregorian' | 'jalali'`
     },
     {
       id: 'calendartype',
@@ -119,6 +126,7 @@ export const typesContent = {
   day: number       // Day of month (1-31)
   hour?: number     // Optional: Hour (0-23) for time selection
   minute?: number   // Optional: Minute (0-59) for time selection
+  fullDay?: string  // Optional: for your own text, the calendar does not use it
 }`,
           exampleTitle: 'Example',
           exampleCode: `// December 2, 2025 at 3:30 PM
@@ -179,8 +187,18 @@ const dateOnly: Day = {
 }`,
           exampleTitle: 'Example',
           exampleCode: `const week: Week = {
-  from: { year: 2025, month: 12, day: 1 },   // Monday
+  from: { year: 2025, month: 12, day: 1 },   // Monday, with weekStart={1}
   to: { year: 2025, month: 12, day: 7 }     // Sunday
+}`
+        },
+        {
+          id: 'rangedate',
+          title: 'RangeDate',
+          description:
+            'A range or week as JavaScript dates. It is the second parameter of `onChange`.',
+          interfaceCode: `interface RangeDate {
+  from: Date
+  to: Date | null  // null while only the start is picked
 }`
         }
       ]
@@ -218,7 +236,7 @@ const timestamp: DateInput = 1766664000000`
 // Format depends on the 'type' prop:
 // - 'single': DateInput | null
 // - 'range': { from: DateInput; to: DateInput | null } | null (to is null while only the start is picked)
-// - 'week': any date of the week, or { from: DateInput; to: DateInput } | null
+// - 'week': any date of the week, or { from: DateInput; to: DateInput } | null (less than 7 days become a full week)
 // - 'multi': DateInput[] | null`,
       exampleTitle: 'Examples',
       exampleCode: `// Single date selection
@@ -258,7 +276,7 @@ const [range, setRange] = useState<Range | null>(null)
 
 // Multiple dates selection - must type the state when using null
 const [dates, setDates] = useState<Multi | null>(null)`,
-      note: 'You can pass any of these formats. `onChange` always gives you `Day` objects. **Important:** When using `null` as the initial value with `useState`, you must explicitly type the state variable (e.g., `useState<Day | null>(null)`) because TypeScript cannot infer the type from `null` alone.'
+      note: 'You can pass any of these formats. `onChange` always gives you `Day` objects. When using `null` as the initial value with `useState`, you must explicitly type the state variable (e.g., `useState<Day | null>(null)`) because TypeScript cannot infer the type from `null` alone.'
     },
     {
       id: 'calendarconstraintsinput',
@@ -304,6 +322,38 @@ const [dates, setDates] = useState<Multi | null>(null)`,
   }}
 />`,
       note: 'You can use any of the date formats above. The `isDateDisabled` function receives a `Day` object and should return `true` if the date should be disabled.'
+    },
+    {
+      id: 'calendarerror',
+      title: 'CalendarError',
+      description:
+        'What `onError` gives you: a list with one `CalendarError` for each problem in `initValue` or `constraints`.',
+      interfaceCode: `interface CalendarError {
+  type: 'normalization' | 'validation'
+  field: string    // Where the problem is, such as 'initValue' or 'constraints.minDate'
+  value: unknown   // The value you passed
+  message: string  // What is wrong, in English
+}
+
+// 'normalization' - The value cannot be read as a date, such as 30 February
+// 'validation'    - The date exists, but it is not allowed`,
+      exampleTitle: 'Example',
+      exampleCode: `import { DtCalendar } from 'react-calendar-datetime-picker'
+import type { CalendarError } from 'react-calendar-datetime-picker'
+
+function logErrors(errors: CalendarError[]) {
+  errors.forEach((error) => console.log(error.field, error.message))
+}
+
+function App() {
+  return <DtCalendar initValue="not-a-date" onError={logErrors} />
+}`,
+      note: 'See all cases in the',
+      link: {
+        href: '/examples#error-handling',
+        text: 'Error Handling'
+      },
+      linkSuffix: 'examples.'
     },
     {
       id: 'calendarcustomization',
@@ -398,6 +448,37 @@ function App() {
       linkSuffix: 'documentation.'
     },
     {
+      id: 'calendartranslationsinput',
+      title: 'CalendarTranslationsInput',
+      description:
+        'The type of `translations` in the `customization` prop. It has the same texts as `CalendarTranslations`, but all of them are optional. Missing texts come from the language of the calendar.',
+      interfaceCode: `interface CalendarTranslationsInput {
+  months?: string[]             // 12 names
+  weekdays?: string[]           // 7 names, starting with Sunday
+  direction?: 'ltr' | 'rtl'
+  numbers?: 'latin' | 'persian'
+  labels?: Partial<CalendarTranslations['labels']>
+  presetRanges?: Partial<CalendarTranslations['presetRanges']>
+}`,
+      exampleTitle: 'Example',
+      exampleCode: `import { DtCalendar } from 'react-calendar-datetime-picker'
+import type { CalendarTranslationsInput } from 'react-calendar-datetime-picker'
+
+const translations: CalendarTranslationsInput = {
+  labels: { today: 'Go to today' }
+}
+
+function App() {
+  return <DtCalendar todayBtn customization={{ translations }} />
+}`,
+      note: '`jalaliMonths` is only for your own language object in the `locale` prop. All texts are in the',
+      link: {
+        href: '/internationalization#translation-customization',
+        text: 'Internationalization'
+      },
+      linkSuffix: 'documentation.'
+    },
+    {
       id: 'presetrangesconfig',
       title: 'PresetRangesConfig',
       description:
@@ -487,7 +568,7 @@ import { de, es, fr, ko } from 'react-calendar-datetime-picker/locales'
       id: 'timepickerprops',
       title: 'TimePickerProps',
       description:
-        'The props of the component in the `timePicker` prop. `WheelTimePicker` uses them, and you can write your own time picker with them.',
+        'The props that the calendar gives to `WheelTimePicker` in the `timePicker` prop. You do not have to set them.',
       interfaceCode: `interface TimePickerProps {
   columns: TimeColumn[]  // Hour, minute and, with 12 hours, AM/PM
   hour: number           // The selected hour, always 0-23
@@ -511,28 +592,89 @@ interface TimeColumn {
 <DtCalendar withTime onChange={setDate} />
 
 // Wheels
-<DtCalendar withTime timePicker={WheelTimePicker} onChange={setDate} />
+<DtCalendar withTime timePicker={WheelTimePicker} onChange={setDate} />`,
+      note: 'The `timePicker` prop has no effect without `withTime`. It only accepts `WheelTimePicker`: your own components are not supported.'
+    },
+    {
+      id: 'other-types',
+      title: 'Other Types',
+      description:
+        'The package also exports these types. You do not need them for the props of the calendar, but you can use them in your own code.',
+      subSections: [
+        {
+          id: 'validationresult',
+          title: 'ValidationResult',
+          description:
+            'What `parseAndValidateDate` and `validateDay` return. Check `success` before you use `data`.',
+          interfaceCode: `interface ValidationResult<T> {
+  success: boolean
+  data?: T  // Only when success is true
+  error?: { code: string; message: string; details?: unknown }
+}`,
+          exampleTitle: 'Example',
+          exampleCode: `import { parseAndValidateDate } from 'react-calendar-datetime-picker'
 
-// Your own time picker
-function TimeInput({ hour, minute, onTimeChange, disabled }: TimePickerProps) {
-  const pad = (value: number) => String(value).padStart(2, '0')
-  return (
-    <input
-      type="time"
-      aria-label="Time"
-      value={\`\${pad(hour)}:\${pad(minute)}\`}
-      disabled={disabled}
-      onChange={(event) => {
-        if (!event.target.value) return
-        const [newHour, newMinute] = event.target.value.split(':').map(Number)
-        onTimeChange(newHour, newMinute)
-      }}
-    />
-  )
-}
+const result = parseAndValidateDate('2025-12-25', 'gregorian')
 
-<DtCalendar withTime timePicker={TimeInput} onChange={setDate} />`,
-      note: 'The `timePicker` prop has no effect without `withTime`. Define your own time picker outside of your component, or it starts again on every render.'
+if (result.success) {
+  console.log(result.data) // { year: 2025, month: 12, day: 25 }
+} else {
+  console.log(result.error?.message)
+}`
+        },
+        {
+          id: 'calendarconstraints',
+          title: 'CalendarConstraints',
+          description:
+            'The same as `CalendarConstraintsInput`, but every date is a `Day`. For the `constraints` prop, use `CalendarConstraintsInput`.',
+          interfaceCode: `interface CalendarConstraints {
+  maxDate?: Day
+  minDate?: Day
+  disabledDates?: Day[]
+  isDateDisabled?: (date: Day) => boolean
+}`
+        },
+        {
+          id: 'time',
+          title: 'Time',
+          description: 'A time without a date.',
+          interfaceCode: `interface Time {
+  hour: number    // 0-23
+  minute: number  // 0-59
+}`
+        },
+        {
+          id: 'timerange',
+          title: 'TimeRange',
+          description: 'A start and an end time.',
+          interfaceCode: `interface TimeRange {
+  from: Time
+  to: Time
+}`
+        },
+        {
+          id: 'presetrangetype',
+          title: 'PresetRangeType',
+          description:
+            'The names of the built-in buttons in `PresetRangesConfig`.',
+          interfaceCode: `type PresetRangeType =
+  | 'yesterday'
+  | 'last7days'
+  | 'last30days'
+  | 'thisMonth'
+  | 'lastMonth'`
+        },
+        {
+          id: 'normalizationresult',
+          title: 'NormalizationResult',
+          description:
+            'A converted value together with its errors. The functions of the package do not return it: `parseAndValidateDate` and `validateDay` return a `ValidationResult`.',
+          interfaceCode: `interface NormalizationResult<T> {
+  value: T | null          // null if the value cannot be converted
+  errors: CalendarError[]
+}`
+        }
+      ]
     }
   ] as TypeSection[],
   typeSafety: {
@@ -567,7 +709,7 @@ function App() {
       {
         href: '/api-reference',
         text: 'Check the API Reference',
-        description: 'for detailed type definitions'
+        description: 'for all props'
       }
     ]
   }

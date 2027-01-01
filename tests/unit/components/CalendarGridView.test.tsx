@@ -73,8 +73,23 @@ describe('the days of a month', () => {
       'February 2027'
     ])
     // A day is not repeated in the month before or after it
-    expect(document.querySelectorAll('#day-2027-1-1')).toHaveLength(1)
+    expect(document.querySelectorAll('[id^="day-2027-1-1-"]')).toHaveLength(1)
     expect(ids('button[role=gridcell]')).toHaveLength(31 + 31 + 28)
+  })
+
+  it('have their own ids in every calendar of the page', () => {
+    setup()
+    setup()
+    const all = Array.from(
+      document.querySelectorAll('[role=gridcell][id]'),
+      ({ id }) => id
+    )
+    expect(new Set(all).size).toBe(all.length)
+    // The active day of a grid is in the same grid
+    for (const grid of screen.getAllByRole('grid')) {
+      const active = grid.getAttribute('aria-activedescendant')!
+      expect(grid).toContainElement(document.getElementById(active))
+    }
   })
 
   it('have the class of customization', () => {
@@ -198,7 +213,7 @@ describe('type week', () => {
       fireEvent.click(cell(16))
       expect(onChange.mock.lastCall?.slice(0, 2)).toEqual([
         week(from, to),
-        { from: new Date(2026, 11, from), to: new Date(2026, 11, to) }
+        { from: new Date(2026, 11, from), to: new Date(2026, 11, to, 23, 59) }
       ])
       expect(ids('[role=gridcell][aria-selected=true]')).toEqual(
         range(from, to).map((day) => `day-2026-12-${day}`)

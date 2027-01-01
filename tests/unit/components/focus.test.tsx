@@ -14,7 +14,7 @@ describe.each([
   ['jalali', { year: 1405, month: 10, day: 9 }]
 ] as const)('%s', (calendarSystem, day) => {
   const cell = (d: number, month: number = day.month) =>
-    query(`[id="day-${day.year}-${month}-${d}"]`)
+    query(`[id^="day-${day.year}-${month}-${d}-"]`)
 
   describe('focus', () => {
     it('DtCalendar leaves the focus where it is', async () => {

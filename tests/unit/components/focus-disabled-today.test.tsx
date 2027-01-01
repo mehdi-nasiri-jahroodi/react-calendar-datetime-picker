@@ -8,7 +8,7 @@ import type { Day, RangeDate } from '../../../src/types'
 
 const december = (day: number): Day => ({ year: 2026, month: 12, day })
 const cell = (day: number, month = 12, year = 2026) =>
-  document.querySelector<HTMLElement>(`[id="day-${year}-${month}-${day}"]`)!
+  document.querySelector<HTMLElement>(`[id^="day-${year}-${month}-${day}-"]`)!
 const wait = (ms = 30) =>
   act(() => new Promise<void>((resolve) => setTimeout(resolve, ms)))
 // Browsers focus a clicked button, fireEvent doesn't

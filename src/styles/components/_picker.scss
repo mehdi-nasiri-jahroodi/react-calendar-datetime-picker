@@ -23,6 +23,7 @@
   border: 1px solid var(--calendar-border);
   border-radius: 4px;
   cursor: pointer;
+  text-overflow: ellipsis;
   transition:
     border-color 0.15s ease-in-out,
     box-shadow 0.15s ease-in-out;
@@ -45,6 +46,11 @@
 
   &::placeholder {
     color: var(--calendar-text-lighter);
+  }
+
+  // Leave space for the clear button too. It is only there with a value.
+  &:where(:has(~ .calendar-picker-clear)) {
+    padding-right: 4rem;
   }
 }
 
@@ -117,16 +123,20 @@
 }
 
 // RTL support
-[dir='rtl'] .calendar-picker-input {
+:where(.calendar-picker)[dir='rtl'] .calendar-picker-input {
   padding: 0.5rem 0.75rem 0.5rem 2.5rem;
+
+  &:where(:has(~ .calendar-picker-clear)) {
+    padding-left: 4rem;
+  }
 }
 
-[dir='rtl'] .calendar-picker-toggle {
+:where(.calendar-picker)[dir='rtl'] .calendar-picker-toggle {
   right: auto;
   left: 0.5rem;
 }
 
-[dir='rtl'] .calendar-picker-clear {
+:where(.calendar-picker)[dir='rtl'] .calendar-picker-clear {
   right: auto;
   left: 2rem;
 }
@@ -138,8 +148,8 @@
   border-radius: 8px;
   animation: slideDown 0.2s ease-out;
   z-index: 1000;
-  max-width: 310px;
-  width: 100%;
+  // As wide as the calendar, because the position depends on it
+  width: max-content;
   max-height: calc(100vh - 2rem);
   overflow: visible;
   padding: 0;
@@ -153,23 +163,33 @@
       0 2px 4px rgba(0, 0, 0, 0.06),
       0 0 0 1px rgba(0, 0, 0, 0.05);
     pointer-events: auto; // Re-enable pointer events on the calendar itself
+    // A calendar can be higher than the screen. Scroll it, and keep the header
+    // with the navigation buttons in view.
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-x: hidden;
+    overflow-y: auto;
+    // Tab must not leave a day behind the header
+    scroll-padding-top: 90px;
+    overscroll-behavior: contain;
   }
 
   // Adjust modal width for multiple months
   &:has(.calendar-core-multi-months) {
     // 3 months + gaps + padding, or the screen with 4px on both sides
     max-width: min(calc(var(--calendar-cell-size) * 7 * 3 + 100px), 100vw - 8px);
-    // Not auto, because that depends on the position, which depends on the width
-    width: max-content;
   }
 
-  // Stacked months can be higher than the screen. Scroll them, and keep the
-  // header with the navigation buttons and the footer in view.
+  .calendar-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  // With stacked months, only the months scroll, so the footer stays in view too
   .calendar-core-multi-months {
     display: flex;
     flex-direction: column;
-    max-height: calc(100vh - 2rem);
-    max-height: calc(100dvh - 2rem);
 
     > * {
       flex-shrink: 0;
@@ -177,10 +197,25 @@
 
     > .calendar-months-wrapper {
       flex-shrink: 1;
-      min-height: 0;
+      // Without space for a few weeks, the whole calendar scrolls
+      min-height: calc(var(--calendar-cell-size) * 3);
       overflow-y: auto;
       overscroll-behavior: contain;
     }
+  }
+}
+
+// Leave space for the scrollbar next to the days. :where() keeps this as easy to
+// override as the width of .calendar-core.
+:where(.calendar-picker-modal)
+  .calendar-core:where(:not(.calendar-core-multi-months)) {
+  width: auto;
+
+  > :where(*) {
+    width: calc(var(--calendar-cell-size) * 7);
+    // Fill a calendar with another width
+    min-width: 100%;
+    max-width: 100%;
   }
 }
 

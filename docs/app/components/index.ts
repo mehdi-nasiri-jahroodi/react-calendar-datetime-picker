@@ -1,6 +1,7 @@
 export { CodeBlock } from './CodeBlock'
 export { InfoBox } from './InfoBox'
 export { SectionHeader } from './SectionHeader'
+export { HeadingLink } from './HeadingLink'
 export { Breadcrumb } from './Breadcrumb'
 export { TypeDefinition } from './TypeDefinition'
 export { NextSteps } from './NextSteps'

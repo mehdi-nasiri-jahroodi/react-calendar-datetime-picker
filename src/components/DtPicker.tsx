@@ -18,6 +18,7 @@ import {
   useCalendarErrorHandling,
   useStableInitValue
 } from '../hooks'
+import { INTERACTIVE_ELEMENTS } from '../hooks/useClickOutside'
 import { normalizeCalendarSystem } from '../utils/date-conversion'
 import { detectTimeFormatFromDateFormat } from '../utils/formatting'
 
@@ -95,7 +96,7 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     initValue: initValueInput,
     onChange,
     type = 'single',
-    withTime = false,
+    withTime: withTimeProp = false,
     timePicker,
     showTimeInput = false,
     calendarSystem = 'gregorian',
@@ -112,7 +113,7 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     triggerElement,
     triggerClass,
     calenderModalClass,
-    autoClose = !withTime,
+    autoClose = !withTimeProp,
     inputId,
     dateFormat,
     numberOfMonths = 1,
@@ -130,6 +131,9 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     onGoToToday,
     onError
   } = props
+
+  // The time of multiple dates can't be selected
+  const withTime = withTimeProp && type !== 'multi'
 
   const [initValue, markUserSelection] = useStableInitValue(
     initValueInput,
@@ -260,6 +264,21 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
     [actions, modalHandlers]
   )
 
+  // A <label> around the picker sends clicks in the calendar to the input, and
+  // that would close the calendar
+  const handleModalClick = useCallback((e: React.MouseEvent) => {
+    const modal = e.currentTarget
+    const target = e.target as Element
+    if (
+      modal.closest('label') &&
+      // Not in a portal of a custom time picker
+      modal.contains(target) &&
+      !modal.contains(target.closest(INTERACTIVE_ELEMENTS))
+    ) {
+      e.preventDefault()
+    }
+  }, [])
+
   const modalClass = `calendar-picker-modal ${calenderModalClass || ''}`
 
   return (
@@ -300,6 +319,7 @@ const DtPickerInner: React.FC<DtPickerProps> = (props) => {
         <div
           ref={modalRef}
           className={modalClass}
+          onClick={handleModalClick}
           role='dialog'
           aria-modal='true'
           aria-label={

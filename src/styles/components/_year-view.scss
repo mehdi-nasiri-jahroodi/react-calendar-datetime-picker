@@ -77,7 +77,7 @@
 }
 
 // RTL support
-[dir='rtl'] {
+:where(.calendar-core)[dir='rtl'] {
   .calendar-years-grid {
     .calendar-year-item {
       &:nth-child(5n + 1) {

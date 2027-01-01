@@ -5,6 +5,7 @@ import { DtCalendar } from '@/components/DtCalendar'
 import { DtPicker } from '@/components/DtPicker'
 import { getTranslations } from '@/utils/translations'
 import { de, es, fr, ko } from '@/locales'
+import { dayId } from './calendar-helpers'
 
 type PickerProps = ComponentProps<typeof DtPicker>
 
@@ -113,7 +114,7 @@ describe('screen reader labels', () => {
         />
       )
       const selected = document.querySelectorAll('[aria-selected=true]')
-      expect([...selected].map((cell) => cell.id)).toEqual([
+      expect([...selected].map(dayId)).toEqual([
         `day-${day.year}-${day.month}-${day.day}`
       ])
       // The start keeps its own style

@@ -1,5 +1,6 @@
 // CSS Variables for theming
-:root {
+:root,
+:host {
   // Colors - Green theme (matching old styles)
   --calendar-primary: #009a17;
   --calendar-primary-hover: #008213;
@@ -34,7 +35,7 @@
   --calendar-cell-font-size-selected: 18px;
   --calendar-gregorian-day-font-size: 9px;
   --calendar-month-view-font-size: 14px;
-  --calendar-month-view-font-size-selected: 22px;
+  --calendar-month-view-font-size-selected: 14px;
   --calendar-year-view-font-size: 14px;
   --calendar-year-view-font-size-selected: 22px;
   --calendar-footer-btn-font-size: 16px;
@@ -101,7 +102,7 @@
   --calendar-cell-font-size-selected: 18px;
   --calendar-gregorian-day-font-size: 9px;
   --calendar-month-view-font-size: 14px;
-  --calendar-month-view-font-size-selected: 22px;
+  --calendar-month-view-font-size-selected: 14px;
   --calendar-year-view-font-size: 14px;
   --calendar-year-view-font-size-selected: 22px;
   --calendar-footer-btn-font-size: 16px;
@@ -111,9 +112,3 @@
   --calendar-border: #374151;
   --calendar-border-focus: #16a34a;
 }
-
-// RTL support
-[dir='rtl'] {
-  // RTL-specific overrides can go here
-}
-

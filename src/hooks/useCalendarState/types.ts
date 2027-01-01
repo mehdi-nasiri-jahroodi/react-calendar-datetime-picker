@@ -55,6 +55,7 @@ export type CalendarAction =
   | { type: 'SELECT_MONTH'; payload: number }
   | { type: 'SELECT_YEAR'; payload: number }
   | { type: 'SYNC_INIT_VALUE'; payload: Day | Range | Multi | Week | null }
+  | { type: 'ADD_MISSING_TIMES' }
   | { type: 'GO_TO_TODAY' }
   | { type: 'RESET_VIEW' }
 
@@ -67,6 +68,8 @@ export interface ReducerContext {
   withTime: boolean
   numberOfMonths: number
   weekStart?: number
+  minDate?: Day
+  maxDate?: Day
 }
 
 /**

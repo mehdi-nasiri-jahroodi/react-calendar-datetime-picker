@@ -187,14 +187,20 @@
   }
 
   &.calendar-day-weekend {
-    color: var(--calendar-weekends);
-    
-    // When weekend is selected or in range, use white text for better readability
-    &.calendar-day-selected,
-    &.calendar-day-in-range,
-    &.calendar-day-range-start,
-    &.calendar-day-range-end {
-      color: white;
+    // Disabled days keep their own color
+    &:where(:not(.calendar-day-disabled)) {
+      color: var(--calendar-weekends);
+    }
+
+    // When weekend is selected or in range, use white text for better readability.
+    // Selected days of another month have a light background and keep their color.
+    &:where(:not(.calendar-day-other-month)) {
+      &.calendar-day-selected,
+      &.calendar-day-in-range,
+      &.calendar-day-range-start,
+      &.calendar-day-range-end {
+        color: white;
+      }
     }
   }
 
@@ -251,7 +257,7 @@
 }
 
 // RTL support
-[dir='rtl'] {
+:where(.calendar-core)[dir='rtl'] {
   .calendar-day {
     &.calendar-day-range-start {
       border-top-left-radius: 0 !important;
@@ -333,7 +339,7 @@
   padding: var(--calendar-spacing-md, 16px) 0 var(--calendar-spacing-sm, 8px);
   font-size: 16px;
   font-weight: 600;
-  color: var(--calendar-text-primary);
+  color: var(--calendar-text);
   border-bottom: 1px solid var(--calendar-border);
   margin-bottom: var(--calendar-spacing-xs, 4px);
 }

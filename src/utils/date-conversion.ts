@@ -209,12 +209,15 @@ function dayToLocalDate(day: Day, calendarSystem: CalendarLocale): Date {
  * @param value - Normalized value (Day | Range | Multi | null)
  * @param type - Calendar selection type
  * @param calendarSystem - Calendar system of the input value
+ * @param withTime - Whether the user picks a time. Without it, a range or week
+ * includes its whole last day, so it ends at 23:59.
  * @returns JavaScript Date equivalent (always Gregorian)
  */
 export function convertToJsDate(
   value: Day | Range | Multi | null,
   type: 'single' | 'range' | 'multi' | 'week',
-  calendarSystem: CalendarLocale
+  calendarSystem: CalendarLocale,
+  withTime = false
 ): Date | RangeDate | Date[] | null {
   if (value === null) {
     return null
@@ -226,10 +229,11 @@ export function convertToJsDate(
   }
 
   if ((type === 'range' || type === 'week') && 'from' in value) {
-    const range = value as Range
+    const { from, to } = value as Range
+    const end = to && !withTime ? { ...to, hour: 23, minute: 59 } : to
     return {
-      from: dayToLocalDate(range.from, calendarSystem),
-      to: range.to ? dayToLocalDate(range.to, calendarSystem) : null
+      from: dayToLocalDate(from, calendarSystem),
+      to: end ? dayToLocalDate(end, calendarSystem) : null
     }
   }
 

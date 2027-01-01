@@ -4,6 +4,7 @@
  */
 
 import { useEffect, RefObject } from 'react'
+import { focusInCalendar, getActiveElement } from '../utils/focus'
 
 export interface UseFocusTrapOptions {
   /** Container ref to trap focus within */
@@ -50,7 +51,7 @@ export const useFocusTrap = (options: UseFocusTrapOptions) => {
     if (!enabled || !containerRef.current) return
 
     const container = containerRef.current
-    const previouslyFocusedElement = document.activeElement as HTMLElement
+    const previouslyFocusedElement = getActiveElement() as HTMLElement | null
 
     // Auto-focus first focusable element
     let focusTimeoutId: ReturnType<typeof setTimeout> | undefined
@@ -60,7 +61,7 @@ export const useFocusTrap = (options: UseFocusTrapOptions) => {
         // Small delay to ensure DOM is ready
         focusTimeoutId = setTimeout(() => {
           // The content can already have focused something better
-          if (container.contains(document.activeElement)) return
+          if (container.contains(getActiveElement())) return
           focusableElements[0].focus({ preventScroll: true })
         }, 10)
       }
@@ -80,7 +81,7 @@ export const useFocusTrap = (options: UseFocusTrapOptions) => {
 
       // The active element can be a clicked day that Tab doesn't reach, so
       // compare positions instead of elements
-      const active = document.activeElement
+      const active = getActiveElement()
       // The focus falls back to the body when the focused element disappears
       const isLost = !active || active === document.body
       if (!isLost && !container.contains(active)) return
@@ -101,14 +102,14 @@ export const useFocusTrap = (options: UseFocusTrapOptions) => {
       if (event.shiftKey) {
         if (isAtStart) {
           event.preventDefault()
-          lastElement.focus({ preventScroll: true })
+          focusInCalendar(lastElement)
         }
       }
       // Tab
       else {
         if (isAtEnd) {
           event.preventDefault()
-          firstElement.focus({ preventScroll: true })
+          focusInCalendar(firstElement)
         }
       }
     }

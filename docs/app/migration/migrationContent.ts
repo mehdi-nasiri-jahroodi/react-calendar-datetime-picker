@@ -21,7 +21,7 @@ export const migrationContent = {
     title: "What's new in version 3",
     items: [
       {
-        text: 'Select the time with scrolling wheels: `timePicker={WheelTimePicker}`. You can also use your own time picker.',
+        text: 'Select the time with scrolling wheels: `timePicker={WheelTimePicker}`.',
         href: '/api-reference#timePicker'
       },
       {
@@ -71,11 +71,12 @@ export const migrationContent = {
         changes: [
           'The JavaScript dates in `onChange` are in local time. If you read them with `toISOString()` or `getUTCDate()`, use the `Day` object or `getDate()` instead.',
           'Date strings without a time, such as `"2026-12-15"`, are read as local days, in `initValue` and in `constraints`. Before, they could be the previous day west of UTC.',
-          'Strings in `initValue` are also read with your `dateFormat`. With `DD/MM/YYYY`, `"05/12/2026"` is December 5, not May 12. Strings without a clear order are not guessed, but reported by `onError`.',
+          'Strings in `initValue` and `constraints` are also read with your `dateFormat`. With `DD/MM/YYYY`, `"05/12/2026"` is December 5, not May 12. Strings without a clear order are not guessed, but reported by `onError`.',
           'With the Jalali calendar, strings with a Jalali year such as `"1403/01/15"` are read as Jalali dates. Strings with a Gregorian year are converted.',
           'Dates that do not exist, such as `"2024/02/31"`, are reported by `onError`. Before, this was March 2.',
           'An `initValue` outside your `constraints` is reported by `onError`.',
           'In the JavaScript dates of a range or week, `from` is always a `Date` and never `null`. The type is exported as `RangeDate`, and the dates can be used as `initValue`. If your state starts as `{ from: null, to: null }`, use `null` instead.',
+          '`addDays`, `addMonths`, `addYears` and the `subtract` functions no longer add 00:00 to a day without a time. A day with a time keeps it.',
           '`getDifferenceInYears` counts only full years, also when the first date is the earlier one. For example, from one day to the next it gives `0` instead of `-1`.',
           'Jalali dates outside the years 1179 to 1633 (about 1800 to 2255) can differ by one day from before.'
         ]
@@ -87,7 +88,8 @@ export const migrationContent = {
           '`autoClose` is off by default when you use `withTime`. Changing the time never closes the picker.',
           'Picking another day keeps the selected time. Before, the time changed to the current time.',
           'A week that contains a disabled day cannot be selected. Preset ranges that start or end on a disabled day cannot be selected either.',
-          'With `withTime`, the preset range "Yesterday" ends at 23:59, not at 00:00. "This month" ends at your `maxDate` when that is earlier.',
+          'With `withTime`, a picked day starts at 00:00 and the end of a range is 23:59, until the user selects a time. Before, both got the current time.',
+          'With `withTime`, preset ranges start at 00:00 and end at 23:59, unless a custom preset has its own times. "This month" ends at your `maxDate` when that is earlier.',
           'With `type="week"`, `onDateSelect` gives the clicked day, not the first day of the week. For the first day, use `from` in `onChange`.',
           '`onCalenderChange` of `DtCalendar` also runs without an `initValue`.',
           '`onMonthNavigate` runs once for every month that the arrow keys skip, and not at all when there is no other day to go to.',

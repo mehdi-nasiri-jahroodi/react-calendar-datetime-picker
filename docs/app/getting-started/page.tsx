@@ -1,5 +1,6 @@
 'use client'
 
+import { HeadingLink } from '../components/HeadingLink'
 import { LiveDemo } from '../components/LiveDemo'
 import { useState } from 'react'
 import { DtPicker } from 'react-calendar-datetime-picker'
@@ -23,11 +24,17 @@ export default function GettingStarted() {
         <h1>{title}</h1>
         <p>{intro}</p>
 
-        <h2>{install.title}</h2>
+        <h2 id='install'>
+          {install.title}
+          <HeadingLink id='install' />
+        </h2>
         <p>{install.text}</p>
         <CodeBlock language='bash' code={install.code} className='mb-4' />
 
-        <h2>{firstPicker.title}</h2>
+        <h2 id='add-the-picker'>
+          {firstPicker.title}
+          <HeadingLink id='add-the-picker' />
+        </h2>
         <p>{renderText(firstPicker.text)}</p>
         <CodeBlock code={firstPicker.code} className='mb-4' />
         <h3>{firstPicker.resultTitle}</h3>
@@ -50,7 +57,10 @@ export default function GettingStarted() {
       <div className='prose prose-lg max-w-none'>
         <p>{renderText(firstPicker.calendarOnly)}</p>
 
-        <h2>{options.title}</h2>
+        <h2 id='options'>
+          {options.title}
+          <HeadingLink id='options' />
+        </h2>
         <table>
           <thead>
             <tr>
@@ -70,7 +80,10 @@ export default function GettingStarted() {
           </tbody>
         </table>
 
-        <h2 id='language-and-calendar'>{languageAndCalendar.title}</h2>
+        <h2 id='language-and-calendar'>
+          {languageAndCalendar.title}
+          <HeadingLink id='language-and-calendar' />
+        </h2>
         <p>{renderText(languageAndCalendar.text)}</p>
 
         <FeatureList

@@ -2,11 +2,12 @@
 
 import Link from 'next/link'
 import '../../../src/styles/index.scss'
+import { HeadingLink } from '../components/HeadingLink'
 import { examples } from '../examples/examplesConfig'
 import { ExampleRenderer } from '../components/ExampleRenderer'
 import { TranslationCustomizationContent } from './TranslationCustomizationContent'
 import { CodeBlock } from '../components'
-import { calendarAndLanguage } from './internationalizationContent'
+import { calendarAndLanguage, languages } from './internationalizationContent'
 import { ScrollToExample } from '../components/ScrollToExample'
 
 // Helper function to convert string to kebab case for IDs
@@ -36,7 +37,10 @@ export default function Internationalization() {
       </div>
 
       <div className='prose prose-lg max-w-none mb-12'>
-        <h2 id='calendar-and-language'>Calendar and language</h2>
+        <h2 id='calendar-and-language'>
+          Calendar and language
+          <HeadingLink id='calendar-and-language' />
+        </h2>
         <p>
           <code>calendarSystem</code> sets the calendar and <code>locale</code>{' '}
           sets the language. A Jalali calendar is in Persian by default.
@@ -69,6 +73,7 @@ export default function Internationalization() {
             className='text-2xl font-semibold text-gray-900 dark:text-white mb-4'
           >
             Locales
+            <HeadingLink id='locales' />
           </h2>
           <p className='text-gray-700 dark:text-gray-300 mb-4'>
             A locale determines the language and regional settings for the
@@ -128,67 +133,31 @@ import { de } from 'react-calendar-datetime-picker/locales'
             </li>
           </ul>
 
-          <div className='grid grid-cols-1 md:grid-cols-2 gap-4 mb-6'>
-            <div className='bg-bg-tertiary rounded-lg p-4'>
-              <h4 className='font-semibold text-gray-900 dark:text-white mb-2'>
-                English (en) - Default
-              </h4>
-              <ul className='text-sm text-gray-700 dark:text-gray-300 space-y-1'>
-                <li>• Latin numbers</li>
-                <li>• Left-to-right (LTR)</li>
-                <li>• English month/weekday names</li>
-              </ul>
-            </div>
-            <div className='bg-bg-tertiary rounded-lg p-4'>
-              <h4 className='font-semibold text-gray-900 dark:text-white mb-2'>
-                Persian/Farsi (fa)
-              </h4>
-              <ul className='text-sm text-gray-700 dark:text-gray-300 space-y-1'>
-                <li>• Persian numbers</li>
-                <li>• Right-to-left (RTL)</li>
-                <li>• Persian month/weekday names</li>
-              </ul>
-            </div>
-            <div className='bg-bg-tertiary rounded-lg p-4'>
-              <h4 className='font-semibold text-gray-900 dark:text-white mb-2'>
-                German (de)
-              </h4>
-              <ul className='text-sm text-gray-700 dark:text-gray-300 space-y-1'>
-                <li>• Latin numbers</li>
-                <li>• Left-to-right (LTR)</li>
-                <li>• German month/weekday names</li>
-              </ul>
-            </div>
-            <div className='bg-bg-tertiary rounded-lg p-4'>
-              <h4 className='font-semibold text-gray-900 dark:text-white mb-2'>
-                Spanish (es)
-              </h4>
-              <ul className='text-sm text-gray-700 dark:text-gray-300 space-y-1'>
-                <li>• Latin numbers</li>
-                <li>• Left-to-right (LTR)</li>
-                <li>• Spanish month/weekday names</li>
-              </ul>
-            </div>
-            <div className='bg-bg-tertiary rounded-lg p-4'>
-              <h4 className='font-semibold text-gray-900 dark:text-white mb-2'>
-                French (fr)
-              </h4>
-              <ul className='text-sm text-gray-700 dark:text-gray-300 space-y-1'>
-                <li>• Latin numbers</li>
-                <li>• Left-to-right (LTR)</li>
-                <li>• French month/weekday names</li>
-              </ul>
-            </div>
-            <div className='bg-bg-tertiary rounded-lg p-4'>
-              <h4 className='font-semibold text-gray-900 dark:text-white mb-2'>
-                Korean (ko)
-              </h4>
-              <ul className='text-sm text-gray-700 dark:text-gray-300 space-y-1'>
-                <li>• Latin numbers</li>
-                <li>• Left-to-right (LTR)</li>
-                <li>• Korean month/weekday names</li>
-              </ul>
-            </div>
+          <div className='overflow-x-auto'>
+            <table className='min-w-full text-sm text-left text-gray-700 dark:text-gray-300'>
+              <thead className='border-b border-border text-gray-900 dark:text-white'>
+                <tr>
+                  <th className='py-2 pr-6'>Language</th>
+                  <th className='py-2 pr-6'>locale</th>
+                  <th className='py-2 pr-6'>Direction</th>
+                  <th className='py-2 pr-6'>Numerals</th>
+                  <th className='py-2'>Import needed</th>
+                </tr>
+              </thead>
+              <tbody className='divide-y divide-border'>
+                {languages.map((language) => (
+                  <tr key={language.name}>
+                    <td className='py-2 pr-6'>{language.name}</td>
+                    <td className='py-2 pr-6'>
+                      <code>{language.locale}</code>
+                    </td>
+                    <td className='py-2 pr-6'>{language.direction}</td>
+                    <td className='py-2 pr-6'>{language.numerals}</td>
+                    <td className='py-2'>{language.imported ? 'Yes' : 'No'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -197,7 +166,8 @@ import { de } from 'react-calendar-datetime-picker/locales'
         {internationalizationGroups.map(([groupName, groupExamples]) => (
           <div key={groupName} id={toKebabCase(groupName)}>
             <h2 className='text-3xl font-bold text-gray-900 dark:text-white mb-8 pb-4 border-b border-border'>
-              {groupName === 'Locale' ? 'Locales' : groupName}
+              {groupName === 'Locale' ? 'Language Examples' : groupName}
+              <HeadingLink id={toKebabCase(groupName)} />
             </h2>
             {groupName === 'Translation Customization' && (
               <TranslationCustomizationContent />
