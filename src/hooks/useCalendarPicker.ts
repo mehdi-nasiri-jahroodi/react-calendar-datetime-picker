@@ -131,6 +131,7 @@ export function useCalendarPicker(
   // Use calendar state hook
   const { state, actions } = useCalendarState({
     initValue: validatedInitValue,
+    initValueProp: initValue,
     calendarSystem: calendarSystem,
     type,
     onChange,

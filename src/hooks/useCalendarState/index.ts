@@ -13,6 +13,7 @@ import type {
   Day,
   Range,
   Multi,
+  InitValueInput,
   CalendarLocale,
   CalendarType,
   CalendarTranslations,
@@ -21,7 +22,8 @@ import type {
 } from '../../types'
 import {
   extractMonthFromValue,
-  areNormalizedValuesEqual
+  areNormalizedValuesEqual,
+  areValuesEqual
 } from '../../utils/normalize'
 import { convertToJsDate } from '../../utils/date-conversion'
 import { formatValueToString } from '../../utils/formatting'
@@ -36,6 +38,8 @@ import { getStartDay } from './helpers/resolveDisplayMonth'
 export interface UseCalendarStateOptions {
   /** Initial value - should be normalized (Day | Range | Multi | null) */
   initValue?: Day | Range | Multi | null
+  /** The initValue of the app, to tell if the app changed it */
+  initValueProp?: InitValueInput
   /** Month in the server HTML while hydrating, such as "2026-12" */
   serverMonth?: string | null
   /** Calendar system */
@@ -92,6 +96,7 @@ function getInitialMonth(
 export function useCalendarState(options: UseCalendarStateOptions) {
   const {
     initValue,
+    initValueProp,
     serverMonth,
     calendarSystem,
     type,
@@ -216,7 +221,7 @@ export function useCalendarState(options: UseCalendarStateOptions) {
   }, [calendarSystem, minDate, maxDate, dispatch])
 
   // Track previous initValue to detect changes
-  const prevInitValueRef = useRef(initValue)
+  const prevRef = useRef({ initValue, initValueProp, withTime })
 
   // Sync initValue when it changes externally
   // Use deep content comparison instead of reference comparison to prevent
@@ -224,11 +229,26 @@ export function useCalendarState(options: UseCalendarStateOptions) {
   // This fixes a race condition in test environments where object references change
   // even when the content (year, month, day, etc.) remains the same
   useEffect(() => {
-    if (!areNormalizedValuesEqual(initValue, prevInitValueRef.current)) {
+    const prev = prevRef.current
+    prevRef.current = { initValue, initValueProp, withTime }
+
+    // withTime adds times to initValue, and that is not a new value of the app.
+    // Don't replace what the user selected with it.
+    const isOnlyTimeAdded =
+      withTime !== prev.withTime &&
+      initValueProp === prev.initValueProp &&
+      areValuesEqual(initValue, prev.initValue, true) &&
+      !areNormalizedValuesEqual(stateRef.current.selectedValue, prev.initValue)
+
+    if (
+      !isOnlyTimeAdded &&
+      !areNormalizedValuesEqual(initValue, prev.initValue)
+    ) {
       dispatch({ type: 'SYNC_INIT_VALUE', payload: initValue || null })
-      prevInitValueRef.current = initValue
+    } else if (withTime && !prev.withTime) {
+      dispatch({ type: 'ADD_MISSING_TIMES' })
     }
-  }, [initValue, dispatch])
+  }, [initValue, initValueProp, withTime, dispatch])
 
   // Create action creators. They only call dispatch in event handlers and
   // effects, so it doesn't read the refs during render

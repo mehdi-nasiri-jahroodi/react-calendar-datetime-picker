@@ -205,6 +205,7 @@ const DtCalendarInner: React.FC<DtCalendarProps> = (props) => {
   // Use calendar state hook
   const { state, actions } = useCalendarState({
     initValue: validatedInitValue,
+    initValueProp: initValue,
     serverMonth,
     calendarSystem: normalizedCalendarSystem,
     type,

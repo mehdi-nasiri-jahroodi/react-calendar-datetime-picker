@@ -17,6 +17,7 @@ Older versions are on the [releases page](https://github.com/mehdi-nasiri-jahroo
 - **`dateFormat` without the time:** the text around the time is removed too. `DD/MM/YYYY, HH:mm` showed `09/05/2026,` and `YYYY-MM-DDTHH:mm` showed `2026-05-09T`
 - **Dark picker with several months:** the names of the months are light, and not dark on dark
 - **Picker in a `<label>`:** a click on the name of a weekday, an empty space or a time wheel no longer closes the calendar
+- **Label of a picker:** a second click on the label closes the calendar. It closed and opened again
 - **Clear button:** it no longer covers the text. Text that is too long ends with `…`
 - **Weeks:** an `initValue` of more than 7 days is not used and is reported by `onError`. Fewer than 7 days become the full week, so a part of a week that `minDate` or `maxDate` cuts off is reported too
 - **Weeks with a time:** a week ends at 23:59, so its last day is included. It ended at 00:00
@@ -25,6 +26,7 @@ Older versions are on the [releases page](https://github.com/mehdi-nasiri-jahroo
 - **Disabled weekend days:** with `showWeekend`, they have the color of other disabled days
 - **Months:** the calendar no longer jumps to another month when your app changes the value in `onChange`, such as sorting the dates or rounding the minutes
 - **Time of a picked day:** with `withTime`, a day starts at 00:00 and the end of a range is 23:59 until the user selects a time. Both got the current time. A time that is already selected is kept
+- **Changing `withTime`:** the date that the user selected stays. It no longer changes back to `initValue`. A selected range or week without times ends at 23:59
 - **`initValue` without a time:** with `withTime`, a `Day` without `hour` and `minute` shows 00:00 in the input too, like the calendar. The end of a range or week is 23:59, also for date strings such as `"2026-05-08"`, and `onChange` reports it once
 - **Ranges picked backwards:** the selected start time stays at the start. It moved to the end
 - **Font:** the days, the buttons and the input have the font of the calendar or your page, and not the font of the browser

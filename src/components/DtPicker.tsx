@@ -18,12 +18,9 @@ import {
   useCalendarErrorHandling,
   useStableInitValue
 } from '../hooks'
+import { INTERACTIVE_ELEMENTS } from '../hooks/useClickOutside'
 import { normalizeCalendarSystem } from '../utils/date-conversion'
 import { detectTimeFormatFromDateFormat } from '../utils/formatting'
-
-// Elements that need their click, also inside a label
-const INTERACTIVE_ELEMENTS =
-  'a, button, input, label, select, summary, textarea, [contenteditable]'
 
 interface DtPickerPropsBase extends SharedCalendarProps {
   /**
