@@ -2,8 +2,8 @@
  * Time manipulation helpers
  */
 
-import type { Day, CalendarLocale } from '../../../types'
-import { isSameDay } from '../../../utils/date-comparison'
+import type { Day, CalendarLocale } from '../types'
+import { isSameDay } from './date-comparison'
 
 /** Hour and minute of a day */
 export type TimeOfDay = Pick<Day, 'hour' | 'minute'>

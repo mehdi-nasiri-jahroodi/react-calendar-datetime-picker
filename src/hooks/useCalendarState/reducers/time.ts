@@ -12,7 +12,7 @@ import type {
 } from '../types'
 import type { Day, Range, Week } from '../../../types'
 import { isSameDay } from '../../../utils/date-comparison'
-import { addFullDayTimes, limitEndTime, resolveTime } from '../helpers/time'
+import { addFullDayTimes, limitEndTime, resolveTime } from '../../../utils/time'
 
 export function timeReducer(
   state: CalendarState,

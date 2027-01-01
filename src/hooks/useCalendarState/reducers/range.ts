@@ -16,7 +16,7 @@ import {
   getTime,
   limitEndTime,
   resolveTime
-} from '../helpers/time'
+} from '../../../utils/time'
 import { resolveDisplayMonth } from '../helpers/resolveDisplayMonth'
 import { isBefore } from '../../../utils/date-comparison'
 

@@ -12,7 +12,7 @@ import type {
 import type { Week } from '../../../types'
 import { getWeekBounds } from '../../../utils/calendar-grid'
 import { endOfDay, startOfDay } from '../../../utils/date-comparison'
-import { getTime } from '../helpers/time'
+import { getTime } from '../../../utils/time'
 import { resolveDisplayMonth } from '../helpers/resolveDisplayMonth'
 
 export function weekReducer(

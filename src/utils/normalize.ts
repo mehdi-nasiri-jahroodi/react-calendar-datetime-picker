@@ -32,12 +32,7 @@ import {
   startOfDay
 } from './date-comparison'
 import { compareDays, isValidDay } from './validation'
-import {
-  END_TIME,
-  getTime,
-  resolveTime,
-  START_TIME
-} from '../hooks/useCalendarState/helpers/time'
+import { END_TIME, getTime, resolveTime, START_TIME } from './time'
 
 /**
  * Check if we're in development mode
