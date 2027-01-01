@@ -328,6 +328,27 @@ test.describe('the calendar takes no focus', () => {
     expect.soft(await getFocus(page), 'Enter').toBe('other')
   })
 
+  test('when onMonthNavigate moved it', async ({ page }) => {
+    for (const [numberOfMonths, from, key] of [
+      [1, '2026-12-15', 'Control+ArrowRight'],
+      [1, '2026-12-15', 'PageDown'],
+      [1, '2026-12-31', 'ArrowRight'],
+      // 2 January stays visible
+      [2, '2027-1-2', 'Control+ArrowRight'],
+      [2, '2026-12-15', 'Control+ArrowRight']
+    ] as const) {
+      await openFocusApp(page, {
+        ...single('2026-12-9', { numberOfMonths }),
+        onMonthNavigateFocusesInput: true
+      })
+      await clickDay(page, from)
+      await press(page, key)
+      const name = `${numberOfMonths} months, ${key} on ${from}`
+      expect.soft(await getMonth(page), name).toBe('2027-1')
+      expect.soft(await getFocus(page), name).toBe('other')
+    }
+  })
+
   test('from a header button that is clicked right after a key', async ({
     page
   }) => {
@@ -361,6 +382,24 @@ test.describe('the calendar takes no focus', () => {
       }
     }
   })
+})
+
+test('the keyboard starts on a date that the app sets', async ({ page }) => {
+  for (const [date, nextDate] of [
+    ['2026-12-20', '2026-12-21'],
+    ['2027-3-20', '2027-3-21']
+  ]) {
+    await openFocusApp(page, single('2026-12-9'))
+    await page.evaluate(
+      (value) => window.focusTest.setValue(value),
+      toDay(date)
+    )
+    await settle(page)
+    expect.soft(await getTabStop(page)).toBe(date)
+    await dayCell(page, date).focus()
+    await press(page, 'ArrowRight')
+    expect.soft(await getFocus(page)).toBe(nextDate)
+  }
 })
 
 test.describe('DtPicker', () => {

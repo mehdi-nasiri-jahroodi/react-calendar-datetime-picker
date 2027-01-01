@@ -14,7 +14,7 @@ export default function FocusApp({ search }: { search: string }) {
     () => JSON.parse(new URLSearchParams(search).get('focus') ?? '{}'),
     [search]
   )
-  const { props, picker, onChangeFocusesInput } = options
+  const { props, picker } = options
   const [value, setValue] = useState(
     (props?.initValue as Value | undefined) ?? null
   )
@@ -48,7 +48,10 @@ export default function FocusApp({ search }: { search: string }) {
     initValue: value,
     onChange: (newValue: Value) => {
       setValue(newValue)
-      if (onChangeFocusesInput) otherInput.current?.focus()
+      if (options.onChangeFocusesInput) otherInput.current?.focus()
+    },
+    onMonthNavigate: () => {
+      if (options.onMonthNavigateFocusesInput) otherInput.current?.focus()
     },
     onDateSelect: ({ year, month, day }: Day) => {
       window.focusTest.selected = `${year}-${month}-${day}`

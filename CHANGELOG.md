@@ -44,6 +44,14 @@ Older versions are on the [releases page](https://github.com/mehdi-nasiri-jahroo
 - **Days with only an `hour`:** `hour: 14` without a minute is 14:00. It became 00:00. An `hour` of `null` is a day without a time, and no longer crashes the picker
 - **Multiple dates:** `withTime` has no effect with `type="multi"`. Some dates in the text had a time and others did not
 - **The `Week` type:** `onChange` of `type="week"` gives a `Week`, so it can be used for the state. `Range` still works
+- **Keyboard focus after a month change** (#59, thanks to @DBrotkatze):
+  - `Ctrl` and an arrow key keep the focus on a day after picking a day of another month. The focus was lost
+  - The calendar no longer takes the focus from another field after `Ctrl` and an arrow key
+  - Picking a day of another month keeps the focus when your app renders very often
+  - After clicking a day of another month, `Home`, `End`, `PageUp` and `PageDown` focus the day that Enter selects. Sometimes another day had the focus
+  - When your app sets a date in another month, the keyboard starts on that date. It started on another day of that month
+  - When your app moves the focus in `onMonthNavigate`, it stays there. The calendar took it back
+  - With `ReactDOM.render` of React 18, the arrow keys and `T` go to the right day of another month
 
 ## 3.0.0-beta.1
 

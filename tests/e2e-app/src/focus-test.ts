@@ -8,6 +8,8 @@ export interface FocusOptions {
   picker?: 'input' | 'trigger'
   /** The app moves the focus to the other input in onChange */
   onChangeFocusesInput?: boolean
+  /** The app moves the focus to the other input in onMonthNavigate */
+  onMonthNavigateFocusesInput?: boolean
 }
 
 export type Value = Day | Range | Multi | null

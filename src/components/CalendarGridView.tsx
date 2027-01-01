@@ -3,7 +3,7 @@
  * Displays the calendar grid with days
  */
 
-import React, { useId, useRef, useMemo } from 'react'
+import React, { useId, useRef, useMemo, useState } from 'react'
 import type {
   Day,
   Range,
@@ -48,7 +48,6 @@ import {
   getRotatedWeekdayNames,
   getWeekendConfig
 } from '../utils/weekday-utils'
-import { getActiveElement } from '../utils/focus'
 import { CalendarHeader } from './CalendarHeader'
 import { TimeSelector } from './TimeSelector'
 import {
@@ -260,10 +259,11 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     setFocusedDate,
     syncFocusedDate,
     requestFocus,
-    getCellRef,
-    focusDate
+    cancelFocus,
+    getCellRef
   } = useFocusManagement({
     initialDate: displayMonth,
+    containerRef: gridRef,
     selectedDate: getSelectedDate(),
     // The selected date of a week depends on the displayed month, its start doesn't
     selectionStart:
@@ -278,49 +278,26 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
   })
 
   // Clicking a day of another month doesn't always display that month
-  const clickedRef = useRef<{ day: Day; displayMonth: Day } | null>(null)
+  const [clicked, setClicked] = useState<{
+    day: Day
+    displayMonth: Day
+  } | null>(null)
+  const isClickedHere =
+    clicked?.day === focusedDate &&
+    isSameMonth(clicked.displayMonth, displayMonth)
 
-  // Sync focused date when displayMonth changes (e.g., after month navigation)
-  React.useEffect(() => {
-    const clicked = clickedRef.current
-    if (
-      clicked?.day === focusedDate &&
-      isSameMonth(clicked.displayMonth, displayMonth)
-    ) {
-      return
-    }
-    // If focused date is not in a displayed month, adjust it
-    if (!isMonthVisible(focusedDate)) {
-      syncFocusedDate(
-        getFocusableDay(
-          { ...displayMonth, day: focusedDate.day },
-          calendarSystem,
-          isDaySelectable
-        )
+  // Keep the focused date in a displayed month. Change it while rendering, and
+  // not in an effect: the page never shows a month with the old date then, and
+  // the order of effects doesn't matter.
+  if (!isMonthVisible(focusedDate) && !isClickedHere) {
+    syncFocusedDate(
+      getFocusableDay(
+        { ...displayMonth, day: focusedDate.day },
+        calendarSystem,
+        isDaySelectable
       )
-    }
-  }, [
-    displayMonth,
-    focusedDate,
-    isMonthVisible,
-    isDaySelectable,
-    calendarSystem,
-    syncFocusedDate
-  ]) // Only when month/year changes
-
-  // Picking a day of another month can display that month, which removes the
-  // focused button. Only the render right after picking counts, and the focus
-  // stays where it is when it already moved somewhere else.
-  const pickedInMonthRef = useRef<Day | null>(null)
-  React.useEffect(() => {
-    const pickedInMonth = pickedInMonthRef.current
-    pickedInMonthRef.current = null
-    if (!pickedInMonth || isSameMonth(pickedInMonth, displayMonth)) return
-
-    const active = getActiveElement()
-    const isFocusLost = !active || active === document.body
-    if (isFocusLost && isMonthVisible(focusedDate)) focusDate(focusedDate)
-  })
+    )
+  }
 
   // Wrapper for onGoToToday that also updates focused date
   const handleGoToToday = React.useCallback(() => {
@@ -336,19 +313,12 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
   // focused days and week bounds, so the selected time can be kept.
   const selectDay = React.useCallback(
     ({ year, month, day }: Day) => {
-      pickedInMonthRef.current = displayMonth
       onDateSelect({ year, month, day })
+      // Picking a day of another month can display that month, which removes the
+      // focused button
+      requestFocus({ unlessMonth: displayMonth })
     },
-    [onDateSelect, displayMonth]
-  )
-
-  // Changing the month replaces the focused day, so focus the new one
-  const navigateMonthByKeyboard = React.useCallback(
-    (direction: 'prev' | 'next') => {
-      requestFocus()
-      onMonthNavigate(direction)
-    },
-    [requestFocus, onMonthNavigate]
+    [onDateSelect, displayMonth, requestFocus]
   )
 
   // Keyboard navigation
@@ -362,7 +332,9 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     onFocusedDateChange: setFocusedDate,
     onDateSelect: selectDay,
     onGoToToday: handleGoToToday,
-    onMonthNavigate: navigateMonthByKeyboard,
+    onMonthNavigate,
+    // Changing the month replaces the focused day, so focus the new one
+    onMonthNavigated: requestFocus,
     getMonthOffset,
     isDateSelectable: isDaySelectable
   })
@@ -373,10 +345,9 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
     monthsToDisplay.findIndex((month) => isSameMonth(month, focusedDate))
   )
 
-  // The mouse keeps the focus on the button, also when an earlier key press
-  // still waits for a day to focus
+  // The mouse keeps the focus on the button, also right after a key press
   const navigateMonthByMouse = (direction: 'prev' | 'next') => {
-    requestFocus(false)
+    cancelFocus()
     onMonthNavigate(direction)
   }
 
@@ -552,7 +523,7 @@ const CalendarGridViewInner: React.FC<CalendarGridViewProps> = (props) => {
                     const handleClick = () => {
                       if (isSelectable) {
                         // The keyboard continues from the clicked day
-                        clickedRef.current = { day, displayMonth }
+                        setClicked({ day, displayMonth })
                         syncFocusedDate(day)
                         // For a week, the state selects all days of its week
                         selectDay(day)
