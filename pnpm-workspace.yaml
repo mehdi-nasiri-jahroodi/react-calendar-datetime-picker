@@ -2,4 +2,4 @@ packages:
   - '.'
   - 'docs'
   - 'examples'
-
+  - 'tests/react18'

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { act, fireEvent, render } from '@testing-library/react'
-import { useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { DtCalendar, DtPicker } from '../../../src'
 
 // December 2026 also shows 29 and 30 November, and 1 and 2 January
@@ -78,6 +78,29 @@ describe('clicking a day of another month', () => {
     fireEvent.click(document.querySelector('.calendar-picker-input')!)
     await wait()
     await click('2027-1-1')
+    expect(cell('2027-1-1')).toHaveFocus()
+  })
+
+  it('keeps the focus when the parent renders right before the click', async () => {
+    const Host = ({ tick }: { tick: number }) => {
+      // Simulate a click arriving after a parent render committed, before its
+      // passive effects have run
+      useLayoutEffect(() => {
+        if (tick === 1) {
+          cell('2027-1-1').focus()
+          cell('2027-1-1').click()
+        }
+      }, [tick])
+      return (
+        <DtCalendar
+          initValue={day(2026, 12, 9)}
+          customization={{ classes: { days: `tick-${tick}` } }}
+        />
+      )
+    }
+    const { rerender } = render(<Host tick={0} />)
+    rerender(<Host tick={1} />)
+    await wait()
     expect(cell('2027-1-1')).toHaveFocus()
   })
 
@@ -159,5 +182,83 @@ describe('Ctrl and an arrow key', () => {
     expect(
       container.querySelector<HTMLElement>('[data-month]')!.dataset.month
     ).toBe(to)
+  })
+
+  it('keeps focus after picking a day of another month in a range', async () => {
+    const { container } = render(
+      <DtCalendar
+        type='range'
+        initValue={{ from: day(2026, 12, 9), to: null }}
+      />
+    )
+    await click('2027-1-1')
+    fireEvent.keyDown(document.activeElement!, {
+      key: 'ArrowRight',
+      ctrlKey: true
+    })
+    await wait()
+    expect(
+      container.querySelector<HTMLElement>('[data-month]')!.dataset.month
+    ).toBe('2027-1')
+    expect(cell('2027-1-1')).toHaveFocus()
+    await press('ArrowRight')
+    expect(cell('2027-1-2')).toHaveFocus()
+  })
+
+  it('keeps focus after picking a day of another month in week and multi modes', async () => {
+    const cases = [
+      {
+        type: 'week' as const,
+        initValue: { from: day(2026, 12, 6), to: day(2026, 12, 12) }
+      },
+      {
+        type: 'multi' as const,
+        initValue: [day(2026, 12, 9)]
+      }
+    ]
+    for (const { type, initValue } of cases) {
+      const { container, unmount } = render(
+        <DtCalendar type={type} initValue={initValue} />
+      )
+      await click('2027-1-1')
+      fireEvent.keyDown(document.activeElement!, {
+        key: 'ArrowRight',
+        ctrlKey: true
+      })
+      await wait()
+      expect(
+        container.querySelector<HTMLElement>('[data-month]')!.dataset.month
+      ).toBe('2027-1')
+      expect(cell('2027-1-1')).toHaveFocus()
+      unmount()
+    }
+  })
+
+  it('does not take focus from another input after Ctrl + arrow when the focused day stays visible', async () => {
+    const { rerender, getByTestId } = render(
+      <>
+        <DtCalendar numberOfMonths={2} initValue={day(2026, 2, 9)} />
+        <input data-testid='other' />
+      </>
+    )
+    await click('2026-3-2')
+    fireEvent.keyDown(document.activeElement!, {
+      key: 'ArrowRight',
+      ctrlKey: true
+    })
+    await wait()
+
+    const other = getByTestId('other') as HTMLInputElement
+    act(() => other.focus())
+    expect(other).toHaveFocus()
+
+    rerender(
+      <>
+        <DtCalendar numberOfMonths={2} initValue={day(2026, 3, 20)} />
+        <input data-testid='other' />
+      </>
+    )
+    await wait()
+    expect(other).toHaveFocus()
   })
 })

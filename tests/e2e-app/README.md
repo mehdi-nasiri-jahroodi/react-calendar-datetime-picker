@@ -14,6 +14,8 @@ This app provides a **stable, isolated environment** for E2E tests, separate fro
 ## Structure
 
 - `src/App.tsx` - Main test app with all test scenarios
+- `src/FocusApp.tsx` - One calendar or picker for `focus.spec.ts`, with its options in the URL (`/?focus={...}`)
+- `src/server.tsx` - Renders `FocusApp` on the server, at `/ssr`
 - `src/App.css` - Styles for the test app
 - `src/main.tsx` - Entry point
 - `src/index.css` - Base styles
@@ -67,6 +69,6 @@ pnpm dev
 ## Port Configuration
 
 - **Examples app**: Port 3000 (for development)
-- **E2E test app**: Port 5005 (for testing)
+- **E2E test app**: Port 5005 with React 19, 5006 with React 18, and 5007 with `ReactDOM.render` of React 18 (for testing)
 
 This separation ensures tests and development don't interfere with each other.
