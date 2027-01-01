@@ -3,19 +3,8 @@ import { CodeBlock, SectionHeader } from '../components'
 import { HeadingLink } from '../components/HeadingLink'
 import { renderText } from '../components/renderText'
 import { utilityCategories } from '../api-reference/apiReference'
+import { typeLinks } from '../types/documentedTypes'
 import { utilitiesContent } from './utilitiesContent'
-
-// Type links mapping
-const typeLinks: Record<string, string> = {
-  Day: '/types#day',
-  Range: '/types#range',
-  Multi: '/types#multi',
-  Week: '/types#week',
-  CalendarLocale: '/api-reference#calendarlocale',
-  ValidationResult: '/api-reference#validationresult',
-  CalendarType: '/types#calendartype',
-  DateInput: '/types#dateinput'
-}
 
 // Function to render type with links
 function renderTypeWithLinks(typeString: string) {

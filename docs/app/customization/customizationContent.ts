@@ -44,7 +44,7 @@ export const customizationContent = {
   },
   'Custom CSS Classes': {
     intro:
-      'Override specific calendar elements using the `customization` prop with the `classes` property. This allows you to add custom CSS classes to specific calendar components.',
+      'Add your own CSS class to one part of the calendar with `classes` in the `customization` prop. To change colors or sizes of the whole calendar, CSS variables with `calenderModalClass` are easier.',
     typeDefinitions: [
       `interface CalendarClasses {
   header?: string
@@ -66,10 +66,44 @@ customization?: {
 • years - Custom CSS class for the years selection view`
       }
     ],
-    codeExample: `<DtCalendar
-  calenderModalClass="my-custom-calendar"
-  // ... other props
-/>`,
+    codeExample: `import { DtCalendar } from 'react-calendar-datetime-picker'
+import type { Day } from 'react-calendar-datetime-picker'
+import React, { useState } from 'react'
+
+// Outside of the component: it never changes
+const customization = {
+  classes: {
+    header: 'my-header',
+    days: 'my-days',
+    months: 'my-months',
+    years: 'my-years'
+  }
+}
+
+function App() {
+  const [date, setDate] = useState<Day | null>(null)
+
+  return (
+    <DtCalendar
+      customization={customization}
+      onChange={setDate}
+    />
+  )
+}`,
+    cssCode: `/* styles.css */
+/* Two classes, to override the default styles */
+.calendar-header.my-header {
+  background-color: #6d28d9;
+}
+
+.calendar-grid.my-days {
+  background-color: #f5f3ff;
+}
+
+.calendar-months.my-months,
+.calendar-years.my-years {
+  background-color: #ede9fe;
+}`,
     cssClasses: {
       calendarStructure: [
         {

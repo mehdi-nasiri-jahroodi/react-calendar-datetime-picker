@@ -59,6 +59,17 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
 
+  // The live demos get their size after the browser went to the #section
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    if (!id) return
+    const timer = setTimeout(
+      () => document.getElementById(id)?.scrollIntoView(),
+      100
+    )
+    return () => clearTimeout(timer)
+  }, [pathname])
+
   // Close sidebar on escape key (mobile only)
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {

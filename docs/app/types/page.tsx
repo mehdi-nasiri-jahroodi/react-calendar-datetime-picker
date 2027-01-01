@@ -10,6 +10,7 @@ import {
   Important
 } from '../components'
 import { HeadingLink } from '../components/HeadingLink'
+import { renderText } from '../components/renderText'
 import { typesContent } from './typesContent'
 
 export default function Types() {
@@ -21,11 +22,11 @@ export default function Types() {
         <Breadcrumb>LEARN REACT CALENDAR &gt;</Breadcrumb>
         <h1>{intro.title}</h1>
 
-        <p>{intro.description}</p>
+        <p>{renderText(intro.description)}</p>
 
         <Important>
           <p className='text-sm text-gray-200'>
-            <strong>Important:</strong> {intro.important}
+            <strong>Important:</strong> {renderText(intro.important)}
           </p>
         </Important>
 
@@ -36,7 +37,7 @@ export default function Types() {
               <HeadingLink id={section.id} />
             </h2>
 
-            <p>{section.description}</p>
+            <p>{renderText(section.description)}</p>
 
             {section.interfaceCode && (
               <CodeBlock
@@ -76,7 +77,7 @@ export default function Types() {
                       {subSection.title}
                       <HeadingLink id={subSection.id} />
                     </h3>
-                    <p>{subSection.description}</p>
+                    <p>{renderText(subSection.description)}</p>
 
                     {subSection.interfaceCode && (
                       <CodeBlock
@@ -102,13 +103,15 @@ export default function Types() {
                         {subSection.noteVariant === 'warning' ? (
                           <InfoBox variant='warning'>
                             <p className='text-sm text-gray-200'>
-                              <strong>Note:</strong> {subSection.note}
+                              <strong>Note:</strong>{' '}
+                              {renderText(subSection.note)}
                             </p>
                           </InfoBox>
                         ) : (
                           <Note>
                             <p className='text-sm text-gray-200'>
-                              <strong>Note:</strong> {subSection.note}
+                              <strong>Note:</strong>{' '}
+                              {renderText(subSection.note)}
                             </p>
                           </Note>
                         )}
@@ -124,13 +127,13 @@ export default function Types() {
                 {section.noteVariant === 'warning' ? (
                   <InfoBox variant='warning'>
                     <p className='text-sm text-gray-200'>
-                      <strong>Note:</strong> {section.note}
+                      <strong>Note:</strong> {renderText(section.note)}
                     </p>
                   </InfoBox>
                 ) : (
                   <Note>
                     <p className='text-sm text-gray-200'>
-                      <strong>Note:</strong> {section.note}
+                      <strong>Note:</strong> {renderText(section.note)}
                       {section.link && (
                         <>
                           {' '}

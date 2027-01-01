@@ -1,36 +1,16 @@
 import { Fragment } from 'react'
+import Link from 'next/link'
 import {
   sharedProps,
   sharedPropGroups,
   dtPickerOnlyProps,
-  dtCalendarOnlyProps,
-  types
+  dtCalendarOnlyProps
 } from './apiReference'
 import { HeadingLink } from '../components/HeadingLink'
-import { PropsTable, TypeDefinition } from '../components'
+import { PropsTable } from '../components'
 import { renderText } from '../components/renderText'
+import { documentedTypes, typeLinks } from '../types/documentedTypes'
 import { apiReferenceContent } from './apiReferenceContent'
-
-// Type links mapping
-const typeLinks: Record<string, string> = {
-  Day: '/types#day',
-  Range: '/types#range',
-  Multi: '/types#multi',
-  Week: '/types#week',
-  CalendarLocale: '#calendarlocale',
-  CalendarUILocale: '#calendaruilocale',
-  RangeDate: '#rangedate',
-  CalendarSystem: '/types#calendarsystem',
-  CalendarType: '/types#calendartype',
-  DateInput: '/types#dateinput',
-  InitValueInput: '/types#initvalueinput',
-  CalendarConstraintsInput: '/types#calendarconstraintsinput',
-  PresetRangesConfig: '/types#presetrangesconfig',
-  CalendarCustomization: '/types#calendarcustomization',
-  CalendarClasses: '/types#calendarcustomization',
-  CalendarIcons: '/types#calendarcustomization',
-  CalendarLabels: '/types#calendarcustomization'
-}
 
 export default function APIReference() {
   return (
@@ -39,8 +19,8 @@ export default function APIReference() {
         <h1>API Reference</h1>
 
         <p>
-          Complete API documentation for React Calendar DateTime Picker
-          components, types, and utilities.
+          All props of <code>DtPicker</code> and <code>DtCalendar</code>. The
+          functions are on the page <Link href='/utilities'>Utilities</Link>.
         </p>
 
         <h2 id='components'>
@@ -91,17 +71,31 @@ export default function APIReference() {
           <HeadingLink id='types' />
         </h2>
 
-        <div className='space-y-6 mt-6'>
-          {types.map((type) => (
-            <div key={type.name} id={type.name.toLowerCase()}>
-              <h3>
-                {type.name}
-                <HeadingLink id={type.name.toLowerCase()} />
-              </h3>
-              <TypeDefinition definition={type.definition} />
-            </div>
-          ))}
-        </div>
+        <p>
+          The page <Link href='/types'>Data Types</Link> explains every type,
+          with examples.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>What it is</th>
+            </tr>
+          </thead>
+          <tbody>
+            {/* The ids keep old links to the types on this page working */}
+            {documentedTypes.map((type) => (
+              <tr key={type.name} id={type.name.toLowerCase()}>
+                <td>
+                  <Link href={type.href}>
+                    <code>{type.name}</code>
+                  </Link>
+                </td>
+                <td>{type.description}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   )

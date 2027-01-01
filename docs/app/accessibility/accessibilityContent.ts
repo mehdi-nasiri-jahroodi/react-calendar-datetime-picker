@@ -33,27 +33,17 @@ export const accessibilityContent = {
   'ARIA Support and Screen Readers': {
     intro:
       'The calendar uses ARIA attributes, so screen readers can read the focused date, the selected dates and the disabled dates.',
-    details: [
-      {
-        title: 'ARIA Attributes',
-        content: `The calendar uses these ARIA attributes:
-• aria-haspopup and aria-expanded on input field
-• role="dialog" and aria-modal on calendar modal
-• aria-label on the calendar modal and on each date
-• title on the previous and next buttons
-• aria-selected on date cells
-• aria-disabled on disabled dates
-• role="spinbutton" with the current value on the wheels of the time picker`
-      },
-      {
-        title: 'Screen Reader Announcements',
-        content: `Screen readers can read:
-• If the calendar is open or closed
-• The focused date with day, month and year, such as "12 June 2025". Today is marked
-• If a date is selected
-• If a date is disabled
-The calendar has no ARIA live region. Changing the month is not announced by itself.`
-      }
+    announcements: [
+      'If the calendar is open or closed',
+      'The focused date with day, month and year, such as "12 June 2025". Today is marked',
+      'If a date is selected',
+      'If a date is disabled'
+    ],
+    testSteps: [
+      'Turn on your screen reader, such as NVDA, JAWS, VoiceOver or Narrator.',
+      'Go to a calendar on this page with Tab.',
+      'Move between the dates with the arrow keys. You hear each date, and if it is selected.',
+      'Go to the previous and next buttons to hear their names.'
     ],
     ariaAttributesTable: [
       {
@@ -88,13 +78,28 @@ The calendar has no ARIA live region. Changing the month is not announced by its
       },
       {
         element: 'Date cells',
+        attribute: 'aria-label',
+        description: 'The date with day, month and year'
+      },
+      {
+        element: 'Date cells',
         attribute: 'aria-selected',
         description: 'Indicates selected state'
+      },
+      {
+        element: 'Date cells',
+        attribute: 'aria-current',
+        description: 'Marks today'
       },
       {
         element: 'Disabled dates',
         attribute: 'aria-disabled',
         description: 'Indicates disabled state'
+      },
+      {
+        element: 'Wheels of the time picker',
+        attribute: 'role="spinbutton"',
+        description: 'A wheel with its current value'
       }
     ]
   },
@@ -114,23 +119,11 @@ The calendar has no ARIA live region. Changing the month is not announced by its
   },
   'RTL (Right-to-Left) Support': {
     intro:
-      'Full RTL support for Persian and other right-to-left languages, including proper keyboard navigation.',
-    details: [
-      {
-        title: 'Persian Calendar (RTL)',
-        content: `In RTL mode, arrow keys are reversed - right arrow moves backward in time, left arrow moves forward. Ctrl with an arrow key does the same for months. This matches user expectations in right-to-left languages.`
-      }
-    ]
+      'In Persian and other right-to-left languages, the arrow keys are reversed: the right arrow goes back in time and the left arrow goes forward. Ctrl with an arrow key does the same for months.'
   },
   'High Contrast Mode': {
     intro:
-      'There are no special styles for the high contrast setting of the system. You can create your own high contrast theme with CSS variables.',
-    details: [
-      {
-        title: 'CSS Variables for Customization',
-        content: `Override the colors with CSS variables and apply them with \`calenderModalClass\`.`
-      }
-    ]
+      'There are no special styles for the high contrast setting of the system. You can create your own theme with CSS variables, and apply it with `calenderModalClass`. This example is for the light theme. All text has a contrast of at least 7:1, also in the header, the selected day and the Today button.'
   },
   'Testing Accessibility': {
     intro:
